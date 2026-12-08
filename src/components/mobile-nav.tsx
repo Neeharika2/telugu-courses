@@ -1,0 +1,119 @@
+"use client";
+
+import Link from "next/link";
+import { Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { logoutAction } from "@/lib/actions/auth";
+import { initials } from "@/lib/utils";
+
+const links = [
+  { href: "/courses", label: "Courses" },
+  { href: "/#why", label: "Why us" },
+  { href: "/#instructor", label: "Instructor" },
+];
+
+export function MobileNav({
+  user,
+}: {
+  user: { name: string; role: "student" | "admin" } | null;
+}) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <div className="md:hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-label={open ? "Close menu" : "Open menu"}
+        aria-expanded={open}
+        className="grid size-10 place-items-center rounded-full border border-line bg-white/70 text-ink"
+      >
+        {open ? <X className="size-5" /> : <Menu className="size-5" />}
+      </button>
+
+      {open ? (
+        <div className="absolute inset-x-0 top-16 border-b border-line bg-paper p-5 shadow-xl">
+          <nav className="flex flex-col gap-1">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="rounded-xl px-3 py-3 text-sm text-ink-soft transition hover:bg-paper-deep hover:text-ink"
+              >
+                {link.label}
+              </Link>
+            ))}
+            {user ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  onClick={() => setOpen(false)}
+                  className="rounded-xl px-3 py-3 text-sm text-ink-soft transition hover:bg-paper-deep hover:text-ink"
+                >
+                  Dashboard
+                </Link>
+                {user.role === "admin" ? (
+                  <Link
+                    href="/admin"
+                    onClick={() => setOpen(false)}
+                    className="rounded-xl px-3 py-3 text-sm text-ink-soft transition hover:bg-paper-deep hover:text-ink"
+                  >
+                    Admin
+                  </Link>
+                ) : null}
+              </>
+            ) : null}
+          </nav>
+
+          <div className="mt-4 border-t border-line pt-4">
+            {user ? (
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <span className="grid size-9 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand-dark">
+                    {initials(user.name)}
+                  </span>
+                  <span className="text-sm">{user.name}</span>
+                </div>
+                <form action={logoutAction}>
+                  <button
+                    type="submit"
+                    className="text-sm text-ink-faint"
+                  >
+                    Sign out
+                  </button>
+                </form>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                <Link
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className="grid h-11 place-items-center rounded-full border border-line-strong text-sm"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/courses"
+                  onClick={() => setOpen(false)}
+                  className="grid h-11 place-items-center rounded-full bg-brand text-sm font-medium text-paper"
+                >
+                  Start learning
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

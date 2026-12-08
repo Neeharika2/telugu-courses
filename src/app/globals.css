@@ -1,26 +1,114 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-paper: #fbf7f0;
+  --color-paper-deep: #f3ecdf;
+  --color-ink: #1b1611;
+  --color-ink-soft: #5d5548;
+  --color-ink-faint: #8a8172;
+  --color-line: #e7ddcc;
+  --color-line-strong: #d5c7b0;
+  --color-brand: #0e5c4f;
+  --color-brand-dark: #0a453c;
+  --color-brand-soft: #dcece7;
+  --color-marigold: #dfa154;
+  --color-marigold-soft: #f8e7cb;
+  --color-danger: #b42318;
+  --color-danger-soft: #fde8e6;
+
+  --radius-card: 1.35rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-fraunces);
+  --font-telugu: var(--font-telugu);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(1100px 560px at 88% -8%, #f7e6cd 0%, transparent 62%),
+    radial-gradient(900px 520px at -12% 4%, #e3efea 0%, transparent 58%);
+  background-attachment: fixed;
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-marigold-soft);
+  color: var(--color-ink);
+}
+
+.container-page {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .container-page {
+    padding-inline: 2rem;
+  }
+}
+
+.container-narrow {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.hairline {
+  border-color: var(--color-line);
+}
+
+/* Editorial serif headings */
+.font-display {
+  font-optical-sizing: auto;
+}
+
+.prose-editorial p {
+  margin-bottom: 1rem;
+  line-height: 1.75;
+  color: var(--color-ink-soft);
+}
+
+.prose-editorial strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* Native <details> accordion */
+details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.chevron {
+  transition: transform 180ms ease;
+}
+
+/* Subtle focus ring for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Hide number input spinners in admin forms */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
