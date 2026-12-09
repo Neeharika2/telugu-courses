@@ -1,11 +1,25 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft, Check, ExternalLink, Plus, Trash2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  Check,
+  ExternalLink,
+  Film,
+  Pencil,
+  PlayCircle,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { CourseForm } from "@/components/admin/course-form";
+import { VideoUploader } from "@/components/admin/video-uploader";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { ConfirmButton } from "@/components/ui/confirm-button";
+import { Input, Textarea } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import {
   addLessonAction,
@@ -13,30 +27,73 @@ import {
   deleteCourseAction,
   deleteLessonAction,
   deleteSectionAction,
+  moveLessonAction,
+  moveSectionAction,
+  removeLessonVideoAction,
+  renameSectionAction,
   togglePublishAction,
   updateCourseAction,
+  updateLessonAction,
 } from "@/lib/actions/courses";
 import { getCourseById, listCategories } from "@/lib/data";
-import { formatDuration } from "@/lib/utils";
+import { MAX_VIDEO_BYTES } from "@/lib/storage";
+import { formatBytes, formatClock, pluralize } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Edit course" };
+
+const iconButton =
+  "grid size-7 place-items-center rounded-lg text-ink-faint transition hover:bg-paper-deep hover:text-ink disabled:pointer-events-none disabled:opacity-30";
+
+function MoveButtons({
+  action,
+  idName,
+  id,
+  isFirst,
+  isLast,
+}: {
+  action: (formData: FormData) => Promise<void>;
+  idName: string;
+  id: string;
+  isFirst: boolean;
+  isLast: boolean;
+}) {
+  return (
+    <div className="flex items-center">
+      <form action={action}>
+        <input type="hidden" name={idName} value={id} />
+        <input type="hidden" name="direction" value="up" />
+        <button type="submit" disabled={isFirst} aria-label="Move up" className={iconButton}>
+          <ArrowUp className="size-3.5" />
+        </button>
+      </form>
+      <form action={action}>
+        <input type="hidden" name={idName} value={id} />
+        <input type="hidden" name="direction" value="down" />
+        <button type="submit" disabled={isLast} aria-label="Move down" className={iconButton}>
+          <ArrowDown className="size-3.5" />
+        </button>
+      </form>
+    </div>
+  );
+}
 
 export default async function EditCoursePage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; created?: string }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
-  const data = getCourseById(id);
+  const data = await getCourseById(id);
   if (!data) notFound();
 
   const { course, sections } = data;
-  const categories = listCategories().filter((c) => c !== "All");
+  const categories = (await listCategories({ includeDrafts: true })).filter((c) => c !== "All");
+  const missingVideos = course.lessonCount - course.videoCount;
 
   return (
     <div className="max-w-5xl">
@@ -50,9 +107,7 @@ export default async function EditCoursePage({
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-display text-3xl tracking-tight">
-              {course.title}
-            </h1>
+            <h1 className="font-display text-3xl tracking-tight">{course.title}</h1>
             <Badge
               variant={
                 course.status === "published"
@@ -66,127 +121,246 @@ export default async function EditCoursePage({
             </Badge>
           </div>
           <p className="mt-1 text-sm text-ink-soft">
-            {course.lessonCount} lessons · {course.studentCount} students · /{course.slug}
+            {pluralize(sections.length, "module")} ·{" "}
+            {pluralize(course.lessonCount, "lesson")} ·{" "}
+            {pluralize(course.videoCount, "video")} ·{" "}
+            {pluralize(course.studentCount, "student")}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {course.status === "published" ? (
-            <Link
-              href={`/courses/${course.slug}`}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              <ExternalLink className="size-3.5" /> View
-            </Link>
-          ) : null}
+          <Link
+            href={`/courses/${course.slug}`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <ExternalLink className="size-3.5" />
+            {course.status === "published" ? "View page" : "Preview page"}
+          </Link>
           <form action={togglePublishAction}>
             <input type="hidden" name="id" value={course.id} />
-            <button
-              type="submit"
-              className={buttonVariants({ variant: "secondary", size: "sm" })}
+            <SubmitButton
+              size="sm"
+              variant={course.status === "published" ? "outline" : "primary"}
+              pendingLabel="Saving…"
             >
-              {course.status === "published" ? "Unpublish" : "Publish"}
-            </button>
+              {course.status === "published" ? "Unpublish" : "Publish course"}
+            </SubmitButton>
           </form>
         </div>
       </div>
 
-      {query.saved ? (
-        <div className="mt-5 flex items-center gap-2 rounded-xl border border-brand/20 bg-brand-soft px-4 py-3 text-sm text-brand-dark">
-          <Check className="size-4" /> Course saved.
-        </div>
+      {query.created ? (
+        <Notice>Course created as a draft. Add modules and lessons, upload videos, then publish.</Notice>
       ) : null}
-      {query.error === "title" ? (
-        <div className="mt-5 rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-sm text-danger">
-          A title is required.
+      {query.saved ? <Notice>Course saved.</Notice> : null}
+      {query.error === "title" ? <ErrorNotice>A title is required.</ErrorNotice> : null}
+      {query.error === "confirm" ? (
+        <ErrorNotice>
+          Type the course slug exactly to confirm deletion.
+        </ErrorNotice>
+      ) : null}
+
+      {course.status !== "published" && course.lessonCount > 0 && missingVideos === 0 ? (
+        <div className="mt-5 rounded-xl border border-brand/20 bg-brand-soft/60 px-4 py-3 text-sm text-brand-dark">
+          Every lesson has a video. Publish the course to make it visible to students.
         </div>
       ) : null}
 
-      <section className="mt-6 rounded-card border border-line bg-white/70 p-6">
-        <h2 className="font-display text-xl">Course details</h2>
-        <div className="mt-5">
-          <CourseForm
-            action={updateCourseAction}
-            course={course}
-            categories={categories}
-            submitLabel="Save changes"
-          />
-        </div>
-      </section>
-
-      <section className="mt-6 rounded-card border border-line bg-white/70">
-        <div className="flex items-center justify-between border-b border-line px-6 py-4">
+      {/* Curriculum */}
+      <section
+        id="curriculum"
+        className="mt-6 scroll-mt-6 rounded-card border border-line bg-white/70"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
           <div>
-            <h2 className="font-display text-xl">Curriculum</h2>
+            <h2 className="font-display text-xl">Curriculum &amp; videos</h2>
             <p className="mt-0.5 text-xs text-ink-faint">
-              {sections.length} modules · {course.lessonCount} lessons
+              MP4 (H.264/AAC) or WebM, up to {formatBytes(MAX_VIDEO_BYTES)} per
+              lesson. Students can only watch lessons that have a video.
             </p>
           </div>
+          {missingVideos > 0 ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-marigold-soft px-3 py-1 text-xs text-[#7a4a12]">
+              <AlertTriangle className="size-3.5" />
+              {missingVideos} {missingVideos === 1 ? "lesson needs" : "lessons need"} a video
+            </span>
+          ) : null}
         </div>
 
         <div className="space-y-4 p-6">
           {sections.length === 0 ? (
             <p className="rounded-xl border border-dashed border-line-strong bg-paper/60 p-6 text-center text-sm text-ink-soft">
-              No modules yet. Add your first module below.
+              No modules yet. A module groups lessons, e.g. “Getting started”.
+              Add the first one below.
             </p>
           ) : null}
 
-          {sections.map((section, index) => (
+          {sections.map((section, sectionIndex) => (
             <div
               key={section.id}
               className="overflow-hidden rounded-xl border border-line bg-paper/50"
             >
-              <div className="flex items-center justify-between gap-3 border-b border-line bg-paper-deep/40 px-4 py-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="grid size-6 place-items-center rounded-full bg-white font-display text-xs">
-                    {index + 1}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper-deep/40 px-4 py-2.5">
+                <form
+                  action={renameSectionAction}
+                  className="flex min-w-0 flex-1 items-center gap-2.5"
+                >
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white font-display text-xs">
+                    {sectionIndex + 1}
                   </span>
-                  <p className="text-sm font-medium">{section.title}</p>
-                  <span className="text-xs text-ink-faint">
-                    {section.lessons.length} lessons
-                  </span>
-                </div>
-                <form action={deleteSectionAction}>
                   <input type="hidden" name="sectionId" value={section.id} />
-                  <input type="hidden" name="courseId" value={course.id} />
+                  <input
+                    name="title"
+                    defaultValue={section.title}
+                    required
+                    aria-label="Module title"
+                    className="h-8 min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 text-sm font-medium transition hover:border-line focus:border-brand/50 focus:bg-white focus:outline-none"
+                  />
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1 text-xs text-danger/80 transition hover:text-danger"
+                    className="shrink-0 rounded-lg px-2 py-1 text-xs text-ink-faint transition hover:bg-white hover:text-ink"
                   >
-                    <Trash2 className="size-3.5" /> Delete
+                    Rename
                   </button>
                 </form>
+                <div className="flex items-center gap-1">
+                  <MoveButtons
+                    action={moveSectionAction}
+                    idName="sectionId"
+                    id={section.id}
+                    isFirst={sectionIndex === 0}
+                    isLast={sectionIndex === sections.length - 1}
+                  />
+                  <form action={deleteSectionAction}>
+                    <input type="hidden" name="sectionId" value={section.id} />
+                    <ConfirmButton
+                      message={`Delete module "${section.title}" and its ${section.lessons.length} lessons (videos included)?`}
+                      aria-label="Delete module"
+                      className={iconButton + " hover:text-danger"}
+                    >
+                      <Trash2 className="size-3.5" />
+                    </ConfirmButton>
+                  </form>
+                </div>
               </div>
 
               {section.lessons.length > 0 ? (
                 <ul className="divide-y divide-line/70">
-                  {section.lessons.map((lesson) => (
-                    <li
-                      key={lesson.id}
-                      className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm"
-                    >
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span className="truncate text-ink-soft">
-                          {lesson.title}
-                        </span>
-                        {lesson.isPreview ? (
-                          <Badge variant="brand">Preview</Badge>
-                        ) : null}
-                        <span className="shrink-0 text-xs text-ink-faint">
-                          {formatDuration(lesson.durationSec)}
-                        </span>
+                  {section.lessons.map((lesson, lessonIndex) => (
+                    <li key={lesson.id} className="px-4 py-3">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex min-w-0 flex-1 items-start gap-3">
+                          <span
+                            className={
+                              "mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg " +
+                              (lesson.hasVideo
+                                ? "bg-brand-soft text-brand-dark"
+                                : "bg-marigold-soft text-[#7a4a12]")
+                            }
+                          >
+                            <Film className="size-4" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-medium">{lesson.title}</span>
+                              {lesson.isPreview ? (
+                                <Badge variant="brand">Free preview</Badge>
+                              ) : null}
+                            </div>
+                            <p className="mt-0.5 truncate text-xs text-ink-faint">
+                              {lesson.hasVideo
+                                ? `${lesson.videoName} · ${formatBytes(lesson.videoSize ?? 0)}${lesson.durationSec ? ` · ${formatClock(lesson.durationSec)}` : ""}`
+                                : "No video yet"}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                          {lesson.hasVideo ? (
+                            <Link
+                              href={`/learn/${course.slug}/${lesson.id}`}
+                              aria-label="Watch lesson"
+                              className={iconButton}
+                            >
+                              <PlayCircle className="size-3.5" />
+                            </Link>
+                          ) : null}
+                          <MoveButtons
+                            action={moveLessonAction}
+                            idName="lessonId"
+                            id={lesson.id}
+                            isFirst={lessonIndex === 0}
+                            isLast={lessonIndex === section.lessons.length - 1}
+                          />
+                          <form action={deleteLessonAction}>
+                            <input type="hidden" name="lessonId" value={lesson.id} />
+                            <ConfirmButton
+                              message={`Delete lesson "${lesson.title}"${lesson.hasVideo ? " and its video" : ""}?`}
+                              aria-label="Delete lesson"
+                              className={iconButton + " hover:text-danger"}
+                            >
+                              <Trash2 className="size-3.5" />
+                            </ConfirmButton>
+                          </form>
+                        </div>
                       </div>
-                      <form action={deleteLessonAction}>
-                        <input type="hidden" name="lessonId" value={lesson.id} />
-                        <input type="hidden" name="courseId" value={course.id} />
-                        <button
-                          type="submit"
-                          aria-label="Delete lesson"
-                          className="text-ink-faint transition hover:text-danger"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
-                      </form>
+
+                      <div className="mt-2.5 flex flex-wrap items-start gap-x-4 gap-y-2 pl-11">
+                        <VideoUploader
+                          lessonId={lesson.id}
+                          hasVideo={lesson.hasVideo}
+                          maxBytes={MAX_VIDEO_BYTES}
+                        />
+                        {lesson.hasVideo ? (
+                          <form action={removeLessonVideoAction}>
+                            <input type="hidden" name="lessonId" value={lesson.id} />
+                            <ConfirmButton
+                              message="Remove this lesson's video? Students will no longer be able to watch it."
+                              className="inline-flex h-8 items-center text-xs text-ink-faint transition hover:text-danger"
+                            >
+                              Remove video
+                            </ConfirmButton>
+                          </form>
+                        ) : null}
+                      </div>
+
+                      <details className="group mt-2 pl-11">
+                        <summary className="inline-flex cursor-pointer items-center gap-1 text-xs text-ink-faint transition hover:text-ink">
+                          <Pencil className="size-3" /> Edit details
+                        </summary>
+                        <form action={updateLessonAction} className="mt-3 grid gap-3 rounded-xl border border-line bg-white/70 p-4">
+                          <input type="hidden" name="lessonId" value={lesson.id} />
+                          <Input
+                            name="title"
+                            defaultValue={lesson.title}
+                            required
+                            aria-label="Lesson title"
+                            className="h-9 text-sm"
+                          />
+                          <Textarea
+                            name="description"
+                            defaultValue={lesson.description}
+                            rows={3}
+                            placeholder="What this lesson covers (shown under the video)"
+                            aria-label="Lesson description"
+                            className="min-h-20 text-sm"
+                          />
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <label className="flex items-center gap-2 text-xs text-ink-soft">
+                              <input
+                                type="checkbox"
+                                name="isPreview"
+                                defaultChecked={lesson.isPreview}
+                                className="size-3.5"
+                              />
+                              Free preview: anyone can watch without enrolling
+                            </label>
+                            <SubmitButton size="sm" pendingLabel="Saving…">
+                              Save lesson
+                            </SubmitButton>
+                          </div>
+                        </form>
+                      </details>
                     </li>
                   ))}
                 </ul>
@@ -194,27 +368,18 @@ export default async function EditCoursePage({
 
               <form
                 action={addLessonAction}
-                className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3"
+                className="flex flex-wrap items-center gap-2 border-t border-line bg-white/40 px-4 py-3"
               >
-                <input type="hidden" name="courseId" value={course.id} />
                 <input type="hidden" name="sectionId" value={section.id} />
                 <Input
                   name="title"
-                  placeholder="Lesson title"
+                  placeholder="New lesson title"
                   required
                   className="h-9 min-w-40 flex-1 text-xs"
                 />
-                <Input
-                  name="minutes"
-                  type="number"
-                  min={1}
-                  defaultValue={8}
-                  className="h-9 w-20 text-xs"
-                  aria-label="Duration in minutes"
-                />
                 <label className="flex items-center gap-1.5 text-xs text-ink-soft">
                   <input type="checkbox" name="isPreview" className="size-3.5" />
-                  Preview
+                  Free preview
                 </label>
                 <SubmitButton size="sm" variant="outline" pendingLabel="Adding…">
                   <Plus className="size-3.5" /> Add lesson
@@ -241,24 +406,60 @@ export default async function EditCoursePage({
         </div>
       </section>
 
-      <section className="mt-6 rounded-card border border-danger/20 bg-danger-soft/40 p-6">
-        <h2 className="font-display text-lg text-danger">Danger zone</h2>
+      <section className="mt-6 rounded-card border border-line bg-white/70 p-6">
+        <h2 className="font-display text-xl">Course details</h2>
+        <div className="mt-5">
+          <CourseForm
+            action={updateCourseAction}
+            course={course}
+            categories={categories}
+            submitLabel="Save changes"
+          />
+        </div>
+      </section>
+
+      <section
+        id="danger"
+        className="mt-6 scroll-mt-6 rounded-card border border-danger/20 bg-danger-soft/40 p-6"
+      >
+        <h2 className="font-display text-lg text-danger">Delete course</h2>
         <p className="mt-1 text-sm text-ink-soft">
-          Deleting this course also removes its modules, lessons, enrollments and
-          progress. This cannot be undone.
+          Removes the course, its modules, lessons, uploaded videos, enrollments
+          and progress. This cannot be undone. Type{" "}
+          <code className="rounded bg-white/70 px-1 py-0.5 text-xs">{course.slug}</code>{" "}
+          to confirm.
         </p>
-        <form action={deleteCourseAction} className="mt-4">
+        <form action={deleteCourseAction} className="mt-4 flex flex-wrap items-center gap-2">
           <input type="hidden" name="id" value={course.id} />
-          <SubmitButton
-            variant="danger"
-            size="sm"
-            pendingLabel="Deleting…"
-            className="inline-flex"
-          >
+          <Input
+            name="confirm"
+            required
+            autoComplete="off"
+            placeholder={course.slug}
+            aria-label="Type the course slug to confirm"
+            className="h-9 max-w-xs text-xs"
+          />
+          <SubmitButton variant="danger" size="sm" pendingLabel="Deleting…">
             <Trash2 className="size-3.5" /> Delete course
           </SubmitButton>
         </form>
       </section>
+    </div>
+  );
+}
+
+function Notice({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mt-5 flex items-center gap-2 rounded-xl border border-brand/20 bg-brand-soft px-4 py-3 text-sm text-brand-dark">
+      <Check className="size-4 shrink-0" /> {children}
+    </div>
+  );
+}
+
+function ErrorNotice({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mt-5 rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-sm text-danger">
+      {children}
     </div>
   );
 }

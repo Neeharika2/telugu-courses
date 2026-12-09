@@ -9,7 +9,7 @@ import { initials } from "@/lib/utils";
 const links = [
   { href: "/courses", label: "Courses" },
   { href: "/#why", label: "Why us" },
-  { href: "/#instructor", label: "Instructor" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export function MobileNav({

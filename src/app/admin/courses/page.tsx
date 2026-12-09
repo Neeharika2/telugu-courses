@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin · Courses" };
 
 export default async function AdminCoursesPage() {
-  const courses = listCourses({ includeDrafts: true });
+  const courses = await listCourses({ includeDrafts: true });
 
   return (
     <div>
@@ -33,6 +33,18 @@ export default async function AdminCoursesPage() {
         </Link>
       </div>
 
+      {courses.length === 0 ? (
+        <div className="mt-6 rounded-card border border-dashed border-line-strong bg-white/50 p-12 text-center">
+          <h2 className="font-display text-xl">No courses yet</h2>
+          <p className="mx-auto mt-2 max-w-sm text-sm text-ink-soft">
+            Create a course, add modules and lessons, upload a video for each
+            lesson, then publish it for students.
+          </p>
+          <Link href="/admin/courses/new" className={cn(buttonVariants(), "mt-5")}>
+            <Plus className="size-4" /> Create your first course
+          </Link>
+        </div>
+      ) : (
       <div className="mt-6 overflow-hidden rounded-card border border-line bg-white/70">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-sm">
@@ -41,6 +53,7 @@ export default async function AdminCoursesPage() {
                 <th className="px-5 py-3 font-medium">Course</th>
                 <th className="px-5 py-3 font-medium">Status</th>
                 <th className="px-5 py-3 font-medium">Lessons</th>
+                <th className="px-5 py-3 font-medium">Videos</th>
                 <th className="px-5 py-3 font-medium">Students</th>
                 <th className="px-5 py-3 font-medium">Created</th>
                 <th className="px-5 py-3 text-right font-medium">Actions</th>
@@ -86,6 +99,17 @@ export default async function AdminCoursesPage() {
                   <td className="px-5 py-3.5 text-ink-soft">
                     {course.lessonCount}
                   </td>
+                  <td className="px-5 py-3.5">
+                    <span
+                      className={
+                        course.videoCount < course.lessonCount
+                          ? "text-[#9c5f1b]"
+                          : "text-ink-soft"
+                      }
+                    >
+                      {course.videoCount}/{course.lessonCount}
+                    </span>
+                  </td>
                   <td className="px-5 py-3.5 text-ink-soft">
                     {course.studentCount}
                   </td>
@@ -127,6 +151,7 @@ export default async function AdminCoursesPage() {
           </table>
         </div>
       </div>
+      )}
     </div>
   );
 }

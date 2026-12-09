@@ -9,11 +9,13 @@ export function CourseForm({
   course,
   categories,
   submitLabel,
+  defaultInstructor,
 }: {
   action: (formData: FormData) => Promise<void>;
   course?: Course;
   categories: string[];
   submitLabel: string;
+  defaultInstructor?: string;
 }) {
   return (
     <form action={action} className="space-y-6">
@@ -26,7 +28,7 @@ export function CourseForm({
             name="title"
             required
             defaultValue={course?.title}
-            placeholder="Full-Stack Web Development in Telugu"
+            placeholder="e.g. Spoken English for Beginners"
           />
         </Field>
 
@@ -39,7 +41,7 @@ export function CourseForm({
             id="slug"
             name="slug"
             defaultValue={course?.slug}
-            placeholder="full-stack-web-development-telugu"
+            placeholder="spoken-english-for-beginners"
           />
         </Field>
 
@@ -48,7 +50,8 @@ export function CourseForm({
             id="category"
             name="category"
             list="category-options"
-            defaultValue={course?.category ?? "Development"}
+            defaultValue={course?.category ?? ""}
+            placeholder="e.g. Development"
           />
           <datalist id="category-options">
             {categories.map((category) => (
@@ -95,7 +98,7 @@ export function CourseForm({
         <Field
           label="Price (INR)"
           htmlFor="priceInr"
-          hint="Set 0 for a free course. Billing is currently off."
+          hint="Shown on the course page. Enrolment is free while billing is off."
         >
           <Input
             id="priceInr"
@@ -117,12 +120,40 @@ export function CourseForm({
           </Select>
         </Field>
 
-        <Field label="Status" htmlFor="status">
-          <Select id="status" name="status" defaultValue={course?.status ?? "draft"}>
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-            <option value="archived">Archived</option>
-          </Select>
+        {course ? (
+          <Field
+            label="Status"
+            htmlFor="status"
+            hint="Only published courses are visible to students."
+          >
+            <Select id="status" name="status" defaultValue={course.status}>
+              <option value="draft">Draft</option>
+              <option value="published">Published</option>
+              <option value="archived">Archived</option>
+            </Select>
+          </Field>
+        ) : null}
+
+        <Field label="Instructor name" htmlFor="instructorName">
+          <Input
+            id="instructorName"
+            name="instructorName"
+            defaultValue={course?.instructorName ?? defaultInstructor}
+          />
+        </Field>
+
+        <Field
+          label="Instructor bio"
+          htmlFor="instructorBio"
+          hint="Optional. Shown on the course page."
+          className="sm:col-span-2"
+        >
+          <Textarea
+            id="instructorBio"
+            name="instructorBio"
+            rows={3}
+            defaultValue={course?.instructorBio}
+          />
         </Field>
 
         <Field
@@ -158,9 +189,11 @@ export function CourseForm({
 
       <div className="flex items-center gap-3 border-t border-line pt-5">
         <SubmitButton pendingLabel="Saving…">{submitLabel}</SubmitButton>
-        <p className="text-xs text-ink-faint">
-          Changes are saved to the local demo database.
-        </p>
+        {!course ? (
+          <p className="text-xs text-ink-faint">
+            New courses start as drafts. Add modules, lessons and videos next.
+          </p>
+        ) : null}
       </div>
     </form>
   );

@@ -34,18 +34,13 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/courses?category=Development" className="hover:text-ink">
-                  Development
+                <Link href="/dashboard" className="hover:text-ink">
+                  My courses
                 </Link>
               </li>
               <li>
-                <Link href="/courses?category=Data%20Science" className="hover:text-ink">
-                  Data science
-                </Link>
-              </li>
-              <li>
-                <Link href="/courses?category=Design" className="hover:text-ink">
-                  Design
+                <Link href="/signup" className="hover:text-ink">
+                  Create an account
                 </Link>
               </li>
             </ul>
@@ -57,8 +52,8 @@ export function SiteFooter() {
             </h4>
             <ul className="mt-4 space-y-2.5 text-sm text-ink-soft">
               <li>
-                <Link href="/#instructor" className="hover:text-ink">
-                  About the instructor
+                <Link href="/#why" className="hover:text-ink">
+                  Why TeluguCourses
                 </Link>
               </li>
               <li>

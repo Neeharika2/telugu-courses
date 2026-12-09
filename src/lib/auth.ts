@@ -2,11 +2,13 @@ import "server-only";
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { mutateDb, readDb } from "./db/store";
+import { db } from "./db";
 import type { User } from "./db/types";
 
 export const SESSION_COOKIE = "tc_session";
 const SESSION_DAYS = 30;
+
+export const MIN_PASSWORD_LENGTH = 8;
 
 export function hashPassword(password: string) {
   const salt = randomBytes(16).toString("hex");
@@ -24,17 +26,26 @@ export function verifyPassword(password: string, stored: string) {
   );
 }
 
+/** True until the first admin account has been created through /setup. */
+export async function needsSetup() {
+  const rows = await db()`select 1 from users where role = 'admin' limit 1`;
+  return rows.length === 0;
+}
+
+export async function getUserBySessionId(
+  sessionId: string | undefined,
+): Promise<User | null> {
+  if (!sessionId) return null;
+  const [user] = await db()<User[]>`
+    select u.* from sessions s
+    join users u on u.id = s.user_id
+    where s.id = ${sessionId} and s.expires_at > now()`;
+  return user ?? null;
+}
+
 export async function getCurrentUser(): Promise<User | null> {
   const jar = await cookies();
-  const sessionId = jar.get(SESSION_COOKIE)?.value;
-  if (!sessionId) return null;
-
-  return readDb((db) => {
-    const session = db.sessions.find((s) => s.id === sessionId);
-    if (!session) return null;
-    if (new Date(session.expiresAt).getTime() < Date.now()) return null;
-    return db.users.find((u) => u.id === session.userId) ?? null;
-  });
+  return getUserBySessionId(jar.get(SESSION_COOKIE)?.value);
 }
 
 export async function requireUser(nextPath: string) {
@@ -47,25 +58,20 @@ export async function requireUser(nextPath: string) {
 
 export async function requireAdmin() {
   const user = await getCurrentUser();
-  if (!user) redirect("/login?next=/admin");
+  if (!user) {
+    redirect((await needsSetup()) ? "/setup" : "/login?next=/admin");
+  }
   if (user.role !== "admin") redirect("/dashboard");
   return user;
 }
 
 export async function createSession(userId: string) {
   const id = randomBytes(32).toString("hex");
-  mutateDb((db) => {
-    db.sessions = db.sessions.filter(
-      (s) => new Date(s.expiresAt).getTime() > Date.now(),
-    );
-    db.sessions.push({
-      id,
-      userId,
-      expiresAt: new Date(
-        Date.now() + SESSION_DAYS * 86_400_000,
-      ).toISOString(),
-    });
-  });
+  const sql = db();
+  await sql`delete from sessions where expires_at < now()`;
+  await sql`
+    insert into sessions (id, user_id, expires_at)
+    values (${id}, ${userId}, now() + make_interval(days => ${SESSION_DAYS}))`;
 
   const jar = await cookies();
   jar.set(SESSION_COOKIE, id, {
@@ -81,9 +87,7 @@ export async function destroySession() {
   const jar = await cookies();
   const sessionId = jar.get(SESSION_COOKIE)?.value;
   if (sessionId) {
-    mutateDb((db) => {
-      db.sessions = db.sessions.filter((s) => s.id !== sessionId);
-    });
+    await db()`delete from sessions where id = ${sessionId}`;
   }
   jar.delete(SESSION_COOKIE);
 }

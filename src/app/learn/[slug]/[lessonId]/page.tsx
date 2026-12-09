@@ -11,16 +11,16 @@ import {
 import { LessonPlayer } from "@/components/lesson-player";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { requireUser } from "@/lib/auth";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { enrollAction } from "@/lib/actions/enrollment";
+import { getCurrentUser } from "@/lib/auth";
 import {
-  getCompletedLessonIds,
   getCourseBySlug,
-  getCourseLessons,
   getLessonContext,
   getUserCourseProgress,
   isEnrolled,
 } from "@/lib/data";
-import { cn, formatDuration } from "@/lib/utils";
+import { cn, formatClock } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -30,29 +30,35 @@ export default async function LessonPage({
   params: Promise<{ slug: string; lessonId: string }>;
 }) {
   const { slug, lessonId } = await params;
-  const user = await requireUser(`/learn/${slug}/${lessonId}`);
-  const data = getCourseBySlug(slug);
+  const user = await getCurrentUser();
+  const data = await getCourseBySlug(slug);
   if (!data) notFound();
 
-  const { course } = data;
-  const enrolled = isEnrolled(user.id, course.id) || user.role === "admin";
+  const { course, sections } = data;
+  const isAdmin = user?.role === "admin";
+  if (course.status !== "published" && !isAdmin) notFound();
 
-  const context = getLessonContext(course.id, lessonId);
+  const context = await getLessonContext(course.id, lessonId, user?.id ?? null);
   if (!context) notFound();
-  if (!enrolled && !context.lesson.isPreview) {
+
+  const enrolled = user ? await isEnrolled(user.id, course.id) : false;
+  const fullAccess = enrolled || isAdmin;
+  if (!fullAccess && !context.lesson.isPreview) {
+    if (!user) {
+      redirect(`/login?next=${encodeURIComponent(`/learn/${slug}/${lessonId}`)}`);
+    }
     redirect(`/courses/${slug}`);
   }
 
-  const sections = getCourseLessons(course.id);
-  const completedIds = getCompletedLessonIds(user.id, course.id);
-  const progress = getUserCourseProgress(user.id, course.id);
+  const progress =
+    user && enrolled ? await getUserCourseProgress(user.id, course.id) : null;
+  const completedIds = progress?.completedIds ?? new Set<string>();
 
-  const prevHref = context.prev
-    ? `/learn/${slug}/${context.prev.id}`
-    : null;
-  const nextHref = context.next
-    ? `/learn/${slug}/${context.next.id}`
-    : null;
+  const canOpen = (lesson: { isPreview: boolean }) => fullAccess || lesson.isPreview;
+  const prevHref =
+    context.prev && canOpen(context.prev) ? `/learn/${slug}/${context.prev.id}` : null;
+  const nextHref =
+    context.next && canOpen(context.next) ? `/learn/${slug}/${context.next.id}` : null;
 
   return (
     <div className="min-h-screen">
@@ -74,17 +80,20 @@ export default async function LessonPage({
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="hidden items-center gap-2 sm:flex">
-              <Progress value={progress.percent} className="w-28" />
-              <span className="text-xs text-ink-faint">
-                {progress.percent}%
-              </span>
-            </div>
+            {progress ? (
+              <div className="hidden items-center gap-2 sm:flex">
+                <Progress value={progress.percent} className="w-28" />
+                <span className="text-xs text-ink-faint">
+                  {progress.percent}%
+                </span>
+              </div>
+            ) : null}
             <Link
-              href="/dashboard"
+              href={isAdmin ? `/admin/courses/${course.id}` : user ? "/dashboard" : `/courses/${slug}`}
               className="inline-flex items-center gap-1.5 text-xs text-ink-faint transition hover:text-ink"
             >
-              <ArrowLeft className="size-3.5" /> Dashboard
+              <ArrowLeft className="size-3.5" />
+              {isAdmin ? "Edit course" : user ? "Dashboard" : "Course page"}
             </Link>
           </div>
         </div>
@@ -92,42 +101,61 @@ export default async function LessonPage({
 
       <div className="container-page grid gap-8 py-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
+          {course.status !== "published" ? (
+            <div className="mb-4 rounded-xl border border-marigold/40 bg-marigold-soft/60 px-4 py-2.5 text-xs text-[#7a4a12]">
+              Admin preview: this course is a draft and students can&apos;t see it yet.
+            </div>
+          ) : null}
+
           <LessonPlayer
-            courseId={course.id}
+            key={context.lesson.id}
             lessonId={context.lesson.id}
-            videoUrl={context.lesson.videoUrl}
+            videoSrc={context.lesson.hasVideo ? `/api/videos/${context.lesson.id}` : null}
+            trackProgress={enrolled}
             initialPosition={context.progress?.positionSec ?? 0}
             initialCompleted={context.progress?.completed ?? false}
             prevHref={prevHref}
             nextHref={nextHref}
-            isLast={!nextHref}
+            isLast={fullAccess && !context.next}
           />
+
+          {!fullAccess ? (
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-card border border-brand/20 bg-brand-soft/50 p-5">
+              <div>
+                <p className="font-medium">You&apos;re watching a free preview.</p>
+                <p className="mt-1 text-sm text-ink-soft">
+                  Enrol for free to unlock all {course.lessonCount} lessons and save your progress.
+                </p>
+              </div>
+              <form action={enrollAction}>
+                <input type="hidden" name="courseId" value={course.id} />
+                <SubmitButton pendingLabel="Enrolling…">Enrol for free</SubmitButton>
+              </form>
+            </div>
+          ) : null}
 
           <div className="mt-6">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="brand">{context.section?.title}</Badge>
-              {context.lesson.isPreview ? (
+              {context.section ? (
+                <Badge variant="brand">{context.section.title}</Badge>
+              ) : null}
+              {context.lesson.isPreview && !fullAccess ? (
                 <Badge variant="amber">Free preview</Badge>
               ) : null}
-              <span className="text-xs text-ink-faint">
-                {formatDuration(context.lesson.durationSec)}
-              </span>
+              {context.lesson.durationSec ? (
+                <span className="text-xs text-ink-faint">
+                  {formatClock(context.lesson.durationSec)}
+                </span>
+              ) : null}
             </div>
             <h1 className="mt-3 font-display text-2xl tracking-tight sm:text-3xl">
               {context.lesson.title}
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft">
-              {context.lesson.description}
-            </p>
-          </div>
-
-          <div className="mt-8 rounded-card border border-line bg-white/60 p-5">
-            <h2 className="text-sm font-medium">About this module</h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              Work through the lesson at your own pace. Your position is saved
-              automatically, so you can close the tab and come back later on any
-              device.
-            </p>
+            {context.lesson.description ? (
+              <p className="mt-3 max-w-2xl whitespace-pre-line text-sm leading-relaxed text-ink-soft">
+                {context.lesson.description}
+              </p>
+            ) : null}
           </div>
         </div>
 
@@ -135,10 +163,18 @@ export default async function LessonPage({
           <div className="rounded-card border border-line bg-white/80">
             <div className="border-b border-line px-5 py-4">
               <h2 className="font-display text-lg">Course content</h2>
-              <p className="mt-1 text-xs text-ink-faint">
-                {progress.completed} of {progress.total} lessons complete
-              </p>
-              <Progress value={progress.percent} className="mt-3" />
+              {progress ? (
+                <>
+                  <p className="mt-1 text-xs text-ink-faint">
+                    {progress.completed} of {progress.total} lessons complete
+                  </p>
+                  <Progress value={progress.percent} className="mt-3" />
+                </>
+              ) : (
+                <p className="mt-1 text-xs text-ink-faint">
+                  {context.total} lessons
+                </p>
+              )}
             </div>
 
             <div className="divide-y divide-line/70">
@@ -156,7 +192,7 @@ export default async function LessonPage({
                     {section.lessons.map((lesson) => {
                       const isCurrent = lesson.id === context.lesson.id;
                       const isDone = completedIds.has(lesson.id);
-                      const canPlay = enrolled || lesson.isPreview;
+                      const canPlay = canOpen(lesson);
 
                       const content = (
                         <div
@@ -197,8 +233,12 @@ export default async function LessonPage({
                               {lesson.title}
                             </span>
                             <span className="mt-0.5 block text-[11px] text-ink-faint">
-                              {formatDuration(lesson.durationSec)}
-                              {lesson.isPreview ? " · Preview" : ""}
+                              {lesson.durationSec
+                                ? formatClock(lesson.durationSec)
+                                : lesson.hasVideo
+                                  ? "Video"
+                                  : "Video coming soon"}
+                              {lesson.isPreview && !fullAccess ? " · Preview" : ""}
                             </span>
                           </span>
                           {isCurrent ? (

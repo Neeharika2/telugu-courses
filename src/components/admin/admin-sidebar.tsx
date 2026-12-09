@@ -6,11 +6,10 @@ import {
   BookOpen,
   Contact,
   ExternalLink,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
-  Receipt,
   Settings,
-  Ticket,
   Users,
 } from "lucide-react";
 import { logoutAction } from "@/lib/actions/auth";
@@ -19,10 +18,9 @@ import { cn, initials } from "@/lib/utils";
 const items = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/courses", label: "Courses", icon: BookOpen },
-  { href: "/admin/students", label: "Students", icon: Users },
-  { href: "/admin/orders", label: "Orders", icon: Receipt },
+  { href: "/admin/enrollments", label: "Enrollments", icon: GraduationCap },
+  { href: "/admin/students", label: "Users", icon: Users },
   { href: "/admin/leads", label: "Leads / CRM", icon: Contact },
-  { href: "/admin/coupons", label: "Coupons", icon: Ticket },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 

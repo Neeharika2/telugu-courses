@@ -3,24 +3,29 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { mutateDb, newId, readDb } from "@/lib/db/store";
+import { db, isUniqueViolation, newId, transaction, type Tx } from "@/lib/db";
 import type { CourseLevel, CourseStatus } from "@/lib/db/types";
+import { deleteVideo } from "@/lib/storage";
 import { slugify } from "@/lib/utils";
 
 const LEVELS: CourseLevel[] = ["Beginner", "Intermediate", "Advanced"];
+const ACCENTS = ["teal", "indigo", "rose", "amber", "sky", "emerald"];
+
+function text(formData: FormData, key: string, max = 5000) {
+  return String(formData.get(key) ?? "").trim().slice(0, max);
+}
 
 function lines(value: FormDataEntryValue | null) {
   return String(value ?? "")
     .split("\n")
     .map((line) => line.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 30);
 }
 
 function level(value: FormDataEntryValue | null): CourseLevel {
   const raw = String(value ?? "Beginner");
-  return LEVELS.includes(raw as CourseLevel)
-    ? (raw as CourseLevel)
-    : "Beginner";
+  return LEVELS.includes(raw as CourseLevel) ? (raw as CourseLevel) : "Beginner";
 }
 
 function status(value: FormDataEntryValue | null): CourseStatus {
@@ -28,203 +33,370 @@ function status(value: FormDataEntryValue | null): CourseStatus {
   return raw === "published" || raw === "archived" ? raw : "draft";
 }
 
-function uniqueSlug(base: string, ignoreId?: string) {
-  return readDb((db) => {
-    let candidate = base || "course";
-    let counter = 2;
-    while (
-      db.courses.some(
-        (c) => c.slug === candidate && c.id !== ignoreId,
-      )
-    ) {
-      candidate = `${base}-${counter++}`;
-    }
-    return candidate;
-  });
+function accent(value: FormDataEntryValue | null) {
+  const raw = String(value ?? "teal");
+  return ACCENTS.includes(raw) ? raw : "teal";
 }
 
-export async function createCourseAction(formData: FormData) {
-  await requireAdmin();
+async function uniqueSlug(base: string, ignoreId?: string) {
+  const root = base || "course";
+  const rows = await db()<{ slug: string }[]>`
+    select slug from courses
+    where (slug = ${root} or slug like ${root.replace(/[\\%_]/g, "\\$&") + "-%"})
+      and id <> ${ignoreId ?? ""}`;
+  const taken = new Set(rows.map((r) => r.slug));
+  let candidate = root;
+  let counter = 2;
+  while (taken.has(candidate)) candidate = `${root}-${counter++}`;
+  return candidate;
+}
 
-  const title = String(formData.get("title") ?? "").trim();
+async function courseSlug(courseId: string) {
+  const [row] = await db()<{ slug: string }[]>`
+    select slug from courses where id = ${courseId}`;
+  return row?.slug;
+}
+
+async function revalidateCourse(courseId: string) {
+  const slug = await courseSlug(courseId);
+  revalidatePath(`/admin/courses/${courseId}`);
+  revalidatePath("/admin/courses");
+  revalidatePath("/courses");
+  revalidatePath("/");
+  if (slug) {
+    revalidatePath(`/courses/${slug}`);
+    revalidatePath(`/learn/${slug}`, "layout");
+  }
+}
+
+/** Re-numbers positions 0..n-1 so moves stay predictable after deletes. */
+async function renumber(tx: Tx, table: "sections" | "lessons", parent: string) {
+  const parentColumn = table === "sections" ? "course_id" : "section_id";
+  await tx`
+    update ${tx(table)} t set position = r.n - 1
+    from (
+      select id, row_number() over (order by position, id) as n
+      from ${tx(table)} where ${tx(parentColumn)} = ${parent}
+    ) r
+    where t.id = r.id and t.position <> r.n - 1`;
+}
+
+/** Swaps an item with its neighbour above or below, inside one transaction. */
+async function swapPosition(
+  tx: Tx,
+  table: "sections" | "lessons",
+  parent: string,
+  id: string,
+  direction: "up" | "down",
+) {
+  const parentColumn = table === "sections" ? "course_id" : "section_id";
+  const siblings = await tx<{ id: string; position: number }[]>`
+    select id, position from ${tx(table)}
+    where ${tx(parentColumn)} = ${parent}
+    order by position, id
+    for update`;
+  const index = siblings.findIndex((item) => item.id === id);
+  const target = direction === "up" ? index - 1 : index + 1;
+  if (index === -1 || target < 0 || target >= siblings.length) return;
+  // Use list order rather than stored numbers, so duplicates can't stall a move.
+  const ordered = siblings.map((item) => item.id);
+  [ordered[index], ordered[target]] = [ordered[target], ordered[index]];
+  for (const [position, itemId] of ordered.entries()) {
+    await tx`update ${tx(table)} set position = ${position} where id = ${itemId}`;
+  }
+}
+
+async function videoKeys(tx: Tx, where: { courseId?: string; sectionId?: string; lessonId?: string }) {
+  const rows = await tx<{ videoKey: string }[]>`
+    select video_key from lessons
+    where video_key is not null and ${
+      where.courseId
+        ? tx`course_id = ${where.courseId}`
+        : where.sectionId
+          ? tx`section_id = ${where.sectionId}`
+          : tx`id = ${where.lessonId ?? ""}`
+    }`;
+  return rows.map((r) => r.videoKey);
+}
+
+function price(formData: FormData) {
+  return Math.min(
+    10_000_000,
+    Math.max(0, Math.round(Number(formData.get("priceInr")) || 0)),
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Courses                                                             */
+/* ------------------------------------------------------------------ */
+
+export async function createCourseAction(formData: FormData) {
+  const admin = await requireAdmin();
+
+  const title = text(formData, "title", 200);
   if (!title) redirect("/admin/courses/new?error=title");
 
   const id = newId("c");
-  const requestedSlug = String(formData.get("slug") ?? "").trim();
-  const slug = uniqueSlug(slugify(requestedSlug || title));
-  const now = new Date().toISOString();
-  const courseStatus = status(formData.get("status"));
+  const course = {
+    id,
+    title,
+    subtitle: text(formData, "subtitle", 300),
+    description: text(formData, "description"),
+    category: text(formData, "category", 60) || "General",
+    level: level(formData.get("level")),
+    language: text(formData, "language", 40) || "Telugu",
+    priceInr: price(formData),
+    // New courses always start as drafts: add lessons and videos, then publish.
+    status: "draft",
+    instructorName: text(formData, "instructorName", 120) || admin.name,
+    instructorBio: text(formData, "instructorBio", 2000),
+    outcomes: lines(formData.get("outcomes")),
+    requirements: lines(formData.get("requirements")),
+    accent: accent(formData.get("accent")),
+    createdBy: admin.id,
+  };
 
-  mutateDb((db) => {
-    db.courses.unshift({
-      id,
-      slug,
-      title,
-      subtitle: String(formData.get("subtitle") ?? "").trim(),
-      description: String(formData.get("description") ?? "").trim(),
-      category: String(formData.get("category") ?? "General").trim() || "General",
-      level: level(formData.get("level")),
-      language: String(formData.get("language") ?? "Telugu").trim() || "Telugu",
-      priceInr: Math.max(0, Number(formData.get("priceInr") ?? 0) || 0),
-      status: courseStatus,
-      instructorId: db.instructors[0]?.id ?? "i_ravi",
-      outcomes: lines(formData.get("outcomes")),
-      requirements: lines(formData.get("requirements")),
-      accent: String(formData.get("accent") ?? "teal"),
-      createdAt: now,
-      publishedAt: courseStatus === "published" ? now : null,
-    });
-  });
+  const base = slugify(text(formData, "slug", 120) || title);
+  // Retry once if another course grabbed the same slug in the meantime.
+  for (let attempt = 0; ; attempt++) {
+    const slug = await uniqueSlug(attempt === 0 ? base : `${base}-${id.slice(-4).toLowerCase()}`);
+    try {
+      const sql = db();
+      await sql`insert into courses ${sql({ ...course, slug })}`;
+      break;
+    } catch (error) {
+      if (!isUniqueViolation(error) || attempt > 0) throw error;
+    }
+  }
 
   revalidatePath("/admin/courses");
-  revalidatePath("/courses");
-  redirect(`/admin/courses/${id}`);
+  redirect(`/admin/courses/${id}?created=1#curriculum`);
 }
 
 export async function updateCourseAction(formData: FormData) {
   await requireAdmin();
-  const id = String(formData.get("id") ?? "");
+  const id = text(formData, "id");
   if (!id) redirect("/admin/courses");
 
-  const title = String(formData.get("title") ?? "").trim();
+  const title = text(formData, "title", 200);
   if (!title) redirect(`/admin/courses/${id}?error=title`);
 
-  const requestedSlug = String(formData.get("slug") ?? "").trim();
-  const slug = uniqueSlug(slugify(requestedSlug || title), id);
+  const slug = await uniqueSlug(slugify(text(formData, "slug", 120) || title), id);
+  const oldSlug = await courseSlug(id);
   const courseStatus = status(formData.get("status"));
+  const category = text(formData, "category", 60) || null;
+  const language = text(formData, "language", 40) || null;
+  const instructorName = text(formData, "instructorName", 120) || null;
 
-  mutateDb((db) => {
-    const course = db.courses.find((c) => c.id === id);
-    if (!course) return;
-    course.title = title;
-    course.slug = slug;
-    course.subtitle = String(formData.get("subtitle") ?? "").trim();
-    course.description = String(formData.get("description") ?? "").trim();
-    course.category =
-      String(formData.get("category") ?? "").trim() || course.category;
-    course.level = level(formData.get("level"));
-    course.language =
-      String(formData.get("language") ?? "").trim() || course.language;
-    course.priceInr = Math.max(
-      0,
-      Number(formData.get("priceInr") ?? course.priceInr) || 0,
-    );
-    course.outcomes = lines(formData.get("outcomes"));
-    course.requirements = lines(formData.get("requirements"));
-    course.accent = String(formData.get("accent") ?? course.accent);
-    if (courseStatus !== course.status) {
-      course.status = courseStatus;
-      if (courseStatus === "published" && !course.publishedAt) {
-        course.publishedAt = new Date().toISOString();
-      }
-    }
-  });
+  try {
+    await db()`
+      update courses set
+        title = ${title},
+        slug = ${slug},
+        subtitle = ${text(formData, "subtitle", 300)},
+        description = ${text(formData, "description")},
+        category = coalesce(${category}::text, category),
+        level = ${level(formData.get("level"))},
+        language = coalesce(${language}::text, language),
+        price_inr = ${price(formData)},
+        instructor_name = coalesce(${instructorName}::text, instructor_name),
+        instructor_bio = ${text(formData, "instructorBio", 2000)},
+        outcomes = ${lines(formData.get("outcomes"))}::text[],
+        requirements = ${lines(formData.get("requirements"))}::text[],
+        accent = ${accent(formData.get("accent"))},
+        status = ${courseStatus},
+        published_at = case
+          when ${courseStatus} = 'published' then coalesce(published_at, now())
+          else published_at end
+      where id = ${id}`;
+  } catch (error) {
+    if (isUniqueViolation(error)) redirect(`/admin/courses/${id}?error=slug`);
+    throw error;
+  }
 
-  revalidatePath("/admin/courses");
-  revalidatePath(`/admin/courses/${id}`);
-  revalidatePath("/courses");
-  revalidatePath(`/courses/${slug}`);
+  if (oldSlug && oldSlug !== slug) revalidatePath(`/courses/${oldSlug}`);
+  await revalidateCourse(id);
   redirect(`/admin/courses/${id}?saved=1`);
 }
 
 export async function togglePublishAction(formData: FormData) {
   await requireAdmin();
-  const id = String(formData.get("id") ?? "");
-  mutateDb((db) => {
-    const course = db.courses.find((c) => c.id === id);
-    if (!course) return;
-    if (course.status === "published") {
-      course.status = "draft";
-    } else {
-      course.status = "published";
-      course.publishedAt = course.publishedAt ?? new Date().toISOString();
-    }
-  });
-  revalidatePath("/admin/courses");
-  revalidatePath("/courses");
+  const id = text(formData, "id");
+  await db()`
+    update courses set
+      status = case when status = 'published' then 'draft' else 'published' end,
+      published_at = case
+        when status = 'published' then published_at
+        else coalesce(published_at, now()) end
+    where id = ${id}`;
+  await revalidateCourse(id);
 }
 
 export async function deleteCourseAction(formData: FormData) {
   await requireAdmin();
-  const id = String(formData.get("id") ?? "");
-  mutateDb((db) => {
-    db.courses = db.courses.filter((c) => c.id !== id);
-    db.sections = db.sections.filter((s) => s.courseId !== id);
-    db.lessons = db.lessons.filter((l) => l.courseId !== id);
-    db.enrollments = db.enrollments.filter((e) => e.courseId !== id);
-    db.progress = db.progress.filter((p) => p.courseId !== id);
+  const id = text(formData, "id");
+  const confirm = text(formData, "confirm");
+  const slug = await courseSlug(id);
+  if (!slug) redirect("/admin/courses");
+  if (confirm !== slug) redirect(`/admin/courses/${id}?error=confirm#danger`);
+
+  // Modules, lessons, enrollments and progress are removed by ON DELETE CASCADE.
+  const keys = await transaction(async (tx) => {
+    const found = await videoKeys(tx, { courseId: id });
+    await tx`delete from courses where id = ${id}`;
+    return found;
   });
+  await Promise.all(keys.map((key) => deleteVideo(key)));
+
   revalidatePath("/admin/courses");
   revalidatePath("/courses");
+  revalidatePath(`/courses/${slug}`);
+  revalidatePath("/");
   redirect("/admin/courses");
 }
 
+/* ------------------------------------------------------------------ */
+/* Modules (sections)                                                  */
+/* ------------------------------------------------------------------ */
+
 export async function addSectionAction(formData: FormData) {
   await requireAdmin();
-  const courseId = String(formData.get("courseId") ?? "");
-  const title = String(formData.get("title") ?? "").trim();
+  const courseId = text(formData, "courseId");
+  const title = text(formData, "title", 200);
   if (!courseId || !title) return;
 
-  mutateDb((db) => {
-    const position = db.sections.filter((s) => s.courseId === courseId).length;
-    db.sections.push({
-      id: newId("sec"),
-      courseId,
-      title,
-      position,
-    });
+  await db()`
+    insert into sections (id, course_id, title, position)
+    select ${newId("sec")}, c.id, ${title},
+      coalesce((select max(position) + 1 from sections where course_id = c.id), 0)
+    from courses c where c.id = ${courseId}`;
+  await revalidateCourse(courseId);
+}
+
+export async function renameSectionAction(formData: FormData) {
+  await requireAdmin();
+  const sectionId = text(formData, "sectionId");
+  const title = text(formData, "title", 200);
+  if (!title) return;
+  const [row] = await db()<{ courseId: string }[]>`
+    update sections set title = ${title} where id = ${sectionId}
+    returning course_id`;
+  if (row) await revalidateCourse(row.courseId);
+}
+
+export async function moveSectionAction(formData: FormData) {
+  await requireAdmin();
+  const sectionId = text(formData, "sectionId");
+  const direction = text(formData, "direction") === "up" ? "up" : "down";
+  const courseId = await transaction(async (tx) => {
+    const [section] = await tx<{ courseId: string }[]>`
+      select course_id from sections where id = ${sectionId}`;
+    if (!section) return null;
+    await swapPosition(tx, "sections", section.courseId, sectionId, direction);
+    return section.courseId;
   });
-  revalidatePath(`/admin/courses/${courseId}`);
+  if (courseId) await revalidateCourse(courseId);
 }
 
 export async function deleteSectionAction(formData: FormData) {
   await requireAdmin();
-  const sectionId = String(formData.get("sectionId") ?? "");
-  const courseId = String(formData.get("courseId") ?? "");
-  mutateDb((db) => {
-    db.sections = db.sections.filter((s) => s.id !== sectionId);
-    db.lessons = db.lessons.filter((l) => l.sectionId !== sectionId);
+  const sectionId = text(formData, "sectionId");
+  const result = await transaction(async (tx) => {
+    const [section] = await tx<{ courseId: string }[]>`
+      select course_id from sections where id = ${sectionId} for update`;
+    if (!section) return null;
+    const keys = await videoKeys(tx, { sectionId });
+    // Lessons and their progress go with the module (ON DELETE CASCADE).
+    await tx`delete from sections where id = ${sectionId}`;
+    await renumber(tx, "sections", section.courseId);
+    return { courseId: section.courseId, keys };
   });
-  revalidatePath(`/admin/courses/${courseId}`);
+  if (!result) return;
+  await Promise.all(result.keys.map((key) => deleteVideo(key)));
+  await revalidateCourse(result.courseId);
 }
+
+/* ------------------------------------------------------------------ */
+/* Lessons                                                             */
+/* ------------------------------------------------------------------ */
 
 export async function addLessonAction(formData: FormData) {
   await requireAdmin();
-  const courseId = String(formData.get("courseId") ?? "");
-  const sectionId = String(formData.get("sectionId") ?? "");
-  const title = String(formData.get("title") ?? "").trim();
-  const minutes = Math.max(1, Number(formData.get("minutes") ?? 8) || 8);
-  if (!courseId || !sectionId || !title) return;
+  const sectionId = text(formData, "sectionId");
+  const title = text(formData, "title", 200);
+  if (!sectionId || !title) return;
 
-  mutateDb((db) => {
-    const position = db.lessons.filter(
-      (l) => l.sectionId === sectionId,
-    ).length;
-    db.lessons.push({
-      id: newId("les"),
-      courseId,
-      sectionId,
-      title,
-      description:
-        String(formData.get("description") ?? "").trim() ||
-        "A practical lesson you can follow along with.",
-      durationSec: Math.round(minutes * 60),
-      position,
-      isPreview: formData.get("isPreview") === "on",
-      videoUrl:
-        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-    });
+  const [row] = await db()<{ courseId: string }[]>`
+    insert into lessons (id, course_id, section_id, title, description, position, is_preview)
+    select ${newId("les")}, s.course_id, s.id, ${title}, ${text(formData, "description")},
+      coalesce((select max(position) + 1 from lessons where section_id = s.id), 0),
+      ${formData.get("isPreview") === "on"}
+    from sections s where s.id = ${sectionId}
+    returning course_id`;
+  if (row) await revalidateCourse(row.courseId);
+}
+
+export async function updateLessonAction(formData: FormData) {
+  await requireAdmin();
+  const lessonId = text(formData, "lessonId");
+  const title = text(formData, "title", 200);
+  if (!title) return;
+  const [row] = await db()<{ courseId: string }[]>`
+    update lessons set
+      title = ${title},
+      description = ${text(formData, "description")},
+      is_preview = ${formData.get("isPreview") === "on"}
+    where id = ${lessonId}
+    returning course_id`;
+  if (row) await revalidateCourse(row.courseId);
+}
+
+export async function moveLessonAction(formData: FormData) {
+  await requireAdmin();
+  const lessonId = text(formData, "lessonId");
+  const direction = text(formData, "direction") === "up" ? "up" : "down";
+  const courseId = await transaction(async (tx) => {
+    const [lesson] = await tx<{ courseId: string; sectionId: string }[]>`
+      select course_id, section_id from lessons where id = ${lessonId}`;
+    if (!lesson) return null;
+    await swapPosition(tx, "lessons", lesson.sectionId, lessonId, direction);
+    return lesson.courseId;
   });
-  revalidatePath(`/admin/courses/${courseId}`);
+  if (courseId) await revalidateCourse(courseId);
 }
 
 export async function deleteLessonAction(formData: FormData) {
   await requireAdmin();
-  const lessonId = String(formData.get("lessonId") ?? "");
-  const courseId = String(formData.get("courseId") ?? "");
-  mutateDb((db) => {
-    db.lessons = db.lessons.filter((l) => l.id !== lessonId);
-    db.progress = db.progress.filter((p) => p.lessonId !== lessonId);
+  const lessonId = text(formData, "lessonId");
+  const result = await transaction(async (tx) => {
+    const [lesson] = await tx<{ courseId: string; sectionId: string }[]>`
+      select course_id, section_id from lessons where id = ${lessonId} for update`;
+    if (!lesson) return null;
+    const keys = await videoKeys(tx, { lessonId });
+    await tx`delete from lessons where id = ${lessonId}`;
+    await renumber(tx, "lessons", lesson.sectionId);
+    return { courseId: lesson.courseId, keys };
   });
-  revalidatePath(`/admin/courses/${courseId}`);
+  if (!result) return;
+  await Promise.all(result.keys.map((key) => deleteVideo(key)));
+  await revalidateCourse(result.courseId);
+}
+
+export async function removeLessonVideoAction(formData: FormData) {
+  await requireAdmin();
+  const lessonId = text(formData, "lessonId");
+  const result = await transaction(async (tx) => {
+    const [lesson] = await tx<{ courseId: string; videoKey: string | null }[]>`
+      select course_id, video_key from lessons where id = ${lessonId} for update`;
+    if (!lesson) return null;
+    await tx`
+      update lessons set
+        video_key = null, video_name = null, video_type = null,
+        video_size = null, video_uploaded_at = null, duration_sec = 0
+      where id = ${lessonId}`;
+    return lesson;
+  });
+  if (!result) return;
+  await deleteVideo(result.videoKey);
+  await revalidateCourse(result.courseId);
 }

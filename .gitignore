@@ -34,7 +34,7 @@ yarn-error.log*
 .env*
 !.env.example
 
-# local demo database (seeded on first run)
+# uploaded lesson videos (and the old local JSON database)
 /.data/
 
 # vercel

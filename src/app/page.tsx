@@ -1,16 +1,12 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  BadgeCheck,
   CheckCircle2,
   Clock3,
-  GraduationCap,
-  Laptop,
   Languages,
   PlayCircle,
   Sparkles,
-  Star,
-  Users,
+  TrendingUp,
 } from "lucide-react";
 import { CourseCard } from "@/components/course-card";
 import { CourseCover } from "@/components/course-cover";
@@ -18,8 +14,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import { countStudents, getInstructorProfile, listCourses } from "@/lib/data";
+import { listCourses } from "@/lib/data";
 import { cn, formatDuration } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -31,9 +26,9 @@ const features = [
     body: "Concepts are taught in Telugu, while technical terms stay in English so documentation and job interviews feel familiar.",
   },
   {
-    icon: Laptop,
-    title: "Project-first lessons",
-    body: "Every module ends with something you built yourself — not just notes. You leave with work you can show.",
+    icon: PlayCircle,
+    title: "Video lessons",
+    body: "Short, focused video lessons organised into modules, so you always know what comes next.",
   },
   {
     icon: Clock3,
@@ -41,9 +36,9 @@ const features = [
     body: "Short lessons, resume where you stopped, and progress that syncs across your phone and laptop.",
   },
   {
-    icon: BadgeCheck,
-    title: "Job-ready foundations",
-    body: "Curriculum shaped around what actually gets people hired, not around what is easy to teach.",
+    icon: TrendingUp,
+    title: "Track your progress",
+    body: "Mark lessons complete and see how far you have come in every course you take.",
   },
 ];
 
@@ -62,31 +57,10 @@ const steps = [
   },
 ];
 
-const testimonials = [
-  {
-    quote:
-      "I always thought coding was for English-medium students. The way Ravi garu explains it in Telugu changed that for me.",
-    name: "Sravani K.",
-    role: "Design learner, Vijayawada",
-  },
-  {
-    quote:
-      "The Pandas module is the first time data cleaning actually made sense. I used the same steps at work the next week.",
-    name: "Ajay K.",
-    role: "Analyst, Hyderabad",
-  },
-  {
-    quote:
-      "Short lessons, clear examples, no wasted time. I finished the web course while working night shifts.",
-    name: "Mahesh G.",
-    role: "Support engineer, Vizag",
-  },
-];
-
 const faqs = [
   {
     q: "Are the courses really free?",
-    a: "Yes. During the beta, every course is free to enrol and watch. When paid courses launch, anything you have already enrolled in stays available to you.",
+    a: "Yes. Right now every course is free to enrol and watch. If paid courses are added later, anything you have already enrolled in stays available to you.",
   },
   {
     q: "What language are the lessons in?",
@@ -97,18 +71,16 @@ const faqs = [
     a: "No. Beginner courses start from the very basics. Each course page lists what you need before you begin.",
   },
   {
-    q: "Will I get a certificate?",
-    a: "Certificates are planned for a later phase. Right now the focus is on the learning itself: lessons, practice and progress tracking.",
+    q: "Can I try a course before enrolling?",
+    a: "Many courses have free preview lessons you can watch without an account. Look for the Preview label in the curriculum.",
   },
 ];
 
 export default async function HomePage() {
-  const courses = listCourses();
+  const courses = await listCourses();
   const featured = courses[0];
-  const instructor = getInstructorProfile();
   const totalLessons = courses.reduce((sum, c) => sum + c.lessonCount, 0);
   const totalSeconds = courses.reduce((sum, c) => sum + c.totalSeconds, 0);
-  const students = countStudents();
 
   return (
     <div className="min-h-screen">
@@ -121,7 +93,7 @@ export default async function HomePage() {
             <div>
               <Badge variant="amber" className="gap-2 px-3 py-1.5">
                 <Sparkles className="size-3.5" />
-                Now in beta — every course is free
+                Every course is free to join
               </Badge>
 
               <h1 className="mt-6 max-w-2xl font-display text-4xl leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">
@@ -136,9 +108,9 @@ export default async function HomePage() {
               </h1>
 
               <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
-                Project-based courses in web development, data science, design
-                and more. Clear explanations in Telugu, with real projects you
-                can show in an interview.
+                Video courses with clear explanations in Telugu. Enrol for
+                free, learn at your own pace, and pick up right where you left
+                off.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -158,13 +130,14 @@ export default async function HomePage() {
                 </Link>
               </div>
 
+              {courses.length > 0 ? (
               <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-line pt-6">
                 {[
                   { label: "Courses", value: `${courses.length}` },
                   { label: "Lessons", value: `${totalLessons}` },
                   {
                     label: "Learning time",
-                    value: formatDuration(totalSeconds),
+                    value: totalSeconds > 0 ? formatDuration(totalSeconds) : "—",
                   },
                 ].map((stat) => (
                   <div key={stat.label}>
@@ -175,6 +148,7 @@ export default async function HomePage() {
                   </div>
                 ))}
               </dl>
+              ) : null}
             </div>
 
             {/* Hero visual */}
@@ -200,12 +174,33 @@ export default async function HomePage() {
                     </h2>
                     <div className="mt-4 flex items-center justify-between text-xs text-ink-faint">
                       <span>{featured.lessonCount} lessons</span>
-                      <span>42% complete</span>
+                      <Link
+                        href={`/courses/${featured.slug}`}
+                        className="font-medium text-brand hover:underline"
+                      >
+                        View course →
+                      </Link>
                     </div>
-                    <Progress value={42} className="mt-2" />
                   </div>
                 </div>
-              ) : null}
+              ) : (
+                <div className="relative -rotate-1 rounded-card border border-line bg-white p-3 shadow-[0_40px_80px_-40px_rgba(27,22,17,0.45)]">
+                  <CourseCover
+                    title="Telugu Courses"
+                    category="Coming soon"
+                    accent="teal"
+                    className="h-52 rounded-2xl"
+                  />
+                  <div className="px-2 pb-1 pt-5">
+                    <p className="text-[11px] uppercase tracking-widest text-ink-faint">
+                      First courses
+                    </p>
+                    <h2 className="mt-1.5 font-display text-xl leading-snug">
+                      New video courses are being recorded.
+                    </h2>
+                  </div>
+                </div>
+              )}
 
               <div className="absolute -left-4 bottom-14 rotate-[-4deg] rounded-2xl border border-line bg-paper px-4 py-3 shadow-xl sm:-left-8">
                 <div className="flex items-center gap-2.5">
@@ -214,7 +209,7 @@ export default async function HomePage() {
                   </span>
                   <div>
                     <p className="text-xs font-medium">Lesson complete</p>
-                    <p className="text-[11px] text-ink-faint">+1 saved to progress</p>
+                    <p className="text-[11px] text-ink-faint">Saved to your progress</p>
                   </div>
                 </div>
               </div>
@@ -257,11 +252,24 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {courses.slice(0, 3).map((course) => (
-              <CourseCard key={course.id} course={course} />
-            ))}
-          </div>
+          {courses.length === 0 ? (
+            <div className="mt-10 rounded-card border border-dashed border-line-strong bg-white/50 p-12 text-center">
+              <h3 className="font-display text-xl">Courses are on the way</h3>
+              <p className="mx-auto mt-2 max-w-md text-sm text-ink-soft">
+                Create a free account now and start learning as soon as the
+                first course is published.
+              </p>
+              <Link href="/signup" className={cn(buttonVariants(), "mt-5")}>
+                Create a free account
+              </Link>
+            </div>
+          ) : (
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {courses.slice(0, 3).map((course) => (
+                <CourseCard key={course.id} course={course} />
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Why */}
@@ -346,105 +354,6 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Instructor */}
-        {instructor ? (
-          <section id="instructor" className="border-y border-line bg-paper-deep/40">
-            <div className="container-page grid gap-12 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-              <div className="relative mx-auto w-full max-w-sm">
-                <div className="aspect-square overflow-hidden rounded-card border border-line bg-gradient-to-br from-[#0b4f44] to-[#177a67] p-8 text-paper">
-                  <div className="flex h-full flex-col justify-between">
-                    <GraduationCap className="size-10 text-white/70" />
-                    <div>
-                      <p className="font-telugu text-2xl leading-snug">
-                        నమస్కారం
-                      </p>
-                      <p className="mt-2 font-display text-3xl leading-tight">
-                        {instructor.name}
-                      </p>
-                      <p className="mt-1 text-sm text-paper/70">
-                        {instructor.headline}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div className="absolute -bottom-5 -right-4 rotate-2 rounded-2xl border border-line bg-white px-4 py-3 shadow-xl">
-                  <div className="flex items-center gap-2">
-                    <Star className="size-4 fill-marigold text-marigold" />
-                    <span className="text-sm font-semibold">4.9</span>
-                    <span className="text-xs text-ink-faint">learner rating</span>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
-                  Your instructor
-                </p>
-                <h2 className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
-                  Taught by someone who ships real products.
-                </h2>
-                <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft">
-                  {instructor.bio}
-                </p>
-                <div className="mt-8 grid max-w-lg grid-cols-3 gap-4 border-t border-line pt-6">
-                  {[
-                    { label: "Years building", value: "9+" },
-                    { label: "Courses", value: `${courses.length}` },
-                    { label: "Lessons", value: `${totalLessons}` },
-                  ].map((stat) => (
-                    <div key={stat.label}>
-                      <p className="font-display text-2xl">{stat.value}</p>
-                      <p className="mt-1 text-xs uppercase tracking-widest text-ink-faint">
-                        {stat.label}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-        {/* Testimonials */}
-        <section className="container-page py-20">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
-                Learner stories
-              </p>
-              <h2 className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
-                From the first cohort.
-              </h2>
-            </div>
-            <div className="flex items-center gap-1.5 text-sm text-ink-soft">
-              <Users className="size-4 text-brand" />
-              {students}+ learners enrolled
-            </div>
-          </div>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {testimonials.map((testimonial) => (
-              <figure
-                key={testimonial.name}
-                className="flex flex-col rounded-card border border-line bg-white/70 p-6"
-              >
-                <div className="flex gap-1 text-marigold">
-                  {Array.from({ length: 5 }).map((_, index) => (
-                    <Star key={index} className="size-3.5 fill-current" />
-                  ))}
-                </div>
-                <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-ink-soft">
-                  “{testimonial.quote}”
-                </blockquote>
-                <figcaption className="mt-5 border-t border-line pt-4">
-                  <p className="text-sm font-medium">{testimonial.name}</p>
-                  <p className="text-xs text-ink-faint">{testimonial.role}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-
         {/* FAQ */}
         <section id="faq" className="border-y border-line bg-white/40">
           <div className="container-narrow py-20">
@@ -501,8 +410,8 @@ export default async function HomePage() {
                 Your first lesson is ten minutes away.
               </h2>
               <p className="mt-4 max-w-xl text-paper/80">
-                Every course is free while we are in beta. Pick one, enrol, and
-                see how much you can learn in a week.
+                Every course is free to join. Pick one, enrol, and see how much
+                you can learn in a week.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link

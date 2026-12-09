@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
-  Award,
   BarChart3,
   BookOpen,
   Check,
@@ -12,7 +11,7 @@ import {
   Infinity as InfinityIcon,
   Lock,
   PlayCircle,
-  Star,
+  Users,
 } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -21,12 +20,13 @@ import { Progress } from "@/components/ui/progress";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { enrollAction } from "@/lib/actions/enrollment";
 import { getCurrentUser } from "@/lib/auth";
+import { priceLabel } from "@/lib/config";
 import {
   getCourseBySlug,
   getUserCourseProgress,
   isEnrolled,
 } from "@/lib/data";
-import { cn, formatDuration, formatINR, initials } from "@/lib/utils";
+import { cn, formatClock, formatDuration, initials } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -36,8 +36,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const data = getCourseBySlug(slug);
-  if (!data) return { title: "Course not found" };
+  const data = await getCourseBySlug(slug);
+  if (!data || data.course.status !== "published") {
+    return { title: "Course not found" };
+  }
   return {
     title: data.course.title,
     description: data.course.subtitle,
@@ -50,16 +52,21 @@ export default async function CourseDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const data = getCourseBySlug(slug);
+  const data = await getCourseBySlug(slug);
   if (!data) notFound();
 
-  const { course, instructor, sections } = data;
+  const { course, sections } = data;
   const user = await getCurrentUser();
-  const enrolled = user ? isEnrolled(user.id, course.id) : false;
-  const progress =
-    user && enrolled ? getUserCourseProgress(user.id, course.id) : null;
+  const isAdmin = user?.role === "admin";
+  if (course.status !== "published" && !isAdmin) notFound();
 
-  const priceLabel = course.priceInr === 0 ? "Free" : formatINR(course.priceInr);
+  const enrolled = user ? await isEnrolled(user.id, course.id) : false;
+  const progress =
+    user && enrolled ? await getUserCourseProgress(user.id, course.id) : null;
+  const price = priceLabel(course.priceInr);
+  const firstPreview = sections
+    .flatMap((section) => section.lessons)
+    .find((lesson) => lesson.isPreview);
 
   return (
     <div className="min-h-screen">
@@ -87,7 +94,9 @@ export default async function CourseDetailPage({
                   <Badge variant="outline">{course.level}</Badge>
                   <Badge variant="outline">{course.language}</Badge>
                   {course.status !== "published" ? (
-                    <Badge variant="danger">Draft</Badge>
+                    <Badge variant="danger">
+                      {course.status} · only admins can see this page
+                    </Badge>
                   ) : null}
                 </div>
 
@@ -103,29 +112,35 @@ export default async function CourseDetailPage({
                     <BookOpen className="size-4 text-brand" />
                     {course.lessonCount} lessons
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="size-4 text-brand" />
-                    {formatDuration(course.totalSeconds)}
-                  </span>
+                  {course.totalSeconds > 0 ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="size-4 text-brand" />
+                      {formatDuration(course.totalSeconds)}
+                    </span>
+                  ) : null}
                   <span className="inline-flex items-center gap-1.5">
                     <Globe className="size-4 text-brand" />
                     {course.language}
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Star className="size-4 fill-marigold text-marigold" />
-                    {course.studentCount} enrolled
-                  </span>
+                  {course.studentCount > 0 ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Users className="size-4 text-brand" />
+                      {course.studentCount} enrolled
+                    </span>
+                  ) : null}
                 </div>
 
-                <div className="mt-6 flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand-dark">
-                    {initials(instructor?.name ?? "TeluguCourses")}
-                  </span>
-                  <div className="text-sm">
-                    <p className="font-medium">{instructor?.name}</p>
-                    <p className="text-ink-faint">{instructor?.headline}</p>
+                {course.instructorName ? (
+                  <div className="mt-6 flex items-center gap-3">
+                    <span className="grid size-10 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand-dark">
+                      {initials(course.instructorName)}
+                    </span>
+                    <div className="text-sm">
+                      <p className="text-ink-faint">Instructor</p>
+                      <p className="font-medium">{course.instructorName}</p>
+                    </div>
                   </div>
-                </div>
+                ) : null}
               </div>
 
               {/* Purchase card */}
@@ -134,13 +149,10 @@ export default async function CourseDetailPage({
                   <div className="flex items-end justify-between">
                     <div>
                       <p className="text-xs uppercase tracking-widest text-ink-faint">
-                        {course.priceInr === 0 ? "Beta access" : "One-time price"}
+                        Price
                       </p>
-                      <p className="mt-1 font-display text-4xl">{priceLabel}</p>
+                      <p className="mt-1 font-display text-4xl">{price}</p>
                     </div>
-                    {course.priceInr === 0 ? (
-                      <Badge variant="amber">Limited time</Badge>
-                    ) : null}
                   </div>
 
                   {enrolled && progress ? (
@@ -160,17 +172,22 @@ export default async function CourseDetailPage({
                   ) : (
                     <form action={enrollAction} className="mt-6">
                       <input type="hidden" name="courseId" value={course.id} />
-                      <input type="hidden" name="slug" value={course.slug} />
                       <SubmitButton
                         size="lg"
                         pendingLabel="Enrolling…"
                         className="w-full"
                       >
-                        {course.priceInr === 0 ? "Enrol for free" : "Enrol now"}
+                        Enrol for free
                       </SubmitButton>
                       {!user ? (
                         <p className="mt-3 text-center text-xs text-ink-faint">
-                          You will create a free account at the next step.
+                          You&apos;ll create a free account first.{" "}
+                          <Link
+                            href={`/login?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
+                            className="text-brand hover:underline"
+                          >
+                            Have one? Sign in
+                          </Link>
                         </p>
                       ) : null}
                     </form>
@@ -179,13 +196,16 @@ export default async function CourseDetailPage({
                   <ul className="mt-6 space-y-3 border-t border-line pt-5 text-sm text-ink-soft">
                     {[
                       { icon: BookOpen, label: `${course.lessonCount} lessons` },
-                      {
-                        icon: Clock,
-                        label: `${formatDuration(course.totalSeconds)} of video`,
-                      },
+                      ...(course.totalSeconds > 0
+                        ? [
+                            {
+                              icon: Clock,
+                              label: `${formatDuration(course.totalSeconds)} of video`,
+                            },
+                          ]
+                        : []),
                       { icon: BarChart3, label: `${course.level} level` },
                       { icon: InfinityIcon, label: "Lifetime access" },
-                      { icon: Award, label: "Certificate (coming soon)" },
                     ].map((item) => (
                       <li key={item.label} className="flex items-center gap-2.5">
                         <item.icon className="size-4 text-brand" />
@@ -201,7 +221,8 @@ export default async function CourseDetailPage({
 
         <div className="container-page grid gap-12 py-14 lg:grid-cols-[1.55fr_0.95fr]">
           <div>
-            <section>
+            {course.outcomes.length > 0 ? (
+            <section className="mb-12">
               <h2 className="font-display text-2xl tracking-tight">
                 What you will learn
               </h2>
@@ -217,8 +238,9 @@ export default async function CourseDetailPage({
                 ))}
               </ul>
             </section>
+            ) : null}
 
-            <section className="mt-12">
+            <section>
               <div className="flex items-end justify-between gap-4">
                 <h2 className="font-display text-2xl tracking-tight">
                   Curriculum
@@ -229,6 +251,11 @@ export default async function CourseDetailPage({
               </div>
 
               <div className="mt-5 overflow-hidden rounded-card border border-line bg-white/70">
+                {sections.length === 0 ? (
+                  <p className="px-5 py-8 text-center text-sm text-ink-faint">
+                    Lessons are being added. Check back soon.
+                  </p>
+                ) : null}
                 {sections.map((section, index) => (
                   <details
                     key={section.id}
@@ -258,7 +285,7 @@ export default async function CourseDetailPage({
 
                     <ul className="border-t border-line bg-paper/60">
                       {section.lessons.map((lesson) => {
-                        const canPlay = enrolled || lesson.isPreview;
+                        const canPlay = enrolled || isAdmin || lesson.isPreview;
                         const row = (
                           <div className="flex items-center justify-between gap-4 px-5 py-3 text-sm">
                             <div className="flex min-w-0 items-center gap-3">
@@ -277,7 +304,11 @@ export default async function CourseDetailPage({
                               ) : null}
                             </div>
                             <span className="shrink-0 text-xs text-ink-faint">
-                              {formatDuration(lesson.durationSec)}
+                              {lesson.durationSec
+                                ? formatClock(lesson.durationSec)
+                                : lesson.hasVideo
+                                  ? ""
+                                  : "Coming soon"}
                             </span>
                           </div>
                         );
@@ -306,15 +337,18 @@ export default async function CourseDetailPage({
               </div>
             </section>
 
+            {course.description ? (
             <section className="mt-12">
               <h2 className="font-display text-2xl tracking-tight">
                 About this course
               </h2>
               <div className="prose-editorial mt-4 max-w-2xl text-sm">
-                <p>{course.description}</p>
+                <p className="whitespace-pre-line">{course.description}</p>
               </div>
             </section>
+            ) : null}
 
+            {course.requirements.length > 0 ? (
             <section className="mt-12">
               <h2 className="font-display text-2xl tracking-tight">
                 Requirements
@@ -331,46 +365,43 @@ export default async function CourseDetailPage({
                 ))}
               </ul>
             </section>
+            ) : null}
           </div>
 
           <div>
-            {instructor ? (
-              <div className="rounded-card border border-line bg-white/70 p-6">
+            {course.instructorName && course.instructorBio ? (
+              <div className="mb-6 rounded-card border border-line bg-white/70 p-6">
                 <p className="text-xs uppercase tracking-widest text-ink-faint">
                   Instructor
                 </p>
                 <div className="mt-4 flex items-center gap-3">
                   <span className="grid size-12 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand-dark">
-                    {initials(instructor.name)}
+                    {initials(course.instructorName)}
                   </span>
-                  <div>
-                    <p className="font-medium">{instructor.name}</p>
-                    <p className="text-xs text-ink-faint">
-                      {instructor.headline}
-                    </p>
-                  </div>
+                  <p className="font-medium">{course.instructorName}</p>
                 </div>
-                <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-                  {instructor.bio}
+                <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink-soft">
+                  {course.instructorBio}
                 </p>
               </div>
             ) : null}
 
-            <div className="mt-6 rounded-card border border-line bg-marigold-soft/50 p-6">
-              <h3 className="font-display text-lg">Not sure yet?</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                Watch a preview lesson from the curriculum above. No account
-                needed for previews.
-              </p>
-              <Link
-                href="/courses"
-                className={cn(
-                  "mt-4 inline-flex text-sm font-medium text-brand hover:underline",
-                )}
-              >
-                Compare other courses
-              </Link>
-            </div>
+            {firstPreview && !enrolled ? (
+              <div className="rounded-card border border-line bg-marigold-soft/50 p-6">
+                <h3 className="font-display text-lg">Not sure yet?</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                  Watch a free preview lesson. No account needed.
+                </p>
+                <Link
+                  href={`/learn/${course.slug}/${firstPreview.id}`}
+                  className={cn(
+                    "mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline",
+                  )}
+                >
+                  <PlayCircle className="size-4" /> Watch “{firstPreview.title}”
+                </Link>
+              </div>
+            ) : null}
           </div>
         </div>
       </main>

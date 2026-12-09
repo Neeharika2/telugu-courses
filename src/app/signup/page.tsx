@@ -5,14 +5,16 @@ import { ArrowLeft, Check } from "lucide-react";
 import { Field, Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { signupAction } from "@/lib/actions/auth";
-import { getCurrentUser } from "@/lib/auth";
+import { MIN_PASSWORD_LENGTH, getCurrentUser, needsSetup } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Create account" };
 
 const errors: Record<string, string> = {
   name: "Please enter your full name.",
   email: "Please enter a valid email address.",
-  password: "Password must be at least 6 characters.",
+  password: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
   exists: "An account with this email already exists. Try signing in.",
 };
 
@@ -21,6 +23,7 @@ export default async function SignupPage({
 }: {
   searchParams: Promise<{ error?: string; next?: string }>;
 }) {
+  if (await needsSetup()) redirect("/setup");
   const user = await getCurrentUser();
   if (user) redirect(user.role === "admin" ? "/admin" : "/dashboard");
 
@@ -48,7 +51,7 @@ export default async function SignupPage({
 
         <div className="m-auto w-full max-w-sm py-12">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
-            Free during beta
+            Free to join
           </p>
           <h1 className="mt-3 font-display text-3xl tracking-tight">
             Create your account
@@ -87,14 +90,14 @@ export default async function SignupPage({
             <Field
               label="Password"
               htmlFor="password"
-              hint="At least 6 characters."
+              hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
             >
               <Input
                 id="password"
                 name="password"
                 type="password"
                 required
-                minLength={6}
+                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
                 placeholder="••••••••"
               />
@@ -143,8 +146,8 @@ export default async function SignupPage({
           </h2>
           <ul className="mt-8 space-y-3 text-sm text-paper/70">
             {[
-              "6 courses, 80+ lessons",
-              "Project files and practice",
+              "Free enrolment on every course",
+              "Video lessons taught in Telugu",
               "Progress that follows you",
             ].map((item) => (
               <li key={item} className="flex items-center gap-2.5">

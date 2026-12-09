@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { ArrowLeft, Check } from "lucide-react";
 import { Field, Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { updateProfileAction } from "@/lib/actions/auth";
-import { requireUser } from "@/lib/auth";
+import { changePasswordAction, updateProfileAction } from "@/lib/actions/auth";
+import { MIN_PASSWORD_LENGTH, requireUser } from "@/lib/auth";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Account settings" };
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const user = await requireUser("/dashboard/settings");
   const params = await searchParams;
@@ -37,7 +37,17 @@ export default async function SettingsPage({
 
       {params.saved ? (
         <div className="mt-6 flex items-center gap-2 rounded-xl border border-brand/20 bg-brand-soft px-4 py-3 text-sm text-brand-dark">
-          <Check className="size-4" /> Profile updated.
+          <Check className="size-4" />
+          {params.saved === "password"
+            ? "Password changed. Other devices have been signed out."
+            : "Profile updated."}
+        </div>
+      ) : null}
+      {params.error ? (
+        <div className="mt-6 rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-sm text-danger">
+          {params.error === "current"
+            ? "Your current password is incorrect."
+            : `New password must be at least ${MIN_PASSWORD_LENGTH} characters.`}
         </div>
       ) : null}
 
@@ -57,11 +67,41 @@ export default async function SettingsPage({
             <Field
               label="Email"
               htmlFor="email"
-              hint="Email changes will be available when accounts move to Supabase."
+              hint="Contact support to change your email address."
             >
               <Input id="email" value={user.email} disabled />
             </Field>
             <SubmitButton pendingLabel="Saving…">Save changes</SubmitButton>
+          </form>
+        </section>
+
+        <section className="rounded-card border border-line bg-white/70 p-6">
+          <h2 className="font-display text-lg">Password</h2>
+          <form action={changePasswordAction} className="mt-4 space-y-4">
+            <Field label="Current password" htmlFor="currentPassword">
+              <Input
+                id="currentPassword"
+                name="currentPassword"
+                type="password"
+                required
+                autoComplete="current-password"
+              />
+            </Field>
+            <Field
+              label="New password"
+              htmlFor="newPassword"
+              hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
+            >
+              <Input
+                id="newPassword"
+                name="newPassword"
+                type="password"
+                required
+                minLength={MIN_PASSWORD_LENGTH}
+                autoComplete="new-password"
+              />
+            </Field>
+            <SubmitButton pendingLabel="Saving…">Change password</SubmitButton>
           </form>
         </section>
 

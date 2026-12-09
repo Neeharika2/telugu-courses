@@ -2,17 +2,18 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, Check } from "lucide-react";
-import { DemoCredentials } from "@/components/demo-credentials";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { loginAction } from "@/lib/actions/auth";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, needsSetup } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Sign in" };
 
 const errors: Record<string, string> = {
-  invalid: "Email or password is incorrect. Try the demo accounts below.",
+  invalid: "Email or password is incorrect.",
 };
 
 export default async function LoginPage({
@@ -20,6 +21,7 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ error?: string; next?: string }>;
 }) {
+  if (await needsSetup()) redirect("/setup");
   const user = await getCurrentUser();
   if (user) redirect(user.role === "admin" ? "/admin" : "/dashboard");
 
@@ -56,7 +58,7 @@ export default async function LoginPage({
           </h2>
           <ul className="mt-8 space-y-3 text-sm text-paper/80">
             {[
-              "Every course free during beta",
+              "Free enrolment on every course",
               "Progress saved across devices",
               "Learn in Telugu, work in English",
             ].map((item) => (
@@ -138,10 +140,6 @@ export default async function LoginPage({
               Sign in
             </SubmitButton>
           </form>
-
-          <div className="mt-5">
-            <DemoCredentials />
-          </div>
 
           <p className="mt-6 text-center text-sm text-ink-soft">
             New here?{" "}

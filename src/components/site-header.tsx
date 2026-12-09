@@ -26,8 +26,8 @@ export async function SiteHeader() {
           <Link href="/#why" className="transition hover:text-ink">
             Why us
           </Link>
-          <Link href="/#instructor" className="transition hover:text-ink">
-            Instructor
+          <Link href="/#faq" className="transition hover:text-ink">
+            FAQ
           </Link>
           {user ? (
             <Link href="/dashboard" className="transition hover:text-ink">

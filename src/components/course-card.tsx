@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowUpRight, BookOpen, Clock } from "lucide-react";
 import { CourseCover } from "./course-cover";
 import { Badge } from "./ui/badge";
-import { formatDuration, formatINR } from "@/lib/utils";
+import { priceLabel } from "@/lib/config";
+import { formatDuration } from "@/lib/utils";
 import type { CourseSummary } from "@/lib/data";
 
 export function CourseCard({ course }: { course: CourseSummary }) {
@@ -18,7 +19,7 @@ export function CourseCard({ course }: { course: CourseSummary }) {
         className="h-40"
         badge={
           <span className="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink">
-            {course.priceInr === 0 ? "Free" : formatINR(course.priceInr)}
+            {priceLabel(course.priceInr)}
           </span>
         }
       />
@@ -41,14 +42,18 @@ export function CourseCard({ course }: { course: CourseSummary }) {
             <BookOpen className="size-3.5" />
             {course.lessonCount} lessons
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="size-3.5" />
-            {formatDuration(course.totalSeconds)}
-          </span>
+          {course.totalSeconds > 0 ? (
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="size-3.5" />
+              {formatDuration(course.totalSeconds)}
+            </span>
+          ) : null}
         </div>
 
         <div className="mt-auto flex items-center justify-between border-t border-line/70 pt-4 text-xs text-ink-faint">
-          <span className="truncate">By {course.instructorName}</span>
+          <span className="truncate">
+            {course.instructorName ? `By ${course.instructorName}` : course.category}
+          </span>
           <span className="inline-flex items-center gap-1 font-medium text-brand opacity-0 transition group-hover:opacity-100">
             View <ArrowUpRight className="size-3.5" />
           </span>

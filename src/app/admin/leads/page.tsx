@@ -37,7 +37,7 @@ const stageStyles: Record<string, string> = {
 };
 
 export default async function AdminLeadsPage() {
-  const leads = listLeads();
+  const leads = await listLeads();
   const active = leads.filter((lead) => lead.stage !== "converted").length;
 
   return (

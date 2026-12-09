@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Courses",
   description:
-    "Browse project-based courses in web development, data science, design, marketing and more — taught in Telugu.",
+    "Browse video courses taught in Telugu. Free to enrol.",
 };
 
 export default async function CoursesPage({
@@ -25,8 +25,8 @@ export default async function CoursesPage({
   const params = await searchParams;
   const query = params.q?.trim() ?? "";
   const category = params.category ?? "All";
-  const categories = listCategories();
-  const courses = listCourses({ q: query, category });
+  const categories = await listCategories();
+  const courses = await listCourses({ q: query, category });
 
   return (
     <div className="min-h-screen">
@@ -114,22 +114,34 @@ export default async function CoursesPage({
                 </>
               ) : null}
             </p>
-            <Badge variant="amber">All courses free during beta</Badge>
+            <Badge variant="amber">Free to enrol</Badge>
           </div>
 
           {courses.length === 0 ? (
             <div className="mt-10 rounded-card border border-dashed border-line-strong bg-white/50 p-14 text-center">
-              <h2 className="font-display text-2xl">No courses found</h2>
-              <p className="mx-auto mt-2 max-w-md text-sm text-ink-soft">
-                Try a different search term, or clear the filters to see the full
-                catalog.
-              </p>
-              <Link
-                href="/courses"
-                className={cn(buttonVariants({ variant: "outline" }), "mt-6")}
-              >
-                Clear filters
-              </Link>
+              {query || category !== "All" ? (
+                <>
+                  <h2 className="font-display text-2xl">No courses found</h2>
+                  <p className="mx-auto mt-2 max-w-md text-sm text-ink-soft">
+                    Try a different search term, or clear the filters to see the
+                    full catalog.
+                  </p>
+                  <Link
+                    href="/courses"
+                    className={cn(buttonVariants({ variant: "outline" }), "mt-6")}
+                  >
+                    Clear filters
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <h2 className="font-display text-2xl">Courses are on the way</h2>
+                  <p className="mx-auto mt-2 max-w-md text-sm text-ink-soft">
+                    The first courses are being recorded. Create a free account
+                    and they&apos;ll be waiting in the catalog.
+                  </p>
+                </>
+              )}
             </div>
           ) : (
             <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

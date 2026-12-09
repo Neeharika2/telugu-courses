@@ -1,444 +1,444 @@
 import "server-only";
-import { readDb } from "./db/store";
+import { db, type Sql, type Tx } from "./db";
 import type {
-  Coupon,
   Course,
-  Db,
+  Enrollment,
   Lead,
+  LeadStage,
   Lesson,
+  Progress,
   Section,
+  User,
 } from "./db/types";
 
 export type CourseSummary = Course & {
-  instructorName: string;
   lessonCount: number;
+  videoCount: number;
   totalSeconds: number;
   studentCount: number;
 };
 
-export type SectionWithLessons = Section & { lessons: Lesson[] };
+/** Lesson as sent to pages: storage details stay on the server. */
+export type PublicLesson = Omit<Lesson, "video"> & {
+  hasVideo: boolean;
+  videoName: string | null;
+  videoSize: number | null;
+};
 
-function summarize(db: Db, course: Course): CourseSummary {
-  const lessons = db.lessons.filter((l) => l.courseId === course.id);
-  const instructor = db.instructors.find(
-    (i) => i.id === course.instructorId,
-  );
+export type SectionWithLessons = Section & { lessons: PublicLesson[] };
+
+/** A row of the lessons table, as postgres returns it (camelCased). */
+export type LessonRow = Omit<Lesson, "video"> & {
+  videoKey: string | null;
+  videoName: string | null;
+  videoType: string | null;
+  videoSize: number | null;
+  videoUploadedAt: string | null;
+};
+
+export function toLesson(row: LessonRow): Lesson {
+  const { videoKey, videoName, videoType, videoSize, videoUploadedAt, ...rest } =
+    row;
   return {
-    ...course,
-    instructorName: instructor?.name ?? "TeluguCourses",
-    lessonCount: lessons.length,
-    totalSeconds: lessons.reduce((sum, l) => sum + l.durationSec, 0),
-    studentCount: new Set(
-      db.enrollments
-        .filter((e) => e.courseId === course.id)
-        .map((e) => e.userId),
-    ).size,
+    ...rest,
+    video: videoKey
+      ? {
+          key: videoKey,
+          originalName: videoName ?? "video",
+          contentType: videoType ?? "video/mp4",
+          sizeBytes: videoSize ?? 0,
+          uploadedAt: videoUploadedAt ?? "",
+        }
+      : null,
   };
 }
 
-export function listCourses(options?: {
+export function toPublicLesson(row: LessonRow): PublicLesson {
+  const {
+    videoKey,
+    videoName,
+    videoType: _type,
+    videoSize,
+    videoUploadedAt: _uploaded,
+    ...rest
+  } = row;
+  void _type;
+  void _uploaded;
+  return {
+    ...rest,
+    hasVideo: Boolean(videoKey),
+    videoName: videoKey ? videoName : null,
+    videoSize: videoKey ? videoSize : null,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Courses                                                             */
+/* ------------------------------------------------------------------ */
+
+function courseSummaries(sql: Sql) {
+  return sql`
+    select c.*,
+      (select count(*)::int from lessons l where l.course_id = c.id) as lesson_count,
+      (select count(*)::int from lessons l
+        where l.course_id = c.id and l.video_key is not null) as video_count,
+      (select coalesce(sum(l.duration_sec), 0)::int from lessons l
+        where l.course_id = c.id) as total_seconds,
+      (select count(*)::int from enrollments e where e.course_id = c.id) as student_count
+    from courses c`;
+}
+
+export async function listCourses(options?: {
   q?: string;
   category?: string;
   includeDrafts?: boolean;
-}): CourseSummary[] {
-  return readDb((db) => {
-    const query = options?.q?.trim().toLowerCase();
-    const courses = db.courses
-      .filter((course) =>
-        options?.includeDrafts ? true : course.status === "published",
-      )
-      .filter((course) =>
-        options?.category && options.category !== "All"
-          ? course.category === options.category
-          : true,
-      )
-      .filter((course) => {
-        if (!query) return true;
-        return [course.title, course.subtitle, course.category, course.level]
-          .join(" ")
-          .toLowerCase()
-          .includes(query);
-      });
-
-    return courses.map((course) => summarize(db, course));
-  });
+}): Promise<CourseSummary[]> {
+  const sql = db();
+  const query = options?.q?.trim().toLowerCase() || null;
+  const category =
+    options?.category && options.category !== "All" ? options.category : null;
+  return sql<CourseSummary[]>`
+    select * from (${courseSummaries(sql)}) c
+    where (${options?.includeDrafts ?? false}::boolean or c.status = 'published')
+      and (${category}::text is null or c.category = ${category})
+      and (${query}::text is null or position(${query}::text in
+            lower(concat_ws(' ', c.title, c.subtitle, c.category, c.level))) > 0)
+    order by c.created_at desc`;
 }
 
-export function listCategories(): string[] {
-  return readDb((db) => {
-    const categories = new Set(
-      db.courses
-        .filter((c) => c.status === "published")
-        .map((c) => c.category),
-    );
-    return ["All", ...Array.from(categories).sort()];
-  });
+export async function listCategories(options?: {
+  includeDrafts?: boolean;
+}): Promise<string[]> {
+  const rows = await db()<{ category: string }[]>`
+    select distinct category from courses
+    where ${options?.includeDrafts ?? false}::boolean or status = 'published'
+    order by category`;
+  return ["All", ...rows.map((r) => r.category)];
+}
+
+/** Lessons of a course in curriculum order (module position, then lesson position). */
+async function orderedLessons(sql: Sql | Tx, courseId: string) {
+  return sql<LessonRow[]>`
+    select l.* from lessons l
+    join sections s on s.id = l.section_id
+    where l.course_id = ${courseId}
+    order by s.position, s.id, l.position, l.id`;
+}
+
+async function courseWithSections(where: { id?: string; slug?: string }) {
+  const sql = db();
+  const [course] = await sql<CourseSummary[]>`
+    select * from (${courseSummaries(sql)}) c
+    where ${where.id ? sql`c.id = ${where.id}` : sql`c.slug = ${where.slug ?? ""}`}`;
+  if (!course) return null;
+
+  const [sections, lessons] = await Promise.all([
+    sql<Section[]>`
+      select * from sections where course_id = ${course.id}
+      order by position, id`,
+    orderedLessons(sql, course.id),
+  ]);
+  const bySection = new Map<string, PublicLesson[]>();
+  for (const lesson of lessons) {
+    const list = bySection.get(lesson.sectionId) ?? [];
+    list.push(toPublicLesson(lesson));
+    bySection.set(lesson.sectionId, list);
+  }
+  return {
+    course,
+    sections: sections.map(
+      (section): SectionWithLessons => ({
+        ...section,
+        lessons: bySection.get(section.id) ?? [],
+      }),
+    ),
+  };
 }
 
 export function getCourseBySlug(slug: string) {
-  return readDb((db) => {
-    const course = db.courses.find((c) => c.slug === slug);
-    if (!course) return null;
-    const instructor = db.instructors.find((i) => i.id === course.instructorId);
-    const sections = db.sections
-      .filter((s) => s.courseId === course.id)
-      .sort((a, b) => a.position - b.position)
-      .map<SectionWithLessons>((section) => ({
-        ...section,
-        lessons: db.lessons
-          .filter((l) => l.sectionId === section.id)
-          .sort((a, b) => a.position - b.position),
-      }));
-    return {
-      course: summarize(db, course),
-      instructor,
-      sections,
-    };
-  });
+  return courseWithSections({ slug });
 }
 
 export function getCourseById(id: string) {
-  return readDb((db) => {
-    const course = db.courses.find((c) => c.id === id);
-    if (!course) return null;
-    const instructor = db.instructors.find((i) => i.id === course.instructorId);
-    const sections = db.sections
-      .filter((s) => s.courseId === course.id)
-      .sort((a, b) => a.position - b.position)
-      .map<SectionWithLessons>((section) => ({
-        ...section,
-        lessons: db.lessons
-          .filter((l) => l.sectionId === section.id)
-          .sort((a, b) => a.position - b.position),
-      }));
-    return { course: summarize(db, course), instructor, sections };
-  });
+  return courseWithSections({ id });
 }
 
-export function isEnrolled(userId: string, courseId: string) {
-  return readDb((db) =>
-    db.enrollments.some(
-      (e) => e.userId === userId && e.courseId === courseId,
-    ),
+export async function isEnrolled(userId: string, courseId: string) {
+  const rows = await db()`
+    select 1 from enrollments where user_id = ${userId} and course_id = ${courseId}`;
+  return rows.length > 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Progress                                                            */
+/* ------------------------------------------------------------------ */
+
+async function progressFor(userId: string, courseId: string) {
+  const sql = db();
+  const [lessons, rows] = await Promise.all([
+    orderedLessons(sql, courseId),
+    sql<Progress[]>`
+      select * from progress where user_id = ${userId} and course_id = ${courseId}`,
+  ]);
+  const lessonIds = new Set(lessons.map((l) => l.id));
+  const relevant = rows.filter((r) => lessonIds.has(r.lessonId));
+  const completedIds = new Set(
+    relevant.filter((r) => r.completed).map((r) => r.lessonId),
   );
+  const last = [...relevant].sort(
+    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+  )[0];
+  const nextLesson = lessons.find((l) => !completedIds.has(l.id)) ?? lessons[0];
+  return {
+    total: lessons.length,
+    completed: completedIds.size,
+    completedIds,
+    percent:
+      lessons.length === 0
+        ? 0
+        : Math.round((completedIds.size / lessons.length) * 100),
+    nextLessonId: nextLesson?.id ?? null,
+    lastUpdated: last?.updatedAt ?? null,
+  };
 }
 
 export function getUserCourseProgress(userId: string, courseId: string) {
-  return readDb((db) => {
-    const lessons = db.lessons.filter((l) => l.courseId === courseId);
-    const rows = db.progress.filter(
-      (p) => p.userId === userId && p.courseId === courseId,
-    );
-    const completedIds = new Set(
-      rows.filter((r) => r.completed).map((r) => r.lessonId),
-    );
-    const last = [...rows].sort(
-      (a, b) =>
-        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-    )[0];
-    const nextLesson = lessons.find((l) => !completedIds.has(l.id)) ?? lessons[0];
-    return {
-      total: lessons.length,
-      completed: completedIds.size,
-      percent:
-        lessons.length === 0
-          ? 0
-          : Math.round((completedIds.size / lessons.length) * 100),
-      lastLessonId: last?.lessonId ?? null,
-      nextLessonId: nextLesson?.id ?? null,
-      lastUpdated: last?.updatedAt ?? null,
-    };
-  });
+  return progressFor(userId, courseId);
 }
 
-export function listUserCourses(userId: string) {
-  return readDb((db) => {
-    const enrollments = db.enrollments
-      .filter((e) => e.userId === userId)
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      );
+export async function listUserCourses(userId: string) {
+  const sql = db();
+  // A course taken offline (unpublished) disappears from students' lists.
+  const rows = await sql<
+    (Course & {
+      enrollmentId: string;
+      enrollmentSource: string;
+      enrolledAt: string;
+    })[]
+  >`
+    select c.*, e.id as enrollment_id, e.source as enrollment_source,
+      e.created_at as enrolled_at
+    from enrollments e
+    join courses c on c.id = e.course_id
+    where e.user_id = ${userId} and c.status = 'published'`;
 
-    return enrollments
-      .map((enrollment) => {
-        const course = db.courses.find((c) => c.id === enrollment.courseId);
-        if (!course) return null;
-        const lessons = db.lessons.filter((l) => l.courseId === course.id);
-        const rows = db.progress.filter(
-          (p) => p.userId === userId && p.courseId === course.id,
-        );
-        const completedIds = new Set(
-          rows.filter((r) => r.completed).map((r) => r.lessonId),
-        );
-        const nextLesson =
-          lessons.find((l) => !completedIds.has(l.id)) ?? lessons[0];
-        const last = [...rows].sort(
-          (a, b) =>
-            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-        )[0];
-        return {
-          enrollment,
-          course,
-          instructorName:
-            db.instructors.find((i) => i.id === course.instructorId)?.name ??
-            "TeluguCourses",
-          totalLessons: lessons.length,
-          completedLessons: completedIds.size,
-          percent:
-            lessons.length === 0
-              ? 0
-              : Math.round((completedIds.size / lessons.length) * 100),
-          nextLessonId: nextLesson?.id ?? null,
-          lastUpdated: last?.updatedAt ?? enrollment.createdAt,
-        };
-      })
-      .filter((row): row is NonNullable<typeof row> => row !== null);
-  });
-}
-
-export function getLessonContext(courseId: string, lessonId: string) {
-  return readDb((db) => {
-    const lessons = db.lessons
-      .filter((l) => l.courseId === courseId)
-      .sort((a, b) => {
-        const sectionA = db.sections.find((s) => s.id === a.sectionId);
-        const sectionB = db.sections.find((s) => s.id === b.sectionId);
-        return (
-          (sectionA?.position ?? 0) - (sectionB?.position ?? 0) ||
-          a.position - b.position
-        );
-      });
-    const index = lessons.findIndex((l) => l.id === lessonId);
-    if (index === -1) return null;
-    const lesson = lessons[index];
-    const section = db.sections.find((s) => s.id === lesson.sectionId);
-    const progress = db.progress.find((p) => p.lessonId === lessonId);
-    return {
-      lesson,
-      section,
-      index,
-      total: lessons.length,
-      prev: lessons[index - 1] ?? null,
-      next: lessons[index + 1] ?? null,
-      progress: progress ?? null,
-    };
-  });
-}
-
-export function getCompletedLessonIds(userId: string, courseId: string) {
-  return readDb(
-    (db) =>
-      new Set(
-        db.progress
-          .filter(
-            (p) =>
-              p.userId === userId &&
-              p.courseId === courseId &&
-              p.completed,
-          )
-          .map((p) => p.lessonId),
-      ),
+  const result = await Promise.all(
+    rows.map(async ({ enrollmentId, enrollmentSource, enrolledAt, ...course }) => {
+      const enrollment: Enrollment = {
+        id: enrollmentId,
+        userId,
+        courseId: course.id,
+        source: enrollmentSource,
+        createdAt: enrolledAt,
+      };
+      const progress = await progressFor(userId, course.id);
+      return {
+        enrollment,
+        course,
+        totalLessons: progress.total,
+        completedLessons: progress.completed,
+        percent: progress.percent,
+        nextLessonId: progress.nextLessonId,
+        lastUpdated: progress.lastUpdated ?? enrollment.createdAt,
+      };
+    }),
+  );
+  return result.sort(
+    (a, b) =>
+      new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime(),
   );
 }
 
-export function getCourseLessons(courseId: string) {
-  return readDb((db) => {
-    const sections = db.sections
-      .filter((s) => s.courseId === courseId)
-      .sort((a, b) => a.position - b.position);
-    return sections.map<SectionWithLessons>((section) => ({
-      ...section,
-      lessons: db.lessons
-        .filter((l) => l.sectionId === section.id)
-        .sort((a, b) => a.position - b.position),
-    }));
-  });
+export async function getLessonContext(
+  courseId: string,
+  lessonId: string,
+  userId: string | null,
+) {
+  const sql = db();
+  const lessons = await orderedLessons(sql, courseId);
+  const index = lessons.findIndex((l) => l.id === lessonId);
+  if (index === -1) return null;
+  const lesson = lessons[index];
+
+  const [[section], [progress]] = await Promise.all([
+    sql<Section[]>`select * from sections where id = ${lesson.sectionId}`,
+    userId
+      ? sql<Progress[]>`
+          select * from progress where user_id = ${userId} and lesson_id = ${lessonId}`
+      : Promise.resolve([] as Progress[]),
+  ]);
+
+  return {
+    lesson: toPublicLesson(lesson),
+    section: section ?? null,
+    index,
+    total: lessons.length,
+    prev: lessons[index - 1] ? toPublicLesson(lessons[index - 1]) : null,
+    next: lessons[index + 1] ? toPublicLesson(lessons[index + 1]) : null,
+    progress: progress ?? null,
+  };
 }
 
-export function getAdminOverview() {
-  return readDb((db) => {
-    const students = db.users.filter((u) => u.role === "student");
-    const published = db.courses.filter((c) => c.status === "published");
-    const completedRows = db.progress.filter((p) => p.completed);
+export async function getFirstLessonId(courseId: string) {
+  const lessons = await orderedLessons(db(), courseId);
+  return lessons[0]?.id ?? null;
+}
 
-    const totalPossible = db.enrollments.reduce((sum, enrollment) => {
-      const lessonCount = db.lessons.filter(
-        (l) => l.courseId === enrollment.courseId,
-      ).length;
-      return sum + lessonCount;
-    }, 0);
+/* ------------------------------------------------------------------ */
+/* Admin                                                               */
+/* ------------------------------------------------------------------ */
 
-    const courseRows = db.courses.map((course) => {
-      const enrollments = db.enrollments.filter(
-        (e) => e.courseId === course.id,
-      );
-      const lessonCount = db.lessons.filter(
-        (l) => l.courseId === course.id,
-      ).length;
-      const completed = db.progress.filter(
-        (p) => p.courseId === course.id && p.completed,
-      ).length;
-      const possible = enrollments.length * lessonCount;
+export async function getAdminOverview() {
+  const sql = db();
+  const [[totals], courseRows, recentEnrollments, stageRows] = await Promise.all([
+    sql<
+      {
+        totalStudents: number;
+        totalEnrollments: number;
+        totalCourses: number;
+        publishedCourses: number;
+        totalLessons: number;
+        lessonsWithVideo: number;
+        activeLeads: number;
+      }[]
+    >`
+      select
+        (select count(*)::int from users where role = 'student') as total_students,
+        (select count(*)::int from enrollments) as total_enrollments,
+        (select count(*)::int from courses) as total_courses,
+        (select count(*)::int from courses where status = 'published') as published_courses,
+        (select count(*)::int from lessons) as total_lessons,
+        (select count(*)::int from lessons where video_key is not null) as lessons_with_video,
+        (select count(*)::int from leads where stage <> 'converted') as active_leads`,
+    sql<
+      (Pick<Course, "id" | "slug" | "title" | "category" | "status"> & {
+        enrollments: number;
+        lessons: number;
+        missingVideos: number;
+        completed: number;
+      })[]
+    >`
+      select c.id, c.slug, c.title, c.category, c.status,
+        (select count(*)::int from enrollments e where e.course_id = c.id) as enrollments,
+        (select count(*)::int from lessons l where l.course_id = c.id) as lessons,
+        (select count(*)::int from lessons l
+          where l.course_id = c.id and l.video_key is null) as missing_videos,
+        (select count(*)::int from progress p
+          where p.course_id = c.id and p.completed) as completed
+      from courses c
+      order by c.created_at desc`,
+    sql<(Enrollment & { userName: string; courseTitle: string })[]>`
+      select e.*, coalesce(u.name, 'Unknown') as user_name,
+        coalesce(c.title, 'Unknown course') as course_title
+      from enrollments e
+      left join users u on u.id = e.user_id
+      left join courses c on c.id = e.course_id
+      order by e.created_at desc
+      limit 6`,
+    sql<{ stage: LeadStage; count: number }[]>`
+      select stage, count(*)::int as count from leads group by stage`,
+  ]);
+
+  const rows = courseRows.map(
+    ({ enrollments, lessons, missingVideos, completed, ...course }) => {
+      const possible = enrollments * lessons;
       return {
         course,
-        enrollments: enrollments.length,
-        lessons: lessonCount,
+        enrollments,
+        lessons,
+        missingVideos,
+        completed,
         avgPercent:
           possible === 0 ? 0 : Math.round((completed / possible) * 100),
       };
-    });
-
-    const recentEnrollments = [...db.enrollments]
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      )
-      .slice(0, 6)
-      .map((enrollment) => ({
-        ...enrollment,
-        userName:
-          db.users.find((u) => u.id === enrollment.userId)?.name ?? "Unknown",
-        courseTitle:
-          db.courses.find((c) => c.id === enrollment.courseId)?.title ??
-          "Unknown course",
-        courseSlug:
-          db.courses.find((c) => c.id === enrollment.courseId)?.slug ?? "",
-      }));
-
-    return {
-      totalStudents: students.length,
-      totalEnrollments: db.enrollments.length,
-      publishedCourses: published.length,
-      totalLessons: db.lessons.length,
-      completionRate:
-        totalPossible === 0
-          ? 0
-          : Math.round((completedRows.length / totalPossible) * 100),
-      activeLeads: db.leads.filter((l) => l.stage !== "converted").length,
-      convertedLeads: db.leads.filter((l) => l.stage === "converted").length,
-      revenue: db.orders
-        .filter((o) => o.status === "paid")
-        .reduce((sum, o) => sum + o.amountInr, 0),
-      courseRows,
-      recentEnrollments,
-      leadsByStage: {
-        new: db.leads.filter((l) => l.stage === "new").length,
-        contacted: db.leads.filter((l) => l.stage === "contacted").length,
-        interested: db.leads.filter((l) => l.stage === "interested").length,
-        payment_pending: db.leads.filter(
-          (l) => l.stage === "payment_pending",
-        ).length,
-        converted: db.leads.filter((l) => l.stage === "converted").length,
-      },
-    };
-  });
-}
-
-export function listStudents() {
-  return readDb((db) =>
-    db.users
-      .filter((u) => u.role === "student")
-      .map((user) => {
-        const enrollments = db.enrollments.filter(
-          (e) => e.userId === user.id,
-        );
-        return {
-          ...user,
-          enrollmentCount: enrollments.length,
-          lastActive:
-            db.progress
-              .filter((p) => p.userId === user.id)
-              .sort(
-                (a, b) =>
-                  new Date(b.updatedAt).getTime() -
-                  new Date(a.updatedAt).getTime(),
-              )[0]?.updatedAt ?? null,
-        };
-      })
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      ),
+    },
   );
-}
 
-export function listLeads(): Lead[] {
-  return readDb((db) =>
-    [...db.leads].sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    ),
+  const totalPossible = rows.reduce(
+    (sum, row) => sum + row.enrollments * row.lessons,
+    0,
   );
+  const totalCompleted = rows.reduce((sum, row) => sum + row.completed, 0);
+  const count = (stage: LeadStage) =>
+    stageRows.find((r) => r.stage === stage)?.count ?? 0;
+
+  return {
+    ...totals,
+    completionRate:
+      totalPossible === 0
+        ? 0
+        : Math.round((totalCompleted / totalPossible) * 100),
+    courseRows: rows,
+    recentEnrollments,
+    leadsByStage: {
+      new: count("new"),
+      contacted: count("contacted"),
+      interested: count("interested"),
+      payment_pending: count("payment_pending"),
+      converted: count("converted"),
+    },
+  };
 }
 
-export function listCoupons(): Coupon[] {
-  return readDb((db) => db.coupons);
+export async function listUsers() {
+  return db()<
+    (Omit<User, "passwordHash"> & {
+      enrollmentCount: number;
+      lastActive: string | null;
+    })[]
+  >`
+    select u.id, u.name, u.email, u.role, u.created_at,
+      (select count(*)::int from enrollments e where e.user_id = u.id) as enrollment_count,
+      (select max(p.updated_at) from progress p where p.user_id = u.id) as last_active
+    from users u
+    order by u.created_at desc`;
 }
 
-export function listOrders() {
-  return readDb((db) =>
-    [...db.orders]
-      .sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      )
-      .map((order) => ({
-        ...order,
-        userName:
-          db.users.find((u) => u.id === order.userId)?.name ?? "Unknown",
-        courseTitle:
-          db.courses.find((c) => c.id === order.courseId)?.title ?? "Unknown",
-      })),
-  );
+export async function listLeads(): Promise<Lead[]> {
+  return db()<Lead[]>`select * from leads order by created_at desc`;
 }
 
-export function listAllEnrollments() {
-  return readDb((db) =>
-    [...db.enrollments]
-      .sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      )
-      .map((enrollment) => ({
-        ...enrollment,
-        userName:
-          db.users.find((u) => u.id === enrollment.userId)?.name ?? "Unknown",
-        userEmail:
-          db.users.find((u) => u.id === enrollment.userId)?.email ?? "",
-        courseTitle:
-          db.courses.find((c) => c.id === enrollment.courseId)?.title ??
-          "Unknown course",
-      })),
-  );
+export async function listAllEnrollments() {
+  const rows = await db()<
+    (Enrollment & {
+      userName: string;
+      userEmail: string;
+      courseTitle: string;
+      total: number;
+      completed: number;
+      lastActive: string | null;
+    })[]
+  >`
+    select e.*,
+      coalesce(u.name, 'Deleted user') as user_name,
+      coalesce(u.email, '') as user_email,
+      coalesce(c.title, 'Deleted course') as course_title,
+      (select count(*)::int from lessons l where l.course_id = e.course_id) as total,
+      (select count(*)::int from progress p
+        where p.user_id = e.user_id and p.course_id = e.course_id and p.completed) as completed,
+      (select max(p.updated_at) from progress p
+        where p.user_id = e.user_id and p.course_id = e.course_id) as last_active
+    from enrollments e
+    left join users u on u.id = e.user_id
+    left join courses c on c.id = e.course_id
+    order by e.created_at desc`;
+
+  return rows.map(({ total, completed, ...row }) => ({
+    ...row,
+    percent: total === 0 ? 0 : Math.round((completed / total) * 100),
+  }));
 }
 
-export function getInstructorProfile() {
-  return readDb((db) => db.instructors[0] ?? null);
-}
-
-export function countStudents() {
-  return readDb((db) => db.users.filter((u) => u.role === "student").length);
-}
-
-export function getUserStats(userId: string) {
-  return readDb((db) => {
-    const courseIds = new Set(
-      db.enrollments
-        .filter((e) => e.userId === userId)
-        .map((e) => e.courseId),
-    );
-    const completed = db.progress.filter(
-      (p) => p.userId === userId && p.completed,
-    );
-    const seconds = completed.reduce(
-      (sum, row) =>
-        sum +
-        (db.lessons.find((lesson) => lesson.id === row.lessonId)
-          ?.durationSec ?? 0),
-      0,
-    );
-    return {
-      courses: courseIds.size,
-      lessonsCompleted: completed.length,
-      seconds,
-    };
-  });
+export async function getUserStats(userId: string) {
+  const [stats] = await db()<
+    { courses: number; lessonsCompleted: number; seconds: number }[]
+  >`
+    select
+      (select count(*)::int from enrollments where user_id = ${userId}) as courses,
+      (select count(*)::int from progress where user_id = ${userId} and completed)
+        as lessons_completed,
+      (select coalesce(sum(l.duration_sec), 0)::int
+        from progress p join lessons l on l.id = p.lesson_id
+        where p.user_id = ${userId} and p.completed) as seconds`;
+  return stats;
 }

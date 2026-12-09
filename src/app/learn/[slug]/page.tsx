@@ -1,6 +1,11 @@
 import { notFound, redirect } from "next/navigation";
-import { getCourseBySlug, getUserCourseProgress, isEnrolled } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
+import {
+  getCourseBySlug,
+  getFirstLessonId,
+  getUserCourseProgress,
+  isEnrolled,
+} from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
@@ -11,18 +16,19 @@ export default async function StartCoursePage({
 }) {
   const { slug } = await params;
   const user = await requireUser(`/learn/${slug}`);
-  const data = getCourseBySlug(slug);
+  const data = await getCourseBySlug(slug);
   if (!data) notFound();
 
-  const enrolled =
-    isEnrolled(user.id, data.course.id) || user.role === "admin";
-  if (!enrolled) redirect(`/courses/${slug}`);
+  const isAdmin = user.role === "admin";
+  if (data.course.status !== "published" && !isAdmin) notFound();
 
-  const progress = getUserCourseProgress(user.id, data.course.id);
-  const firstLessonId =
-    progress.nextLessonId ??
-    data.sections.flatMap((section) => section.lessons)[0]?.id;
+  const enrolled = await isEnrolled(user.id, data.course.id);
+  if (!enrolled && !isAdmin) redirect(`/courses/${slug}`);
 
-  if (!firstLessonId) redirect(`/courses/${slug}`);
-  redirect(`/learn/${slug}/${firstLessonId}`);
+  const lessonId = enrolled
+    ? (await getUserCourseProgress(user.id, data.course.id)).nextLessonId
+    : await getFirstLessonId(data.course.id);
+
+  if (!lessonId) redirect(`/courses/${slug}`);
+  redirect(`/learn/${slug}/${lessonId}`);
 }

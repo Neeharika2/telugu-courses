@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import {
   ArrowUpRight,
   BookOpen,
-  IndianRupee,
+  CheckCircle2,
+  Circle,
+  Film,
   TrendingUp,
   UserPlus,
   Users,
@@ -11,14 +13,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { getAdminOverview } from "@/lib/data";
-import { formatDate, formatINR, formatRelative } from "@/lib/utils";
+import { cn, formatDate, formatRelative, initials } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Admin overview" };
 
 export default async function AdminOverviewPage() {
-  const data = getAdminOverview();
+  const data = await getAdminOverview();
   const totalLeads =
     data.leadsByStage.new +
     data.leadsByStage.contacted +
@@ -36,7 +38,7 @@ export default async function AdminOverviewPage() {
     {
       label: "Published courses",
       value: `${data.publishedCourses}`,
-      hint: `${data.totalLessons} lessons total`,
+      hint: `${data.totalCourses} courses in total`,
       icon: BookOpen,
     },
     {
@@ -46,11 +48,21 @@ export default async function AdminOverviewPage() {
       icon: TrendingUp,
     },
     {
-      label: "Revenue",
-      value: formatINR(data.revenue),
-      hint: "Billing is off",
-      icon: IndianRupee,
+      label: "Lesson videos",
+      value: `${data.lessonsWithVideo}/${data.totalLessons}`,
+      hint:
+        data.totalLessons - data.lessonsWithVideo > 0
+          ? `${data.totalLessons - data.lessonsWithVideo} lessons still need a video`
+          : "Every lesson has a video",
+      icon: Film,
     },
+  ];
+
+  const checklist = [
+    { label: "Create a course", done: data.totalCourses > 0 },
+    { label: "Add modules and lessons", done: data.totalLessons > 0 },
+    { label: "Upload a video for each lesson", done: data.totalLessons > 0 && data.lessonsWithVideo === data.totalLessons },
+    { label: "Publish the course", done: data.publishedCourses > 0 },
   ];
 
   const funnel = [
@@ -70,7 +82,7 @@ export default async function AdminOverviewPage() {
           </p>
           <h1 className="mt-2 font-display text-3xl tracking-tight">Overview</h1>
           <p className="mt-1 text-sm text-ink-soft">
-            {formatDate(new Date().toISOString())} · Demo data, stored locally
+            {formatDate(new Date().toISOString())}
           </p>
         </div>
         <Link
@@ -80,6 +92,32 @@ export default async function AdminOverviewPage() {
           View site <ArrowUpRight className="size-4" />
         </Link>
       </div>
+
+      {checklist.some((step) => !step.done) ? (
+        <section className="mt-6 rounded-card border border-brand/20 bg-brand-soft/40 p-5">
+          <h2 className="font-display text-lg">Get your first course live</h2>
+          <ol className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+            {checklist.map((step) => (
+              <li key={step.label} className="flex items-center gap-2">
+                {step.done ? (
+                  <CheckCircle2 className="size-4 shrink-0 text-brand" />
+                ) : (
+                  <Circle className="size-4 shrink-0 text-ink-faint" />
+                )}
+                <span className={cn(step.done && "text-ink-faint line-through")}>
+                  {step.label}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <Link
+            href={data.totalCourses === 0 ? "/admin/courses/new" : "/admin/courses"}
+            className="mt-4 inline-flex text-sm font-medium text-brand hover:underline"
+          >
+            {data.totalCourses === 0 ? "Create a course" : "Go to courses"} →
+          </Link>
+        </section>
+      ) : null}
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => (
@@ -104,12 +142,17 @@ export default async function AdminOverviewPage() {
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <h2 className="font-display text-lg">Recent enrollments</h2>
             <Link
-              href="/admin/students"
+              href="/admin/enrollments"
               className="text-xs text-brand hover:underline"
             >
-              All students
+              All enrollments
             </Link>
           </div>
+          {data.recentEnrollments.length === 0 ? (
+            <p className="px-5 py-10 text-center text-sm text-ink-faint">
+              No enrollments yet.
+            </p>
+          ) : null}
           <ul className="divide-y divide-line">
             {data.recentEnrollments.map((enrollment) => (
               <li
@@ -118,11 +161,7 @@ export default async function AdminOverviewPage() {
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-soft text-[11px] font-semibold text-brand-dark">
-                    {enrollment.userName
-                      .split(" ")
-                      .map((part) => part[0])
-                      .slice(0, 2)
-                      .join("")}
+                    {initials(enrollment.userName)}
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">
@@ -188,6 +227,11 @@ export default async function AdminOverviewPage() {
             Manage courses
           </Link>
         </div>
+        {data.courseRows.length === 0 ? (
+          <p className="px-5 py-10 text-center text-sm text-ink-faint">
+            No courses yet.
+          </p>
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
@@ -243,6 +287,7 @@ export default async function AdminOverviewPage() {
             </tbody>
           </table>
         </div>
+        )}
       </section>
     </div>
   );

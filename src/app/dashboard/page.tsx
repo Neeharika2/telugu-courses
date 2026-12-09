@@ -23,8 +23,8 @@ export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
   const user = await requireUser("/dashboard");
-  const courses = listUserCourses(user.id);
-  const stats = getUserStats(user.id);
+  const courses = await listUserCourses(user.id);
+  const stats = await getUserStats(user.id);
 
   const active = [...courses].sort(
     (a, b) =>
@@ -157,7 +157,7 @@ export default async function DashboardPage() {
               You have not enrolled yet
             </h3>
             <p className="mx-auto mt-2 max-w-sm text-sm text-ink-soft">
-              Every course is free during beta. Pick one and your dashboard will
+              Every course is free to join. Pick one and your dashboard will
               fill up.
             </p>
             <Link href="/courses" className={cn(buttonVariants(), "mt-5")}>
@@ -181,7 +181,7 @@ export default async function DashboardPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="outline">{item.course.level}</Badge>
                     <span className="text-xs text-ink-faint">
-                      {item.instructorName}
+                      {item.course.instructorName}
                     </span>
                   </div>
                   <h3 className="mt-1.5 truncate font-display text-lg">

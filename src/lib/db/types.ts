@@ -23,13 +23,6 @@ export interface Session {
   expiresAt: string;
 }
 
-export interface Instructor {
-  id: string;
-  name: string;
-  headline: string;
-  bio: string;
-}
-
 export interface Course {
   id: string;
   slug: string;
@@ -39,12 +32,15 @@ export interface Course {
   category: string;
   level: CourseLevel;
   language: string;
+  /** Kept for when billing is switched on. Enrolment is free while BILLING_ENABLED is off. */
   priceInr: number;
   status: CourseStatus;
-  instructorId: string;
+  instructorName: string;
+  instructorBio: string;
   outcomes: string[];
   requirements: string[];
   accent: string;
+  createdBy: string | null;
   createdAt: string;
   publishedAt: string | null;
 }
@@ -56,6 +52,16 @@ export interface Section {
   position: number;
 }
 
+/** A video file uploaded by an admin and kept in private storage. */
+export interface LessonVideo {
+  /** Storage key (file name inside the video directory). Never sent to the browser. */
+  key: string;
+  originalName: string;
+  contentType: string;
+  sizeBytes: number;
+  uploadedAt: string;
+}
+
 export interface Lesson {
   id: string;
   courseId: string;
@@ -65,7 +71,7 @@ export interface Lesson {
   durationSec: number;
   position: number;
   isPreview: boolean;
-  videoUrl: string;
+  video: LessonVideo | null;
 }
 
 export interface Enrollment {
@@ -86,15 +92,6 @@ export interface Progress {
   updatedAt: string;
 }
 
-export interface Order {
-  id: string;
-  userId: string;
-  courseId: string;
-  amountInr: number;
-  status: "created" | "paid" | "failed" | "refunded";
-  createdAt: string;
-}
-
 export interface Lead {
   id: string;
   name: string;
@@ -106,30 +103,6 @@ export interface Lead {
   note: string;
   nextFollowUp: string | null;
   createdAt: string;
-}
-
-export interface Coupon {
-  id: string;
-  code: string;
-  percentOff: number;
-  maxRedemptions: number;
-  redemptions: number;
-  expiresAt: string | null;
-  active: boolean;
-}
-
-export interface Db {
-  users: User[];
-  sessions: Session[];
-  instructors: Instructor[];
-  courses: Course[];
-  sections: Section[];
-  lessons: Lesson[];
-  enrollments: Enrollment[];
-  progress: Progress[];
-  orders: Order[];
-  leads: Lead[];
-  coupons: Coupon[];
 }
 
 export const LEAD_STAGES: { id: LeadStage; label: string }[] = [
