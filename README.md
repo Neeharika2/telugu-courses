@@ -64,34 +64,48 @@ After that:
 
 ## How videos are protected
 
-Videos are stored outside `public/` (in `.data/videos` by default) under random
-file names. The only way to read one is `GET /api/videos/<lessonId>`, which
-streams it (with HTTP Range support for seeking) only to:
+Videos live in a private Cloudflare R2 bucket under random names.
 
-- admins (any lesson, including drafts),
-- anyone, for free-preview lessons of published courses,
-- students enrolled in the published course.
+- **Upload**: the admin's browser asks `POST /api/admin/lessons/<id>/video`
+  (admin-only) for a signed upload link, sends the file straight to R2, then
+  calls `.../video/complete`, which checks the file in R2 and attaches it to
+  the lesson. Files never pass through the app, so Vercel's 4.5 MB request
+  limit doesn't apply.
+- **Playback**: `GET /api/videos/<lessonId>` checks access, then redirects to
+  a signed R2 link valid for 4 hours. Access: admins (any lesson, including
+  drafts), anyone (free-preview lessons of published courses), enrolled
+  students (all lessons of published courses). Everyone else gets a 404.
 
-Everyone else gets a 404. Uploads go to `PUT /api/admin/lessons/<id>/video`,
-which is admin-only and streams the file to disk instead of holding it in
-memory. Note that anyone who can watch a video can still record or save it;
-this protects against unauthorised access, not against copying by enrolled
-students.
+Anyone who can watch a video can still record or save it while their link is
+valid; this protects against unauthorised access, not copying.
+
+### R2 setup
+
+1. Cloudflare dashboard → R2 → create a bucket (e.g. `telugucourses-videos`).
+2. Bucket → Settings → CORS policy:
+   `[{"AllowedOrigins":["*"],"AllowedMethods":["GET","PUT","HEAD"],"AllowedHeaders":["Content-Type"],"MaxAgeSeconds":3600}]`
+3. R2 → Manage API tokens → create an "Object Read & Write" token for the
+   bucket, and set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
+   `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` (in `.env.local` and in Vercel).
+4. Videos uploaded before R2 (in `.data/videos`): `npm run videos:upload-local`.
 
 ## Storage
 
-- **Database**: Supabase Postgres. Users (scrypt password hashes), sessions,
-  courses, modules, lessons, enrollments, progress and leads. Schema:
-  `supabase/migrations/`. Supabase backs it up daily on paid plans; on the
-  free plan, export regularly (Database → Backups, or `pg_dump`).
-- **Videos**: files in `.data/videos/` on the app server (`VIDEO_DIR`). Back
-  this folder up yourself. Because videos are on the server's disk, run the
-  app on a server with a persistent disk (a VPS, not a serverless host such
-  as Vercel) until video storage moves to Cloudflare R2.
+- **Database**: Supabase Postgres. Schema in `supabase/migrations/`. On the
+  free plan, export backups regularly (Database → Backups, or `pg_dump`).
+- **Videos**: Cloudflare R2.
 
 To change the schema, add a new numbered file in `supabase/migrations/`
 (e.g. `0002_add_x.sql`) and run `npm run db:migrate`. Don't edit a migration
 that has already been applied.
+
+## Deploying (Vercel)
+
+The repo deploys to Vercel as is (`vercel.json` pins functions to Mumbai,
+`bom1`, next to the Supabase database). In Vercel's environment variables use
+Supabase's **Transaction pooler** connection string (port `6543`) for
+`DATABASE_URL`, plus the `R2_*` variables. Run `npm run db:migrate` from your
+machine whenever a new migration is added.
 
 ## Payments (later)
 

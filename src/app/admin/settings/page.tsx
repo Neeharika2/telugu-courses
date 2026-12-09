@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CreditCard, HardDrive, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { BILLING_ENABLED } from "@/lib/config";
-import { MAX_VIDEO_BYTES, VIDEO_DIR } from "@/lib/storage";
+import { MAX_VIDEO_BYTES, bucketName, storageConfigured } from "@/lib/storage";
 import { formatBytes } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -57,7 +57,12 @@ export default function AdminSettingsPage() {
         <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
           {[
             { label: "Database", value: databaseLabel() },
-            { label: "Video folder", value: VIDEO_DIR },
+            {
+              label: "Video storage",
+              value: storageConfigured()
+                ? `Cloudflare R2 · ${bucketName()}`
+                : "Not configured (set the R2_* variables)",
+            },
             { label: "Max upload per video", value: formatBytes(MAX_VIDEO_BYTES) },
             { label: "Accepted formats", value: "MP4 (H.264/AAC), WebM, Ogg" },
           ].map((row) => (
@@ -70,9 +75,9 @@ export default function AdminSettingsPage() {
           ))}
         </dl>
         <p className="mt-4 text-xs leading-relaxed text-ink-faint">
-          Videos are private: they are only streamed through the app after it
-          checks the viewer is an admin, enrolled, or watching a free preview.
-          The database lives in Supabase; back up the video folder separately.
+          Videos sit in a private R2 bucket. A viewer only gets a temporary
+          playback link after the app checks they are an admin, enrolled, or
+          watching a free preview. The database is in Supabase.
         </p>
       </section>
 
@@ -83,7 +88,6 @@ export default function AdminSettingsPage() {
         <ul className="mt-3 space-y-1.5 text-sm text-ink-soft">
           <li>Payments (Razorpay): paid checkout for courses with a price.</li>
           <li>Email (ZeptoMail): welcome emails and password resets.</li>
-          <li>Cloud video storage (Cloudflare R2): for hosting at scale.</li>
         </ul>
       </section>
     </div>

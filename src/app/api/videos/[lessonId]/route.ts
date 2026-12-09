@@ -1,18 +1,19 @@
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { openVideoRange, videoSize } from "@/lib/storage";
+import { presignPlayback, storageConfigured } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Streams a lesson video to someone allowed to watch it:
+ * Plays a lesson video for someone allowed to watch it:
  *   - admins: any lesson, including drafts
  *   - anyone: free-preview lessons of published courses
  *   - students: every lesson of a published course they are enrolled in
- * Supports HTTP Range requests so the player can seek.
+ * Then redirects to a short-lived signed R2 URL; R2 serves the bytes
+ * (with Range support for seeking).
  */
 export async function GET(
-  request: Request,
+  _request: Request,
   ctx: RouteContext<"/api/videos/[lessonId]">,
 ) {
   const { lessonId } = await ctx.params;
@@ -41,61 +42,20 @@ export async function GET(
     (user?.role === "admin" ||
       (lesson.courseStatus === "published" &&
         (lesson.isPreview || (user !== null && lesson.enrolled))));
-  const access = allowed
-    ? { key: lesson.videoKey, contentType: lesson.videoType || "video/mp4" }
-    : null;
+  const access = allowed ? { key: lesson.videoKey } : null;
 
   // 404 for "no access" too, so the response doesn't reveal what exists.
   if (!access) return new Response("Not found", { status: 404 });
 
-  const size = await videoSize(access.key);
-  if (size === null) return new Response("Not found", { status: 404 });
-
-  const headers = new Headers({
-    "Content-Type": access.contentType,
-    "Accept-Ranges": "bytes",
-    "Cache-Control": "private, no-store",
-    "Content-Disposition": "inline",
-    "X-Content-Type-Options": "nosniff",
-  });
-
-  const range = request.headers.get("range");
-  if (!range) {
-    headers.set("Content-Length", String(size));
-    return new Response(openVideoRange(access.key, 0, size - 1), {
-      status: 200,
-      headers,
-    });
+  if (!storageConfigured()) {
+    return new Response("Video storage is not configured yet", { status: 503 });
   }
 
-  const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
-  let start: number;
-  let end: number;
-  if (!match || (match[1] === "" && match[2] === "")) {
-    return unsatisfiable(size);
-  }
-  if (match[1] === "") {
-    // Suffix range: last N bytes.
-    const suffix = Number(match[2]);
-    start = Math.max(0, size - suffix);
-    end = size - 1;
-  } else {
-    start = Number(match[1]);
-    end = match[2] === "" ? size - 1 : Math.min(Number(match[2]), size - 1);
-  }
-  if (start >= size || start > end) return unsatisfiable(size);
-
-  headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
-  headers.set("Content-Length", String(end - start + 1));
-  return new Response(openVideoRange(access.key, start, end), {
-    status: 206,
-    headers,
-  });
-}
-
-function unsatisfiable(size: number) {
   return new Response(null, {
-    status: 416,
-    headers: { "Content-Range": `bytes */${size}` },
+    status: 302,
+    headers: {
+      Location: await presignPlayback(access.key),
+      "Cache-Control": "private, no-store",
+    },
   });
 }

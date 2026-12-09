@@ -22,6 +22,22 @@ function readDuration(file: File): Promise<number> {
   });
 }
 
+async function postJson<T>(url: string, body: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("Network error. Please try again.");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status}).`);
+  return data as T;
+}
+
 export function VideoUploader({
   lessonId,
   hasVideo,
@@ -38,6 +54,7 @@ export function VideoUploader({
     | { kind: "idle" }
     | { kind: "preparing"; name: string }
     | { kind: "uploading"; name: string; loaded: number; total: number }
+    | { kind: "saving"; name: string }
     | { kind: "done" }
     | { kind: "error"; message: string }
   >({ kind: "idle" });
@@ -61,12 +78,23 @@ export function VideoUploader({
     setState({ kind: "preparing", name: file.name });
     const duration = await readDuration(file);
 
+    // 1. Ask the app for a signed upload link (admin-only).
+    let upload: { key: string; uploadUrl: string };
+    try {
+      upload = await postJson(`/api/admin/lessons/${lessonId}/video`, {
+        contentType: file.type,
+        sizeBytes: file.size,
+      });
+    } catch (error) {
+      setState({ kind: "error", message: (error as Error).message });
+      return;
+    }
+
+    // 2. Send the file straight to storage, with progress.
     const xhr = new XMLHttpRequest();
     xhrRef.current = xhr;
-    xhr.open("PUT", `/api/admin/lessons/${lessonId}/video`);
+    xhr.open("PUT", upload.uploadUrl);
     xhr.setRequestHeader("Content-Type", file.type);
-    xhr.setRequestHeader("X-File-Name", encodeURIComponent(file.name));
-    xhr.setRequestHeader("X-Video-Duration", String(duration));
 
     xhr.upload.onprogress = (event) => {
       setState({
@@ -76,25 +104,37 @@ export function VideoUploader({
         total: event.lengthComputable ? event.total : file.size,
       });
     };
-    xhr.onload = () => {
+    xhr.onload = async () => {
       xhrRef.current = null;
-      if (xhr.status >= 200 && xhr.status < 300) {
+      if (xhr.status < 200 || xhr.status >= 300) {
+        setState({
+          kind: "error",
+          message: `Upload to storage failed (${xhr.status}). Please try again.`,
+        });
+        return;
+      }
+      // 3. Tell the app the file is there, so it is attached to the lesson.
+      setState({ kind: "saving", name: file.name });
+      try {
+        await postJson(`/api/admin/lessons/${lessonId}/video/complete`, {
+          key: upload.key,
+          fileName: file.name,
+          durationSec: duration,
+        });
         setState({ kind: "done" });
         router.refresh();
         window.setTimeout(() => setState({ kind: "idle" }), 2500);
-      } else {
-        let message = `Upload failed (${xhr.status}).`;
-        try {
-          message = JSON.parse(xhr.responseText).error ?? message;
-        } catch {
-          // keep default
-        }
-        setState({ kind: "error", message });
+      } catch (error) {
+        setState({ kind: "error", message: (error as Error).message });
       }
     };
     xhr.onerror = () => {
       xhrRef.current = null;
-      setState({ kind: "error", message: "Network error. Please try again." });
+      setState({
+        kind: "error",
+        message:
+          "Could not reach video storage. Check your connection (or the bucket's CORS settings) and try again.",
+      });
     };
     xhr.onabort = () => {
       xhrRef.current = null;
@@ -105,7 +145,10 @@ export function VideoUploader({
     xhr.send(file);
   };
 
-  const busy = state.kind === "preparing" || state.kind === "uploading";
+  const busy =
+    state.kind === "preparing" ||
+    state.kind === "uploading" ||
+    state.kind === "saving";
 
   useEffect(() => {
     if (!busy) return;
@@ -138,7 +181,12 @@ export function VideoUploader({
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2 text-[11px] text-ink-soft">
               <span className="truncate">
-                {state.kind === "preparing" ? "Reading" : "Uploading"} {state.name}
+                {state.kind === "preparing"
+                  ? "Preparing"
+                  : state.kind === "saving"
+                    ? "Saving"
+                    : "Uploading"}{" "}
+                {state.name}
               </span>
               {state.kind === "uploading" ? (
                 <span className="shrink-0">
@@ -155,6 +203,7 @@ export function VideoUploader({
           </div>
           <button
             type="button"
+            disabled={state.kind !== "uploading"}
             onClick={() => xhrRef.current?.abort()}
             aria-label="Cancel upload"
             className="shrink-0 text-ink-faint transition hover:text-danger"
