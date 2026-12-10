@@ -12,6 +12,7 @@ import {
   Settings,
   Users,
 } from "lucide-react";
+import { LogoMark } from "@/components/logo";
 import { logoutAction } from "@/lib/actions/auth";
 import { cn, initials } from "@/lib/utils";
 
@@ -42,7 +43,7 @@ export function AdminSidebar({ userName }: { userName: string }) {
             "flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition",
             isActive(item.href)
               ? "bg-brand text-paper"
-              : "text-ink-soft hover:bg-paper-deep hover:text-ink",
+              : "text-ink-soft hover:bg-paper hover:text-ink",
           )}
         >
           <item.icon className="size-4 shrink-0" />
@@ -55,13 +56,11 @@ export function AdminSidebar({ userName }: { userName: string }) {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-white/50 px-4 py-6 lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-white px-4 py-6 lg:flex">
         <Link href="/admin" className="flex items-center gap-2.5 px-2">
-          <span className="grid size-9 place-items-center rounded-xl bg-brand font-telugu text-lg leading-none text-paper">
-            తె
-          </span>
+          <LogoMark />
           <div>
-            <p className="font-display text-sm leading-tight">TeluguCourses</p>
+            <p className="text-sm font-bold leading-tight tracking-tight">TeluguCourses</p>
             <p className="text-[11px] uppercase tracking-widest text-ink-faint">
               Admin
             </p>
@@ -73,13 +72,13 @@ export function AdminSidebar({ userName }: { userName: string }) {
         <div className="space-y-1 border-t border-line pt-4">
           <Link
             href="/"
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-ink-soft transition hover:bg-paper-deep hover:text-ink"
+            className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-ink-soft transition hover:bg-paper hover:text-ink"
           >
             <ExternalLink className="size-4" /> View site
           </Link>
           <div className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5">
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand-dark">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-soft text-xs font-bold text-brand">
                 {initials(userName)}
               </span>
               <span className="truncate text-sm">{userName}</span>
@@ -98,7 +97,7 @@ export function AdminSidebar({ userName }: { userName: string }) {
       </aside>
 
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur lg:hidden">
+      <div className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <Link href="/admin" className="flex items-center gap-2">
             <span className="grid size-8 place-items-center rounded-lg bg-brand font-telugu text-base leading-none text-paper">

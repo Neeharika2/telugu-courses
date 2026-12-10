@@ -30,7 +30,7 @@ export const metadata: Metadata = { title: "Admin · Leads" };
 
 const stageStyles: Record<string, string> = {
   new: "border-t-ink-faint",
-  contacted: "border-t-[#3b7fa3]",
+  contacted: "border-t-[#6b7a90]",
   interested: "border-t-marigold",
   payment_pending: "border-t-[#b34a63]",
   converted: "border-t-brand",
@@ -168,7 +168,7 @@ export default async function AdminLeadsPage() {
                   {column.map((lead) => (
                     <article
                       key={lead.id}
-                      className="rounded-xl border border-line bg-white p-3 shadow-[0_1px_2px_rgba(27,22,17,0.04)]"
+                      className="rounded-xl border border-line bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-sm font-medium leading-snug">

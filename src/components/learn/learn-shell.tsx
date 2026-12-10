@@ -90,13 +90,13 @@ export function LearnShell({
 
   return (
     <div className="min-h-screen bg-paper">
-      <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
         <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
           <Link
             href={backHref}
             aria-label={backLabel}
             title={backLabel}
-            className="grid size-9 shrink-0 place-items-center rounded-full text-ink-soft transition hover:bg-paper-deep hover:text-ink"
+            className="grid size-9 shrink-0 place-items-center rounded-lg text-ink-soft transition hover:bg-paper hover:text-ink"
           >
             <ArrowLeft className="size-4.5" />
           </Link>
@@ -108,7 +108,7 @@ export function LearnShell({
           <button
             type="button"
             onClick={() => setDrawer(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white/70 px-3 text-xs font-medium text-ink transition hover:bg-white lg:hidden"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white/70 px-3 text-xs font-medium text-ink transition hover:bg-white lg:hidden"
           >
             <ListVideo className="size-4" /> Contents
           </button>
@@ -116,7 +116,7 @@ export function LearnShell({
             type="button"
             onClick={togglePanel}
             aria-pressed={!open}
-            className="hidden h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-ink-soft transition hover:bg-paper-deep hover:text-ink lg:inline-flex"
+            className="hidden h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-ink-soft transition hover:bg-paper hover:text-ink lg:inline-flex"
           >
             {open ? (
               <>
@@ -137,7 +137,7 @@ export function LearnShell({
         <aside
           aria-label="Course contents"
           className={cn(
-            "sticky top-14 hidden h-[calc(100vh-3.5rem)] w-[360px] shrink-0 overflow-y-auto border-l border-line bg-white/60",
+            "sticky top-14 hidden h-[calc(100vh-3.5rem)] w-[360px] shrink-0 overflow-y-auto border-l border-line bg-white",
             open && "lg:block",
           )}
         >
@@ -175,7 +175,7 @@ export function LearnShell({
               type="button"
               onClick={() => setDrawer(false)}
               aria-label="Close"
-              className="grid size-9 place-items-center rounded-full text-ink-soft hover:bg-paper-deep"
+              className="grid size-9 place-items-center rounded-lg text-ink-soft hover:bg-paper"
             >
               <X className="size-4" />
             </button>

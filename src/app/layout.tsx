@@ -1,16 +1,10 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter, Noto_Sans_Telugu } from "next/font/google";
+import { Noto_Sans_Telugu, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-fraunces",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -45,7 +39,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${inter.variable} ${fraunces.variable} ${telugu.variable} font-sans text-ink antialiased`}
+        className={`${jakarta.variable} ${telugu.variable} font-sans text-ink antialiased`}
       >
         {children}
       </body>

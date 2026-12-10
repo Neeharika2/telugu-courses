@@ -1,16 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import {
-  ArrowRight,
-  BookOpen,
-  Clock3,
-  Compass,
-  PlayCircle,
-  Sparkles,
-  Trophy,
-} from "lucide-react";
+import { ArrowRight, Compass, Play, Settings } from "lucide-react";
 import { CourseCover } from "@/components/course-cover";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { requireUser } from "@/lib/auth";
@@ -19,218 +10,153 @@ import { cn, formatDuration, formatRelative } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "My learning" };
 
 export default async function DashboardPage() {
   const user = await requireUser("/dashboard");
-  const courses = await listUserCourses(user.id);
-  const stats = await getUserStats(user.id);
+  const [courses, stats] = await Promise.all([
+    listUserCourses(user.id),
+    getUserStats(user.id),
+  ]);
 
-  const active = [...courses].sort(
-    (a, b) =>
-      new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime(),
-  )[0];
+  const byRecent = [...courses].sort(
+    (a, b) => new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime(),
+  );
+  const active = byRecent.find((item) => item.percent < 100) ?? byRecent[0];
+  const firstName = user.name.split(" ")[0];
+  const lessonHref = (item: (typeof courses)[number]) =>
+    item.nextLessonId
+      ? `/learn/${item.course.slug}/${item.nextLessonId}`
+      : `/learn/${item.course.slug}`;
 
   return (
     <div className="container-page py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-telugu text-sm text-brand">నమస్కారం</p>
-          <h1 className="mt-1 font-display text-3xl tracking-tight sm:text-4xl">
-            Welcome back, {user.name.split(" ")[0]}.
-          </h1>
-          <p className="mt-2 text-sm text-ink-soft">
-            {courses.length === 0
-              ? "Your first course is one click away."
-              : "Pick up where you left off, or start something new."}
-          </p>
+          <p className="font-telugu text-sm font-medium text-marigold-ink">నమస్కారం, {firstName}</p>
+          <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">My learning</h1>
         </div>
-        <Link
-          href="/courses"
-          className={cn(buttonVariants({ variant: "outline" }), "gap-2")}
-        >
-          <Compass className="size-4" />
-          Explore courses
-        </Link>
-      </div>
-
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        {[
-          {
-            icon: BookOpen,
-            label: "Courses enrolled",
-            value: `${stats.courses}`,
-          },
-          {
-            icon: Trophy,
-            label: "Lessons completed",
-            value: `${stats.lessonsCompleted}`,
-          },
-          {
-            icon: Clock3,
-            label: "Time learned",
-            value: formatDuration(stats.seconds),
-          },
-        ].map((stat) => (
-          <div
-            key={stat.label}
-            className="rounded-card border border-line bg-white/70 p-5"
-          >
-            <div className="flex items-center gap-2 text-ink-faint">
-              <stat.icon className="size-4" />
-              <span className="text-xs uppercase tracking-widest">
-                {stat.label}
-              </span>
-            </div>
-            <p className="mt-3 font-display text-3xl">{stat.value}</p>
-          </div>
-        ))}
+        <div className="flex gap-2">
+          <Link href="/dashboard/settings" className={buttonVariants({ variant: "outline" })}>
+            <Settings className="size-4" /> Account
+          </Link>
+          <Link href="/courses" className={buttonVariants({ variant: "secondary" })}>
+            <Compass className="size-4" /> Explore courses
+          </Link>
+        </div>
       </div>
 
       {active ? (
-        <section className="mt-10">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl tracking-tight">
-              Continue learning
-            </h2>
-            <span className="text-xs text-ink-faint">
-              Last opened {formatRelative(active.lastUpdated)}
-            </span>
-          </div>
-
-          <div className="mt-4 grid overflow-hidden rounded-card border border-line bg-white/80 sm:grid-cols-[240px_1fr]">
-            <CourseCover
-              title={active.course.title}
-              category={active.course.category}
-              accent={active.course.accent}
-              className="h-36 sm:h-full"
-            />
-            <div className="p-6">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="brand">{active.course.category}</Badge>
-                <Badge variant="outline">{active.course.level}</Badge>
-              </div>
-              <h3 className="mt-3 font-display text-xl leading-snug">
+        <section className="mt-8 grid grid-cols-1 overflow-hidden rounded-card bg-night text-white md:grid-cols-[1.1fr_1fr]">
+          <div className="flex flex-col justify-between gap-8 p-7 sm:p-9">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/50">
+                {active.completedLessons === 0 ? "Ready to start" : "Continue where you left off"}
+              </p>
+              <h2 className="mt-3 text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl">
                 {active.course.title}
-              </h3>
-              <div className="mt-4 flex items-center gap-3">
-                <Progress value={active.percent} className="max-w-xs" />
-                <span className="text-xs text-ink-faint">
-                  {active.completedLessons}/{active.totalLessons} lessons
+              </h2>
+              <p className="mt-2 text-sm text-white/60">
+                Last opened {formatRelative(active.lastUpdated)}
+              </p>
+            </div>
+            <div>
+              <div className="flex items-center justify-between text-xs font-medium text-white/70">
+                <span>
+                  {active.completedLessons} of {active.totalLessons} lessons done
                 </span>
+                <span>{active.percent}%</span>
               </div>
+              <Progress value={active.percent} className="mt-2 bg-white/15" barClassName="bg-marigold" />
               <Link
-                href={
-                  active.nextLessonId
-                    ? `/learn/${active.course.slug}/${active.nextLessonId}`
-                    : `/learn/${active.course.slug}`
-                }
-                className={cn(
-                  buttonVariants({ size: "md" }),
-                  "mt-5 inline-flex gap-2",
-                )}
+                href={lessonHref(active)}
+                className={cn(buttonVariants({ variant: "accent", size: "lg" }), "mt-6")}
               >
-                <PlayCircle className="size-4" />
-                {active.completedLessons === 0
-                  ? "Start course"
-                  : "Resume lesson"}
+                <Play className="size-4 fill-current" />
+                {active.completedLessons === 0 ? "Start the first lesson" : "Resume lesson"}
               </Link>
             </div>
           </div>
+          <CourseCover
+            title={active.course.title}
+            category={active.course.category}
+            accent={active.course.accent}
+            className="hidden min-h-64 md:block"
+          />
         </section>
       ) : null}
 
-      <section className="mt-10">
+      <dl className="mt-4 grid grid-cols-3 gap-3 sm:mt-6 sm:gap-4">
+        {[
+          { label: "Courses joined", value: `${stats.courses}` },
+          { label: "Lessons completed", value: `${stats.lessonsCompleted}` },
+          { label: "Time learned", value: formatDuration(stats.seconds) },
+        ].map((stat) => (
+          <div key={stat.label} className="rounded-card border border-line bg-white px-4 py-4 sm:px-6 sm:py-5">
+            <dt className="text-xs font-medium text-ink-faint">{stat.label}</dt>
+            <dd className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section className="mt-12">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl tracking-tight">My courses</h2>
-          <span className="text-xs text-ink-faint">
+          <h2 className="text-xl font-extrabold tracking-tight">Your courses</h2>
+          <span className="text-sm text-ink-faint">
             {courses.length} {courses.length === 1 ? "course" : "courses"}
           </span>
         </div>
 
         {courses.length === 0 ? (
-          <div className="mt-4 rounded-card border border-dashed border-line-strong bg-white/50 p-12 text-center">
-            <span className="mx-auto grid size-12 place-items-center rounded-full bg-brand-soft text-brand-dark">
-              <Sparkles className="size-5" />
-            </span>
-            <h3 className="mt-4 font-display text-xl">
-              You have not enrolled yet
-            </h3>
+          <div className="mt-4 rounded-card border border-dashed border-line-strong bg-white p-12 text-center">
+            <h3 className="text-xl font-bold">You haven&apos;t joined a course yet</h3>
             <p className="mx-auto mt-2 max-w-sm text-sm text-ink-soft">
-              Every course is free to join. Pick one and your dashboard will
-              fill up.
+              Every course is free to join. Pick one and it will show up here.
             </p>
             <Link href="/courses" className={cn(buttonVariants(), "mt-5")}>
               Browse courses <ArrowRight className="size-4" />
             </Link>
           </div>
         ) : (
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {courses.map((item) => (
               <div
                 key={item.enrollment.id}
-                className="flex flex-col gap-4 rounded-card border border-line bg-white/70 p-4 sm:flex-row sm:items-center"
+                className="flex flex-col rounded-card border border-line bg-white p-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
               >
                 <CourseCover
                   title={item.course.title}
                   category={item.course.category}
                   accent={item.course.accent}
-                  className="h-24 w-full shrink-0 rounded-xl sm:w-40"
+                  className="aspect-[16/8] rounded-[0.7rem]"
                 />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline">{item.course.level}</Badge>
-                    <span className="text-xs text-ink-faint">
-                      {item.course.instructorName}
-                    </span>
-                  </div>
-                  <h3 className="mt-1.5 truncate font-display text-lg">
-                    {item.course.title}
-                  </h3>
-                  <div className="mt-2 flex items-center gap-3">
-                    <Progress value={item.percent} className="max-w-xs" />
-                    <span className="shrink-0 text-xs text-ink-faint">
+                <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
+                  <h3 className="font-bold leading-snug tracking-tight">{item.course.title}</h3>
+                  <div className="mt-3 flex items-center gap-3">
+                    <Progress value={item.percent} />
+                    <span className="shrink-0 text-xs font-semibold text-ink-soft">
                       {item.percent}%
                     </span>
                   </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <Link
-                    href={
-                      item.nextLessonId
-                        ? `/learn/${item.course.slug}/${item.nextLessonId}`
-                        : `/learn/${item.course.slug}`
-                    }
-                    className={buttonVariants({ size: "sm" })}
-                  >
-                    {item.completedLessons === 0 ? "Start" : "Continue"}
-                  </Link>
-                  <Link
-                    href={`/courses/${item.course.slug}`}
-                    className={buttonVariants({ variant: "ghost", size: "sm" })}
-                  >
-                    Details
-                  </Link>
+                  <p className="mt-1.5 text-xs text-ink-faint">
+                    {item.completedLessons} of {item.totalLessons} lessons
+                  </p>
+                  <div className="mt-auto flex gap-2 pt-5">
+                    <Link href={lessonHref(item)} className={cn(buttonVariants({ size: "sm" }), "flex-1")}>
+                      {item.percent >= 100 ? "Review" : item.completedLessons === 0 ? "Start" : "Continue"}
+                    </Link>
+                    <Link
+                      href={`/courses/${item.course.slug}`}
+                      className={buttonVariants({ variant: "outline", size: "sm" })}
+                    >
+                      Details
+                    </Link>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         )}
-      </section>
-
-      <section className="mt-12 grid gap-4 rounded-card border border-line bg-marigold-soft/40 p-6 sm:grid-cols-[1fr_auto] sm:items-center">
-        <div>
-          <h2 className="font-display text-xl">Your account</h2>
-          <p className="mt-1 text-sm text-ink-soft">
-            Update your name, review your details, or sign out.
-          </p>
-        </div>
-        <Link
-          href="/dashboard/settings"
-          className={buttonVariants({ variant: "secondary" })}
-        >
-          Account settings
-        </Link>
       </section>
     </div>
   );

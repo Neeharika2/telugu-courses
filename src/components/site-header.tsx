@@ -2,61 +2,52 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { logoutAction } from "@/lib/actions/auth";
 import { initials } from "@/lib/utils";
+import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 
 export async function SiteHeader() {
   const user = await getCurrentUser();
+  const links = [
+    { href: "/courses", label: "Courses" },
+    { href: "/#how", label: "How it works" },
+    { href: "/#faq", label: "FAQ" },
+    ...(user ? [{ href: "/dashboard", label: "My learning" }] : []),
+    ...(user?.role === "admin" ? [{ href: "/admin", label: "Admin" }] : []),
+  ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur-md">
-      <div className="container-page flex h-16 items-center justify-between gap-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-xl bg-brand font-telugu text-lg leading-none text-paper">
-            తె
-          </span>
-          <span className="font-display text-lg tracking-tight">
-            TeluguCourses
-          </span>
-        </Link>
+    <header className="sticky top-0 z-40 border-b border-line bg-white/85 backdrop-blur-md [--logo-ring:#fff]">
+      <div className="container-page flex h-16 items-center gap-8">
+        <Logo />
 
-        <nav className="hidden items-center gap-7 text-sm text-ink-soft md:flex">
-          <Link href="/courses" className="transition hover:text-ink">
-            Courses
-          </Link>
-          <Link href="/#why" className="transition hover:text-ink">
-            Why us
-          </Link>
-          <Link href="/#faq" className="transition hover:text-ink">
-            FAQ
-          </Link>
-          {user ? (
-            <Link href="/dashboard" className="transition hover:text-ink">
-              Dashboard
+        <nav className="hidden items-center gap-1 text-sm font-medium text-ink-soft md:flex">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="rounded-lg px-3 py-2 transition hover:bg-paper hover:text-ink"
+            >
+              {link.label}
             </Link>
-          ) : null}
-          {user?.role === "admin" ? (
-            <Link href="/admin" className="transition hover:text-ink">
-              Admin
-            </Link>
-          ) : null}
+          ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="ml-auto hidden items-center gap-2 md:flex">
           {user ? (
             <>
               <Link
                 href={user.role === "admin" ? "/admin" : "/dashboard"}
-                className="flex items-center gap-2.5 rounded-full border border-line bg-white/70 py-1.5 pl-1.5 pr-4 transition hover:bg-white"
+                className="flex items-center gap-2 rounded-xl py-1.5 pl-1.5 pr-3 transition hover:bg-paper"
               >
-                <span className="grid size-8 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand-dark">
+                <span className="grid size-8 place-items-center rounded-lg bg-brand-soft text-xs font-bold text-brand">
                   {initials(user.name)}
                 </span>
-                <span className="max-w-28 truncate text-sm">{user.name}</span>
+                <span className="max-w-32 truncate text-sm font-medium">{user.name}</span>
               </Link>
               <form action={logoutAction}>
                 <button
                   type="submit"
-                  className="text-sm text-ink-faint transition hover:text-ink"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-ink-faint transition hover:bg-paper hover:text-ink"
                 >
                   Sign out
                 </button>
@@ -66,27 +57,23 @@ export async function SiteHeader() {
             <>
               <Link
                 href="/login"
-                className="text-sm text-ink-soft transition hover:text-ink"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-ink-soft transition hover:bg-paper hover:text-ink"
               >
                 Sign in
               </Link>
               <Link
-                href="/courses"
-                className="inline-flex h-10 items-center rounded-full bg-brand px-5 text-sm font-medium text-paper transition hover:bg-brand-dark"
+                href="/signup"
+                className="inline-flex h-10 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand-dark"
               >
-                Start learning
+                Join free
               </Link>
             </>
           )}
         </div>
 
-        <MobileNav
-          user={
-            user
-              ? { name: user.name, role: user.role }
-              : null
-          }
-        />
+        <div className="ml-auto md:hidden">
+          <MobileNav user={user ? { name: user.name, role: user.role } : null} />
+        </div>
       </div>
     </header>
   );

@@ -121,7 +121,7 @@ export default async function LessonPage({
     >
       <div className="mx-auto w-full max-w-[1100px] pb-16 sm:px-6 sm:pt-6 lg:px-10">
         {course.status !== "published" ? (
-          <div className="mx-4 mb-4 rounded-xl border border-marigold/40 bg-marigold-soft/60 px-4 py-2.5 text-xs text-[#7a4a12] sm:mx-0">
+          <div className="mx-4 mb-4 rounded-xl border border-marigold/40 bg-marigold-soft/60 px-4 py-2.5 text-xs text-marigold-ink sm:mx-0">
             Admin preview: this course is a draft and students can&apos;t see it yet.
           </div>
         ) : null}

@@ -194,7 +194,7 @@ export default async function EditCoursePage({
             </p>
           </div>
           {missingVideos > 0 ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-marigold-soft px-3 py-1 text-xs text-[#7a4a12]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-marigold-soft px-3 py-1 text-xs text-marigold-ink">
               <AlertTriangle className="size-3.5" />
               {missingVideos} {missingVideos === 1 ? "lesson needs" : "lessons need"} a video or notes
             </span>
@@ -269,7 +269,7 @@ export default async function EditCoursePage({
                               "mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg " +
                               (lesson.hasVideo
                                 ? "bg-brand-soft text-brand-dark"
-                                : "bg-marigold-soft text-[#7a4a12]")
+                                : "bg-marigold-soft text-marigold-ink")
                             }
                           >
                             <Film className="size-4" />

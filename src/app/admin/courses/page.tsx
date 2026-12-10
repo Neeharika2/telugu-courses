@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ExternalLink, Pencil, Plus } from "lucide-react";
-import { accentGradient } from "@/components/course-cover";
+import { accentColor } from "@/components/course-cover";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { togglePublishAction } from "@/lib/actions/courses";
@@ -65,10 +65,8 @@ export default async function AdminCoursesPage() {
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-3">
                       <span
-                        className={cn(
-                          "size-9 shrink-0 rounded-lg bg-gradient-to-br",
-                          accentGradient(course.accent),
-                        )}
+                        className="size-9 shrink-0 rounded-lg"
+                        style={{ backgroundColor: accentColor(course.accent) }}
                       />
                       <div className="min-w-0">
                         <Link
@@ -103,7 +101,7 @@ export default async function AdminCoursesPage() {
                     <span
                       className={
                         course.videoCount < course.lessonCount
-                          ? "text-[#9c5f1b]"
+                          ? "text-[#9a3b1a]"
                           : "text-ink-soft"
                       }
                     >

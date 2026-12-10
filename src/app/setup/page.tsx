@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
@@ -32,15 +32,10 @@ export default async function SetupPage({
   return (
     <main className="grid min-h-screen place-items-center px-6 py-12">
       <div className="w-full max-w-md">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-xl bg-brand font-telugu text-lg leading-none text-paper">
-            తె
-          </span>
-          <span className="font-display text-lg tracking-tight">TeluguCourses</span>
-        </Link>
+        <Logo />
 
-        <div className="mt-8 rounded-card border border-line bg-white/80 p-7">
-          <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand-dark">
+        <div className="mt-8 rounded-card border border-line bg-white p-7">
+          <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand">
             <ShieldCheck className="size-5" />
           </span>
           <h1 className="mt-4 font-display text-2xl tracking-tight">

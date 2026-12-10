@@ -41,7 +41,7 @@ export default function ContactPage() {
             href="mailto:hello@telugucourses.in"
             className="rounded-card border border-line bg-white/70 p-6 transition hover:border-line-strong"
           >
-            <span className="grid size-10 place-items-center rounded-xl bg-marigold-soft text-[#7a4a12]">
+            <span className="grid size-10 place-items-center rounded-xl bg-marigold-soft text-marigold-ink">
               <MessageCircle className="size-5" />
             </span>
             <h2 className="mt-4 font-display text-lg">Everything else</h2>

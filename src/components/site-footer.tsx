@@ -1,106 +1,74 @@
 import Link from "next/link";
+import { Logo } from "./logo";
+
+const columns = [
+  {
+    title: "Learn",
+    links: [
+      { href: "/courses", label: "All courses" },
+      { href: "/dashboard", label: "My learning" },
+      { href: "/signup", label: "Create an account" },
+    ],
+  },
+  {
+    title: "About",
+    links: [
+      { href: "/#how", label: "How it works" },
+      { href: "/#faq", label: "FAQ" },
+      { href: "/contact", label: "Contact" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { href: "/legal/terms", label: "Terms" },
+      { href: "/legal/privacy", label: "Privacy" },
+      { href: "/legal/refunds", label: "Refund policy" },
+    ],
+  },
+];
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-line bg-paper-deep/50">
-      <div className="container-page py-14">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="mt-24 bg-night text-white/70 [--logo-ring:#0c1830]">
+      <div className="container-page py-16">
+        <div className="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl bg-brand font-telugu text-lg leading-none text-paper">
-                తె
-              </span>
-              <span className="font-display text-lg tracking-tight">
-                TeluguCourses
-              </span>
+            <Logo inverted />
+            <p className="mt-5 max-w-xs text-sm leading-relaxed">
+              Practical video courses taught in Telugu, with notes for every
+              lesson. Learn at your own pace.
+            </p>
+            <p className="mt-5 font-telugu text-sm text-white/50">తెలుగులో నేర్చుకోండి</p>
+            <a
+              href="mailto:support@telugucourses.in"
+              className="mt-6 inline-block text-sm font-medium text-white hover:underline"
+            >
+              support@telugucourses.in
+            </a>
+          </div>
+
+          {columns.map((column) => (
+            <div key={column.title}>
+              <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-white/45">
+                {column.title}
+              </h4>
+              <ul className="mt-4 space-y-3 text-sm">
+                {column.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="transition hover:text-white">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-soft">
-              Practical, project-based courses taught in Telugu. Learn at your
-              pace, build real things, and get job-ready.
-            </p>
-            <p className="mt-4 font-telugu text-sm text-ink-faint">
-              తెలుగులో నేర్చుకోండి
-            </p>
-          </div>
-
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-widest text-ink-faint">
-              Learn
-            </h4>
-            <ul className="mt-4 space-y-2.5 text-sm text-ink-soft">
-              <li>
-                <Link href="/courses" className="hover:text-ink">
-                  All courses
-                </Link>
-              </li>
-              <li>
-                <Link href="/dashboard" className="hover:text-ink">
-                  My courses
-                </Link>
-              </li>
-              <li>
-                <Link href="/signup" className="hover:text-ink">
-                  Create an account
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-widest text-ink-faint">
-              Company
-            </h4>
-            <ul className="mt-4 space-y-2.5 text-sm text-ink-soft">
-              <li>
-                <Link href="/#why" className="hover:text-ink">
-                  Why TeluguCourses
-                </Link>
-              </li>
-              <li>
-                <Link href="/#faq" className="hover:text-ink">
-                  FAQ
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-ink">
-                  Contact
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-widest text-ink-faint">
-              Support
-            </h4>
-            <ul className="mt-4 space-y-2.5 text-sm text-ink-soft">
-              <li>
-                <a href="mailto:support@telugucourses.in" className="hover:text-ink">
-                  support@telugucourses.in
-                </a>
-              </li>
-              <li>
-                <Link href="/legal/terms" className="hover:text-ink">
-                  Terms
-                </Link>
-              </li>
-              <li>
-                <Link href="/legal/privacy" className="hover:text-ink">
-                  Privacy
-                </Link>
-              </li>
-              <li>
-                <Link href="/legal/refunds" className="hover:text-ink">
-                  Refund policy
-                </Link>
-              </li>
-            </ul>
-          </div>
+          ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-xs text-ink-faint sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} TeluguCourses. All rights reserved.</p>
-          <p>Built in Telugu. Made in India.</p>
+          <p>Made in India, taught in Telugu.</p>
         </div>
       </div>
     </footer>

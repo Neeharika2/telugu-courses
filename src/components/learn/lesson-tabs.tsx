@@ -58,7 +58,7 @@ export function LessonTabs({ tabs }: { tabs: LessonTab[] }) {
             >
               {tab.label}
               {tab.badge ? (
-                <span className="rounded-full bg-paper-deep px-1.5 py-0.5 text-[11px] font-medium text-ink-soft">
+                <span className="rounded-md bg-paper-deep px-1.5 py-0.5 text-[11px] font-medium text-ink-soft">
                   {tab.badge}
                 </span>
               ) : null}

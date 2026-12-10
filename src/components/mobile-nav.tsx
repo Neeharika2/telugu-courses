@@ -8,7 +8,7 @@ import { initials } from "@/lib/utils";
 
 const links = [
   { href: "/courses", label: "Courses" },
-  { href: "/#why", label: "Why us" },
+  { href: "/#how", label: "How it works" },
   { href: "/#faq", label: "FAQ" },
 ];
 
@@ -35,20 +35,20 @@ export function MobileNav({
         onClick={() => setOpen((value) => !value)}
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
-        className="grid size-10 place-items-center rounded-full border border-line bg-white/70 text-ink"
+        className="grid size-10 place-items-center rounded-xl border border-line bg-white text-ink"
       >
         {open ? <X className="size-5" /> : <Menu className="size-5" />}
       </button>
 
       {open ? (
-        <div className="absolute inset-x-0 top-16 border-b border-line bg-paper p-5 shadow-xl">
+        <div className="absolute inset-x-0 top-16 border-b border-line bg-white p-4 shadow-[0_24px_40px_-24px_rgba(16,24,40,0.25)]">
           <nav className="flex flex-col gap-1">
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-3 text-sm text-ink-soft transition hover:bg-paper-deep hover:text-ink"
+                className="rounded-lg px-3 py-3 text-sm font-medium text-ink-soft transition hover:bg-paper hover:text-ink"
               >
                 {link.label}
               </Link>
@@ -58,15 +58,15 @@ export function MobileNav({
                 <Link
                   href="/dashboard"
                   onClick={() => setOpen(false)}
-                  className="rounded-xl px-3 py-3 text-sm text-ink-soft transition hover:bg-paper-deep hover:text-ink"
+                  className="rounded-lg px-3 py-3 text-sm font-medium text-ink-soft transition hover:bg-paper hover:text-ink"
                 >
-                  Dashboard
+                  My learning
                 </Link>
                 {user.role === "admin" ? (
                   <Link
                     href="/admin"
                     onClick={() => setOpen(false)}
-                    className="rounded-xl px-3 py-3 text-sm text-ink-soft transition hover:bg-paper-deep hover:text-ink"
+                    className="rounded-lg px-3 py-3 text-sm font-medium text-ink-soft transition hover:bg-paper hover:text-ink"
                   >
                     Admin
                   </Link>
@@ -79,7 +79,7 @@ export function MobileNav({
             {user ? (
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className="grid size-9 place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand-dark">
+                  <span className="grid size-9 place-items-center rounded-lg bg-brand-soft text-xs font-bold text-brand">
                     {initials(user.name)}
                   </span>
                   <span className="text-sm">{user.name}</span>
@@ -98,16 +98,16 @@ export function MobileNav({
                 <Link
                   href="/login"
                   onClick={() => setOpen(false)}
-                  className="grid h-11 place-items-center rounded-full border border-line-strong text-sm"
+                  className="grid h-11 place-items-center rounded-xl border border-line-strong text-sm font-semibold"
                 >
                   Sign in
                 </Link>
                 <Link
-                  href="/courses"
+                  href="/signup"
                   onClick={() => setOpen(false)}
-                  className="grid h-11 place-items-center rounded-full bg-brand text-sm font-medium text-paper"
+                  className="grid h-11 place-items-center rounded-xl bg-brand text-sm font-semibold text-white"
                 >
-                  Start learning
+                  Join free
                 </Link>
               </div>
             )}

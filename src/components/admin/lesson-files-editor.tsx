@@ -108,7 +108,7 @@ export function LessonFilesEditor({
           type="button"
           disabled={busy !== null}
           onClick={() => inputRef.current?.click()}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line-strong bg-white/70 px-3 text-xs font-medium text-ink transition hover:bg-white disabled:opacity-60"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line-strong bg-white/70 px-3 text-xs font-medium text-ink transition hover:bg-white disabled:opacity-60"
         >
           {busy ? (
             <>

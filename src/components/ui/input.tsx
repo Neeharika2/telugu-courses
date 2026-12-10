@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 const fieldBase =
-  "w-full rounded-xl border border-line bg-white/80 px-3.5 text-sm text-ink shadow-[0_1px_0_rgba(27,22,17,0.02)] transition placeholder:text-ink-faint focus:border-brand/50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10 disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-xl border border-line-strong/80 bg-white px-3.5 text-sm text-ink shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition placeholder:text-ink-faint focus:border-brand/50 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10 disabled:cursor-not-allowed disabled:opacity-60";
 
 export function Input({
   className,

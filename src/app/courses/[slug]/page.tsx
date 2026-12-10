@@ -12,12 +12,14 @@ import {
   FileText,
   Lock,
   Paperclip,
+  Play,
   PlayCircle,
   Users,
 } from "lucide-react";
+import { CourseCover } from "@/components/course-cover";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { enrollAction } from "@/lib/actions/enrollment";
@@ -71,156 +73,160 @@ export default async function CourseDetailPage({
   const notesCount = allLessons.filter((lesson) => lesson.hasNotes).length;
   const fileCount = allLessons.reduce((sum, lesson) => sum + lesson.fileCount, 0);
 
+  const lessonCountLabel = pluralize(course.lessonCount, "lesson");
+  const includes = [
+    { icon: BookOpen, label: lessonCountLabel },
+    ...(course.totalSeconds > 0
+      ? [{ icon: Clock, label: `${formatDuration(course.totalSeconds)} of video` }]
+      : []),
+    ...(notesCount > 0
+      ? [{ icon: FileText, label: `Notes for ${pluralize(notesCount, "lesson")}` }]
+      : []),
+    ...(fileCount > 0
+      ? [{ icon: Paperclip, label: pluralize(fileCount, "downloadable file") }]
+      : []),
+    { icon: BarChart3, label: `${course.level} level` },
+    { icon: InfinityIcon, label: "Lifetime access" },
+  ];
+
   return (
     <div className="min-h-screen">
       <SiteHeader />
 
       <main>
-        <div className="border-b border-line bg-white/40">
-          <div className="container-page py-10 lg:py-14">
-            <nav className="flex items-center gap-1.5 text-xs text-ink-faint">
-              <Link href="/" className="hover:text-ink">
-                Home
-              </Link>
-              <ChevronRight className="size-3" />
-              <Link href="/courses" className="hover:text-ink">
-                Courses
-              </Link>
-              <ChevronRight className="size-3" />
-              <span className="truncate text-ink-soft">{course.category}</span>
-            </nav>
+        {/* Banner */}
+        <section className="bg-night text-white">
+          <div className="container-page grid grid-cols-1 gap-10 pb-14 pt-10 lg:grid-cols-[1fr_380px] lg:pb-20 lg:pt-12">
+            <div>
+              <nav className="flex items-center gap-1.5 text-xs font-medium text-white/50">
+                <Link href="/" className="hover:text-white">
+                  Home
+                </Link>
+                <ChevronRight className="size-3" />
+                <Link href="/courses" className="hover:text-white">
+                  Courses
+                </Link>
+                <ChevronRight className="size-3" />
+                <span className="truncate text-white/75">{course.category}</span>
+              </nav>
 
-            <div className="mt-6 grid gap-10 lg:grid-cols-[1.55fr_0.95fr]">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="brand">{course.category}</Badge>
-                  <Badge variant="outline">{course.level}</Badge>
-                  <Badge variant="outline">{course.language}</Badge>
-                  {course.status !== "published" ? (
-                    <Badge variant="danger">
-                      {course.status} · only admins can see this page
-                    </Badge>
-                  ) : null}
-                </div>
-
-                <h1 className="mt-5 max-w-2xl font-display text-4xl leading-tight tracking-tight sm:text-5xl">
-                  {course.title}
-                </h1>
-                <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
-                  {course.subtitle}
-                </p>
-
-                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-soft">
-                  <span className="inline-flex items-center gap-1.5">
-                    <BookOpen className="size-4 text-brand" />
-                    {pluralize(course.lessonCount, "lesson")}
+              <div className="mt-6 flex flex-wrap items-center gap-2 text-xs font-semibold">
+                {[course.category, course.level, course.language].map((item) => (
+                  <span key={item} className="rounded-md bg-white/10 px-2 py-1 text-white/85">
+                    {item}
                   </span>
-                  {course.totalSeconds > 0 ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock className="size-4 text-brand" />
-                      {formatDuration(course.totalSeconds)}
-                    </span>
-                  ) : null}
-                  <span className="inline-flex items-center gap-1.5">
-                    <Globe className="size-4 text-brand" />
-                    {course.language}
+                ))}
+                {course.status !== "published" ? (
+                  <span className="rounded-md bg-marigold px-2 py-1 text-white">
+                    {course.status} · only admins can see this page
                   </span>
-                  {course.studentCount > 0 ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Users className="size-4 text-brand" />
-                      {course.studentCount} enrolled
-                    </span>
-                  ) : null}
-                </div>
-
-                {course.instructorName ? (
-                  <div className="mt-6 flex items-center gap-3">
-                    <span className="grid size-10 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand-dark">
-                      {initials(course.instructorName)}
-                    </span>
-                    <div className="text-sm">
-                      <p className="text-ink-faint">Instructor</p>
-                      <p className="font-medium">{course.instructorName}</p>
-                    </div>
-                  </div>
                 ) : null}
               </div>
 
-              {/* Purchase card */}
-              <aside className="lg:-mt-2">
-                <div className="sticky top-24 rounded-card border border-line bg-white p-6 shadow-[0_24px_60px_-40px_rgba(27,22,17,0.45)]">
-                  <div className="flex items-end justify-between">
-                    <div>
-                      <p className="text-xs uppercase tracking-widest text-ink-faint">
-                        Price
-                      </p>
-                      <p className="mt-1 font-display text-4xl">{price}</p>
-                    </div>
-                  </div>
+              <h1 className="mt-5 max-w-2xl text-4xl font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-5xl">
+                {course.title}
+              </h1>
+              <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/70">
+                {course.subtitle}
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/75">
+                {course.instructorName ? (
+                  <span className="inline-flex items-center gap-2.5">
+                    <span className="grid size-8 place-items-center rounded-lg bg-white/10 text-xs font-bold text-white">
+                      {initials(course.instructorName)}
+                    </span>
+                    <span>
+                      by <span className="font-semibold text-white">{course.instructorName}</span>
+                    </span>
+                  </span>
+                ) : null}
+                <span className="inline-flex items-center gap-1.5">
+                  <BookOpen className="size-4 text-white/50" />
+                  {lessonCountLabel}
+                </span>
+                {course.totalSeconds > 0 ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="size-4 text-white/50" />
+                    {formatDuration(course.totalSeconds)}
+                  </span>
+                ) : null}
+                <span className="inline-flex items-center gap-1.5">
+                  <Globe className="size-4 text-white/50" />
+                  {course.language}
+                </span>
+                {course.studentCount > 0 ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Users className="size-4 text-white/50" />
+                    {course.studentCount} learning
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div className="container-page grid grid-cols-1 gap-12 pt-10 lg:grid-cols-[1fr_380px]">
+          {/* Join card (pulled up into the banner on large screens) */}
+          <aside className="lg:col-start-2 lg:row-start-1 lg:-mt-64">
+            <div className="space-y-4 lg:sticky lg:top-24">
+              <div className="overflow-hidden rounded-card border border-line bg-white shadow-[0_32px_64px_-32px_rgba(16,24,40,0.35)]">
+                <CourseCover
+                  title={course.title}
+                  category={course.category}
+                  accent={course.accent}
+                  className="aspect-[16/8]"
+                />
+                <div className="p-6">
+                  <p className="text-3xl font-extrabold tracking-tight">{price}</p>
 
                   {enrolled && progress ? (
-                    <div className="mt-6">
-                      <div className="flex items-center justify-between text-xs text-ink-soft">
+                    <div className="mt-5">
+                      <div className="flex items-center justify-between text-xs font-medium text-ink-soft">
                         <span>Your progress</span>
                         <span>{progress.percent}%</span>
                       </div>
                       <Progress value={progress.percent} className="mt-2" />
                       <Link
                         href={`/learn/${course.slug}`}
-                        className="mt-5 grid h-12 place-items-center rounded-full bg-brand text-sm font-semibold text-paper transition hover:bg-brand-dark"
+                        className={cn(buttonVariants({ size: "lg" }), "mt-5 w-full")}
                       >
                         Continue learning
                       </Link>
                     </div>
                   ) : (
-                    <form action={enrollAction} className="mt-6">
+                    <form action={enrollAction} className="mt-5">
                       <input type="hidden" name="courseId" value={course.id} />
-                      <SubmitButton
-                        size="lg"
-                        pendingLabel="Enrolling…"
-                        className="w-full"
-                      >
-                        Enrol for free
+                      <SubmitButton size="lg" pendingLabel="Joining…" className="w-full">
+                        Join for free
                       </SubmitButton>
+                      {firstPreview ? (
+                        <Link
+                          href={`/learn/${course.slug}/${firstPreview.id}`}
+                          className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-2.5 w-full")}
+                        >
+                          <PlayCircle className="size-4" /> Watch a free lesson
+                        </Link>
+                      ) : null}
                       {!user ? (
                         <p className="mt-3 text-center text-xs text-ink-faint">
                           You&apos;ll create a free account first.{" "}
                           <Link
                             href={`/login?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
-                            className="text-brand hover:underline"
+                            className="font-semibold text-brand hover:underline"
                           >
-                            Have one? Sign in
+                            Sign in
                           </Link>
                         </p>
                       ) : null}
                     </form>
                   )}
 
-                  <ul className="mt-6 space-y-3 border-t border-line pt-5 text-sm text-ink-soft">
-                    {[
-                      { icon: BookOpen, label: pluralize(course.lessonCount, "lesson") },
-                      ...(course.totalSeconds > 0
-                        ? [
-                            {
-                              icon: Clock,
-                              label: `${formatDuration(course.totalSeconds)} of video`,
-                            },
-                          ]
-                        : []),
-                      ...(notesCount > 0
-                        ? [
-                            {
-                              icon: FileText,
-                              label: `Notes for ${pluralize(notesCount, "lesson")}`,
-                            },
-                          ]
-                        : []),
-                      ...(fileCount > 0
-                        ? [{ icon: Paperclip, label: `${pluralize(fileCount, "downloadable file")}` }]
-                        : []),
-                      { icon: BarChart3, label: `${course.level} level` },
-                      { icon: InfinityIcon, label: "Lifetime access" },
-                    ].map((item) => (
+                  <p className="mt-6 text-xs font-semibold uppercase tracking-[0.12em] text-ink-faint">
+                    This course includes
+                  </p>
+                  <ul className="mt-3 space-y-2.5 text-sm text-ink-soft">
+                    {includes.map((item) => (
                       <li key={item.label} className="flex items-center gap-2.5">
                         <item.icon className="size-4 text-brand" />
                         {item.label}
@@ -228,202 +234,183 @@ export default async function CourseDetailPage({
                     ))}
                   </ul>
                 </div>
-              </aside>
+              </div>
             </div>
-          </div>
-        </div>
+          </aside>
 
-        <div className="container-page grid gap-12 py-14 lg:grid-cols-[1.55fr_0.95fr]">
-          <div>
+          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
             {course.outcomes.length > 0 ? (
-            <section className="mb-12">
-              <h2 className="font-display text-2xl tracking-tight">
-                What you will learn
-              </h2>
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                {course.outcomes.map((outcome) => (
-                  <li
-                    key={outcome}
-                    className="flex gap-2.5 rounded-xl border border-line bg-white/60 p-3.5 text-sm text-ink-soft"
-                  >
-                    <Check className="mt-0.5 size-4 shrink-0 text-brand" />
-                    {outcome}
-                  </li>
-                ))}
-              </ul>
-            </section>
+              <section className="rounded-card border border-line bg-white p-7">
+                <h2 className="text-xl font-bold tracking-tight">What you&apos;ll learn</h2>
+                <ul className="mt-5 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                  {course.outcomes.map((outcome) => (
+                    <li key={outcome} className="flex gap-2.5 text-sm leading-relaxed text-ink-soft">
+                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
+                        <Check className="size-3" strokeWidth={3} />
+                      </span>
+                      {outcome}
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ) : null}
 
-            <section>
-              <div className="flex items-end justify-between gap-4">
-                <h2 className="font-display text-2xl tracking-tight">
-                  Curriculum
-                </h2>
-                <p className="text-xs text-ink-faint">
-                  {pluralize(sections.length, "module")} · {pluralize(course.lessonCount, "lesson")}
+            <section className="mt-12">
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <h2 className="text-2xl font-extrabold tracking-tight">Curriculum</h2>
+                <p className="text-sm text-ink-faint">
+                  {pluralize(sections.length, "module")} · {lessonCountLabel}
+                  {course.totalSeconds > 0 ? ` · ${formatDuration(course.totalSeconds)}` : ""}
                 </p>
               </div>
 
-              <div className="mt-5 overflow-hidden rounded-card border border-line bg-white/70">
+              <div className="mt-5 space-y-3">
                 {sections.length === 0 ? (
-                  <p className="px-5 py-8 text-center text-sm text-ink-faint">
+                  <p className="rounded-card border border-line bg-white px-5 py-8 text-center text-sm text-ink-faint">
                     Lessons are being added. Check back soon.
                   </p>
                 ) : null}
-                {sections.map((section, index) => (
-                  <details
-                    key={section.id}
-                    open={index === 0}
-                    className="group border-b border-line last:border-b-0"
-                  >
-                    <summary className="flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-paper-deep/40">
-                      <div className="flex items-center gap-3">
-                        <span className="grid size-7 place-items-center rounded-full bg-paper-deep font-display text-xs">
-                          {index + 1}
-                        </span>
-                        <span className="font-medium">{section.title}</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs text-ink-faint">
-                        <span>{pluralize(section.lessons.length, "lesson")}</span>
-                        <svg
-                          viewBox="0 0 16 16"
-                          className="chevron size-3.5"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path d="M4 6l4 4 4-4" strokeLinecap="round" />
-                        </svg>
-                      </div>
-                    </summary>
-
-                    <ul className="border-t border-line bg-paper/60">
-                      {section.lessons.map((lesson) => {
-                        const canPlay = enrolled || isAdmin || lesson.isPreview;
-                        const row = (
-                          <div className="flex items-center justify-between gap-4 px-5 py-3 text-sm">
-                            <div className="flex min-w-0 items-center gap-3">
-                              {canPlay ? (
-                                <PlayCircle className="size-4 shrink-0 text-brand" />
-                              ) : (
-                                <Lock className="size-3.5 shrink-0 text-ink-faint" />
-                              )}
-                              <span className="truncate text-ink-soft">
-                                {lesson.title}
-                              </span>
-                              {lesson.isPreview ? (
-                                <Badge variant="brand" className="shrink-0">
-                                  Preview
-                                </Badge>
-                              ) : null}
-                            </div>
-                            <span className="flex shrink-0 items-center gap-3 text-xs text-ink-faint">
-                              {lesson.hasNotes || lesson.fileCount > 0 ? (
-                                <span className="hidden items-center gap-1 sm:inline-flex" title="Includes notes">
-                                  <FileText className="size-3.5" /> Notes
-                                </span>
-                              ) : null}
-                              <span>
-                                {lesson.durationSec
-                                  ? formatClock(lesson.durationSec)
-                                  : lesson.hasVideo
-                                    ? ""
-                                    : lesson.hasNotes || lesson.fileCount > 0
-                                      ? "Reading"
-                                      : "Coming soon"}
-                              </span>
-                            </span>
-                          </div>
-                        );
-
-                        return (
-                          <li
-                            key={lesson.id}
-                            className="border-b border-line/60 last:border-b-0"
+                {sections.map((section, index) => {
+                  const seconds = section.lessons.reduce((sum, l) => sum + (l.durationSec ?? 0), 0);
+                  return (
+                    <details
+                      key={section.id}
+                      open={index === 0}
+                      className="group overflow-hidden rounded-card border border-line bg-white"
+                    >
+                      <summary className="flex items-center justify-between gap-4 px-5 py-4 transition hover:bg-paper/60">
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-ink-faint">Module {index + 1}</p>
+                          <p className="mt-0.5 truncate font-bold">{section.title}</p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-3 text-xs text-ink-faint">
+                          <span>
+                            {pluralize(section.lessons.length, "lesson")}
+                            {seconds > 0 ? ` · ${formatDuration(seconds)}` : ""}
+                          </span>
+                          <svg
+                            viewBox="0 0 16 16"
+                            className="chevron size-4"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
                           >
-                            {canPlay ? (
-                              <Link
-                                href={`/learn/${course.slug}/${lesson.id}`}
-                                className="block transition hover:bg-white"
-                              >
-                                {row}
-                              </Link>
-                            ) : (
-                              row
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </details>
-                ))}
+                            <path d="M4 6l4 4 4-4" strokeLinecap="round" />
+                          </svg>
+                        </div>
+                      </summary>
+
+                      <ul className="border-t border-line">
+                        {section.lessons.map((lesson) => {
+                          const canPlay = enrolled || isAdmin || lesson.isPreview;
+                          const reading = !lesson.hasVideo && (lesson.hasNotes || lesson.fileCount > 0);
+                          const row = (
+                            <div className="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
+                              <div className="flex min-w-0 items-center gap-3">
+                                <span
+                                  className={cn(
+                                    "grid size-7 shrink-0 place-items-center rounded-lg",
+                                    canPlay ? "bg-brand-soft text-brand" : "bg-paper text-ink-faint",
+                                  )}
+                                >
+                                  {!canPlay ? (
+                                    <Lock className="size-3.5" />
+                                  ) : reading ? (
+                                    <FileText className="size-3.5" />
+                                  ) : (
+                                    <Play className="ml-px size-3 fill-current" />
+                                  )}
+                                </span>
+                                <span className={cn("truncate", canPlay ? "text-ink" : "text-ink-soft")}>
+                                  {lesson.title}
+                                </span>
+                                {lesson.isPreview && !enrolled ? (
+                                  <span className="shrink-0 rounded-md bg-marigold-soft px-1.5 py-0.5 text-[11px] font-semibold text-marigold-ink">
+                                    Free preview
+                                  </span>
+                                ) : null}
+                              </div>
+                              <span className="flex shrink-0 items-center gap-3 text-xs text-ink-faint">
+                                {lesson.hasNotes && !reading ? (
+                                  <span className="hidden items-center gap-1 sm:inline-flex" title="Includes notes">
+                                    <FileText className="size-3.5" /> Notes
+                                  </span>
+                                ) : null}
+                                <span>
+                                  {lesson.durationSec
+                                    ? formatClock(lesson.durationSec)
+                                    : lesson.hasVideo
+                                      ? ""
+                                      : reading
+                                        ? "Reading"
+                                        : "Coming soon"}
+                                </span>
+                              </span>
+                            </div>
+                          );
+
+                          return (
+                            <li key={lesson.id} className="border-b border-line/70 last:border-b-0">
+                              {canPlay ? (
+                                <Link
+                                  href={`/learn/${course.slug}/${lesson.id}`}
+                                  className="block transition hover:bg-paper/60"
+                                >
+                                  {row}
+                                </Link>
+                              ) : (
+                                row
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </details>
+                  );
+                })}
               </div>
             </section>
 
             {course.description ? (
-            <section className="mt-12">
-              <h2 className="font-display text-2xl tracking-tight">
-                About this course
-              </h2>
-              <div className="prose-editorial mt-4 max-w-2xl text-sm">
-                <p className="whitespace-pre-line">{course.description}</p>
-              </div>
-            </section>
+              <section className="mt-12">
+                <h2 className="text-2xl font-extrabold tracking-tight">About this course</h2>
+                <p className="mt-4 max-w-2xl whitespace-pre-line text-[0.95rem] leading-relaxed text-ink-soft">
+                  {course.description}
+                </p>
+              </section>
             ) : null}
 
             {course.requirements.length > 0 ? (
-            <section className="mt-12">
-              <h2 className="font-display text-2xl tracking-tight">
-                Requirements
-              </h2>
-              <ul className="mt-4 space-y-2.5">
-                {course.requirements.map((requirement) => (
-                  <li
-                    key={requirement}
-                    className="flex items-start gap-2.5 text-sm text-ink-soft"
-                  >
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand" />
-                    {requirement}
-                  </li>
-                ))}
-              </ul>
-            </section>
+              <section className="mt-12">
+                <h2 className="text-2xl font-extrabold tracking-tight">Before you start</h2>
+                <ul className="mt-4 space-y-2.5">
+                  {course.requirements.map((requirement) => (
+                    <li key={requirement} className="flex items-start gap-2.5 text-sm text-ink-soft">
+                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-marigold" />
+                      {requirement}
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ) : null}
-          </div>
 
-          <div>
-            {course.instructorName && course.instructorBio ? (
-              <div className="mb-6 rounded-card border border-line bg-white/70 p-6">
-                <p className="text-xs uppercase tracking-widest text-ink-faint">
-                  Instructor
+            {course.instructorName ? (
+              <section className="mt-12 rounded-card border border-line bg-white p-7">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-faint">
+                  Your instructor
                 </p>
                 <div className="mt-4 flex items-center gap-3">
-                  <span className="grid size-12 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand-dark">
+                  <span className="grid size-12 place-items-center rounded-xl bg-brand text-sm font-bold text-white">
                     {initials(course.instructorName)}
                   </span>
-                  <p className="font-medium">{course.instructorName}</p>
+                  <p className="text-lg font-bold">{course.instructorName}</p>
                 </div>
-                <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink-soft">
-                  {course.instructorBio}
-                </p>
-              </div>
-            ) : null}
-
-            {firstPreview && !enrolled ? (
-              <div className="rounded-card border border-line bg-marigold-soft/50 p-6">
-                <h3 className="font-display text-lg">Not sure yet?</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                  Watch a free preview lesson. No account needed.
-                </p>
-                <Link
-                  href={`/learn/${course.slug}/${firstPreview.id}`}
-                  className={cn(
-                    "mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline",
-                  )}
-                >
-                  <PlayCircle className="size-4" /> Watch “{firstPreview.title}”
-                </Link>
-              </div>
+                {course.instructorBio ? (
+                  <p className="mt-4 max-w-2xl whitespace-pre-line text-sm leading-relaxed text-ink-soft">
+                    {course.instructorBio}
+                  </p>
+                ) : null}
+              </section>
             ) : null}
           </div>
         </div>

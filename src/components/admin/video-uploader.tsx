@@ -202,7 +202,7 @@ export function VideoUploader({
             type="button"
             onClick={() => inputRef.current?.click()}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition",
+              "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition",
               hasVideo
                 ? "border border-line-strong bg-white/70 text-ink hover:bg-paper-deep"
                 : "bg-brand text-paper hover:bg-brand-dark",

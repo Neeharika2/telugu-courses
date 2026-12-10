@@ -140,7 +140,7 @@ export function LessonPlayer({
               className="aspect-video w-full bg-black"
             />
           ) : (
-            <div className="grid aspect-video w-full place-items-center bg-[#1f1b16] text-center text-paper/80">
+            <div className="grid aspect-video w-full place-items-center bg-[#0c1830] text-center text-paper/80">
               <div>
                 <Film className="mx-auto size-8 text-paper/40" />
                 <p className="mt-3 text-sm">The video for this lesson is coming soon.</p>
@@ -149,7 +149,7 @@ export function LessonPlayer({
           )}
 
           {ended ? (
-            <div className="absolute inset-0 grid place-items-center bg-[#1f1b16]/90 p-6 text-center text-paper">
+            <div className="absolute inset-0 grid place-items-center bg-[#0c1830]/90 p-6 text-center text-paper">
               <div className="max-w-sm">
                 <span className="mx-auto grid size-11 place-items-center rounded-full bg-paper/10">
                   <Check className="size-5" />
@@ -178,7 +178,7 @@ export function LessonPlayer({
                   <button
                     type="button"
                     onClick={replay}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-paper/25 px-4 text-sm text-paper transition hover:bg-paper/10"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-paper/25 px-4 text-sm text-paper transition hover:bg-paper/10"
                   >
                     <RotateCcw className="size-3.5" /> Watch again
                   </button>
@@ -215,7 +215,7 @@ export function LessonPlayer({
               onClick={toggleComplete}
               aria-pressed={completed}
               className={cn(
-                "inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition",
+                "inline-flex h-10 items-center gap-1.5 rounded-xl border px-4 text-sm font-medium transition",
                 completed
                   ? "border-brand/30 bg-brand-soft text-brand-dark hover:bg-brand-soft/70"
                   : "border-line-strong bg-white/70 text-ink hover:bg-white",
