@@ -71,7 +71,18 @@ export interface Lesson {
   durationSec: number;
   position: number;
   isPreview: boolean;
+  /** Optional written notes (Markdown); empty when there are none. */
+  notes: string;
   video: LessonVideo | null;
+}
+
+/** A file attached to a lesson (PDF notes, slides, code...). */
+export interface LessonFile {
+  id: string;
+  lessonId: string;
+  name: string;
+  contentType: string;
+  sizeBytes: number;
 }
 
 export interface Enrollment {

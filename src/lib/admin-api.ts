@@ -25,7 +25,7 @@ export async function adminApiGuard(request: Request) {
   const user = await getCurrentUser();
   if (!user) return { error: jsonError(401, "Sign in again to upload") };
   if (user.role !== "admin") {
-    return { error: jsonError(403, "Only admins can upload videos") };
+    return { error: jsonError(403, "Only admins can upload files") };
   }
   return { user };
 }

@@ -1,12 +1,25 @@
 import { cn } from "@/lib/utils";
 
+/**
+ * Calm, earthy cover colours. The ids are stored on courses, so they stay
+ * the same; ACCENT_LABELS gives the names admins see.
+ */
 const ACCENTS: Record<string, string> = {
-  teal: "from-[#0b4f44] via-[#0e5c4f] to-[#177a67]",
-  indigo: "from-[#252a63] via-[#333a86] to-[#4b52a8]",
-  rose: "from-[#6e2639] via-[#8c3048] to-[#b34a63]",
-  amber: "from-[#7c4a12] via-[#9c5f1b] to-[#c98a3a]",
-  sky: "from-[#17435c] via-[#1d5371] to-[#3b7fa3]",
-  emerald: "from-[#124d34] via-[#176242] to-[#2f8a63]",
+  teal: "from-[#0b4f44] via-[#0e5c4f] to-[#1d6f5f]",
+  indigo: "from-[#2a2f38] via-[#363c47] to-[#4a5260]",
+  rose: "from-[#6b2e22] via-[#86402e] to-[#a2593f]",
+  amber: "from-[#6f4513] via-[#8d5a1c] to-[#b07a34]",
+  sky: "from-[#2b3f47] via-[#36505a] to-[#4d6a74]",
+  emerald: "from-[#33401f] via-[#45552a] to-[#5e7038]",
+};
+
+export const ACCENT_LABELS: Record<string, string> = {
+  teal: "Forest green",
+  indigo: "Slate",
+  rose: "Clay",
+  amber: "Ochre",
+  sky: "Dusk",
+  emerald: "Moss",
 };
 
 function codeFromTitle(title: string) {

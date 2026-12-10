@@ -6,6 +6,7 @@ import type {
   Lead,
   LeadStage,
   Lesson,
+  LessonFile,
   Progress,
   Section,
   User,
@@ -18,17 +19,24 @@ export type CourseSummary = Course & {
   studentCount: number;
 };
 
-/** Lesson as sent to pages: storage details stay on the server. */
-export type PublicLesson = Omit<Lesson, "video"> & {
+/**
+ * Lesson as listed on pages: storage details stay on the server, and the
+ * notes text is left out (it is loaded only for the lesson being opened).
+ */
+export type PublicLesson = Omit<Lesson, "video" | "notes"> & {
   hasVideo: boolean;
   videoName: string | null;
   videoSize: number | null;
+  hasNotes: boolean;
+  fileCount: number;
 };
 
 export type SectionWithLessons = Section & { lessons: PublicLesson[] };
 
 /** A row of the lessons table, as postgres returns it (camelCased). */
 export type LessonRow = Omit<Lesson, "video"> & {
+  hasNotes: boolean;
+  fileCount: number;
   videoKey: string | null;
   videoName: string | null;
   videoType: string | null;
@@ -37,8 +45,18 @@ export type LessonRow = Omit<Lesson, "video"> & {
 };
 
 export function toLesson(row: LessonRow): Lesson {
-  const { videoKey, videoName, videoType, videoSize, videoUploadedAt, ...rest } =
-    row;
+  const {
+    videoKey,
+    videoName,
+    videoType,
+    videoSize,
+    videoUploadedAt,
+    hasNotes: _hasNotes,
+    fileCount: _fileCount,
+    ...rest
+  } = row;
+  void _hasNotes;
+  void _fileCount;
   return {
     ...rest,
     video: videoKey
@@ -60,10 +78,12 @@ export function toPublicLesson(row: LessonRow): PublicLesson {
     videoType: _type,
     videoSize,
     videoUploadedAt: _uploaded,
+    notes: _notes,
     ...rest
   } = row;
   void _type;
   void _uploaded;
+  void _notes;
   return {
     ...rest,
     hasVideo: Boolean(videoKey),
@@ -119,7 +139,10 @@ export async function listCategories(options?: {
 /** Lessons of a course in curriculum order (module position, then lesson position). */
 async function orderedLessons(sql: Sql | Tx, courseId: string) {
   return sql<LessonRow[]>`
-    select l.* from lessons l
+    select l.*, l.notes <> '' as has_notes,
+      (select count(*)::int from lesson_attachments a
+        where a.lesson_id = l.id) as file_count
+    from lessons l
     join sections s on s.id = l.section_id
     where l.course_id = ${courseId}
     order by s.position, s.id, l.position, l.id`;
@@ -268,14 +291,44 @@ export async function getLessonContext(
       : Promise.resolve([] as Progress[]),
   ]);
 
+  const files = await sql<LessonFile[]>`
+    select id, lesson_id, name, content_type, size_bytes from lesson_attachments
+    where lesson_id = ${lessonId} order by position, created_at`;
+
   return {
     lesson: toPublicLesson(lesson),
+    notes: lesson.notes,
+    files,
     section: section ?? null,
     index,
     total: lessons.length,
     prev: lessons[index - 1] ? toPublicLesson(lessons[index - 1]) : null,
     next: lessons[index + 1] ? toPublicLesson(lessons[index + 1]) : null,
     progress: progress ?? null,
+  };
+}
+
+/** Notes text and files of every lesson of a course, for the admin editor. */
+export async function getLessonExtras(courseId: string) {
+  const sql = db();
+  const [notes, files] = await Promise.all([
+    sql<{ id: string; notes: string }[]>`
+      select id, notes from lessons where course_id = ${courseId}`,
+    sql<LessonFile[]>`
+      select a.id, a.lesson_id, a.name, a.content_type, a.size_bytes
+      from lesson_attachments a join lessons l on l.id = a.lesson_id
+      where l.course_id = ${courseId}
+      order by a.position, a.created_at`,
+  ]);
+  const filesByLesson = new Map<string, LessonFile[]>();
+  for (const file of files) {
+    const list = filesByLesson.get(file.lessonId) ?? [];
+    list.push(file);
+    filesByLesson.set(file.lessonId, list);
+  }
+  return {
+    notes: new Map(notes.map((row) => [row.id, row.notes])),
+    files: filesByLesson,
   };
 }
 

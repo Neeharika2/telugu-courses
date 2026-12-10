@@ -15,7 +15,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { listCourses } from "@/lib/data";
-import { cn, formatDuration } from "@/lib/utils";
+import { cn, formatDuration, pluralize } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -173,7 +173,7 @@ export default async function HomePage() {
                       {featured.title}
                     </h2>
                     <div className="mt-4 flex items-center justify-between text-xs text-ink-faint">
-                      <span>{featured.lessonCount} lessons</span>
+                      <span>{pluralize(featured.lessonCount, "lesson")}</span>
                       <Link
                         href={`/courses/${featured.slug}`}
                         className="font-medium text-brand hover:underline"

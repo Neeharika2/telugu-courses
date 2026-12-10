@@ -3,7 +3,7 @@ import { ArrowUpRight, BookOpen, Clock } from "lucide-react";
 import { CourseCover } from "./course-cover";
 import { Badge } from "./ui/badge";
 import { priceLabel } from "@/lib/config";
-import { formatDuration } from "@/lib/utils";
+import { formatDuration, pluralize } from "@/lib/utils";
 import type { CourseSummary } from "@/lib/data";
 
 export function CourseCard({ course }: { course: CourseSummary }) {
@@ -40,7 +40,7 @@ export function CourseCard({ course }: { course: CourseSummary }) {
         <div className="mt-4 flex items-center gap-4 text-xs text-ink-faint">
           <span className="inline-flex items-center gap-1.5">
             <BookOpen className="size-3.5" />
-            {course.lessonCount} lessons
+            {pluralize(course.lessonCount, "lesson")}
           </span>
           {course.totalSeconds > 0 ? (
             <span className="inline-flex items-center gap-1.5">

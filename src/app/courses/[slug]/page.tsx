@@ -9,7 +9,9 @@ import {
   Clock,
   Globe,
   Infinity as InfinityIcon,
+  FileText,
   Lock,
+  Paperclip,
   PlayCircle,
   Users,
 } from "lucide-react";
@@ -26,7 +28,7 @@ import {
   getUserCourseProgress,
   isEnrolled,
 } from "@/lib/data";
-import { cn, formatClock, formatDuration, initials } from "@/lib/utils";
+import { cn, formatClock, formatDuration, initials, pluralize } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -64,9 +66,10 @@ export default async function CourseDetailPage({
   const progress =
     user && enrolled ? await getUserCourseProgress(user.id, course.id) : null;
   const price = priceLabel(course.priceInr);
-  const firstPreview = sections
-    .flatMap((section) => section.lessons)
-    .find((lesson) => lesson.isPreview);
+  const allLessons = sections.flatMap((section) => section.lessons);
+  const firstPreview = allLessons.find((lesson) => lesson.isPreview);
+  const notesCount = allLessons.filter((lesson) => lesson.hasNotes).length;
+  const fileCount = allLessons.reduce((sum, lesson) => sum + lesson.fileCount, 0);
 
   return (
     <div className="min-h-screen">
@@ -110,7 +113,7 @@ export default async function CourseDetailPage({
                 <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-soft">
                   <span className="inline-flex items-center gap-1.5">
                     <BookOpen className="size-4 text-brand" />
-                    {course.lessonCount} lessons
+                    {pluralize(course.lessonCount, "lesson")}
                   </span>
                   {course.totalSeconds > 0 ? (
                     <span className="inline-flex items-center gap-1.5">
@@ -195,7 +198,7 @@ export default async function CourseDetailPage({
 
                   <ul className="mt-6 space-y-3 border-t border-line pt-5 text-sm text-ink-soft">
                     {[
-                      { icon: BookOpen, label: `${course.lessonCount} lessons` },
+                      { icon: BookOpen, label: pluralize(course.lessonCount, "lesson") },
                       ...(course.totalSeconds > 0
                         ? [
                             {
@@ -203,6 +206,17 @@ export default async function CourseDetailPage({
                               label: `${formatDuration(course.totalSeconds)} of video`,
                             },
                           ]
+                        : []),
+                      ...(notesCount > 0
+                        ? [
+                            {
+                              icon: FileText,
+                              label: `Notes for ${pluralize(notesCount, "lesson")}`,
+                            },
+                          ]
+                        : []),
+                      ...(fileCount > 0
+                        ? [{ icon: Paperclip, label: `${pluralize(fileCount, "downloadable file")}` }]
                         : []),
                       { icon: BarChart3, label: `${course.level} level` },
                       { icon: InfinityIcon, label: "Lifetime access" },
@@ -246,7 +260,7 @@ export default async function CourseDetailPage({
                   Curriculum
                 </h2>
                 <p className="text-xs text-ink-faint">
-                  {sections.length} modules · {course.lessonCount} lessons
+                  {pluralize(sections.length, "module")} · {pluralize(course.lessonCount, "lesson")}
                 </p>
               </div>
 
@@ -270,7 +284,7 @@ export default async function CourseDetailPage({
                         <span className="font-medium">{section.title}</span>
                       </div>
                       <div className="flex items-center gap-3 text-xs text-ink-faint">
-                        <span>{section.lessons.length} lessons</span>
+                        <span>{pluralize(section.lessons.length, "lesson")}</span>
                         <svg
                           viewBox="0 0 16 16"
                           className="chevron size-3.5"
@@ -303,12 +317,21 @@ export default async function CourseDetailPage({
                                 </Badge>
                               ) : null}
                             </div>
-                            <span className="shrink-0 text-xs text-ink-faint">
-                              {lesson.durationSec
-                                ? formatClock(lesson.durationSec)
-                                : lesson.hasVideo
-                                  ? ""
-                                  : "Coming soon"}
+                            <span className="flex shrink-0 items-center gap-3 text-xs text-ink-faint">
+                              {lesson.hasNotes || lesson.fileCount > 0 ? (
+                                <span className="hidden items-center gap-1 sm:inline-flex" title="Includes notes">
+                                  <FileText className="size-3.5" /> Notes
+                                </span>
+                              ) : null}
+                              <span>
+                                {lesson.durationSec
+                                  ? formatClock(lesson.durationSec)
+                                  : lesson.hasVideo
+                                    ? ""
+                                    : lesson.hasNotes || lesson.fileCount > 0
+                                      ? "Reading"
+                                      : "Coming soon"}
+                              </span>
                             </span>
                           </div>
                         );

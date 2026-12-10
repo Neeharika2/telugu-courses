@@ -4,8 +4,8 @@ import { transaction } from "@/lib/db";
 import {
   ALLOWED_VIDEO_TYPES,
   MAX_VIDEO_BYTES,
-  deleteVideo,
-  headVideo,
+  deleteObject,
+  headObject,
   keyBelongsToLesson,
 } from "@/lib/storage";
 
@@ -35,7 +35,7 @@ export async function POST(
   const durationSec =
     Number.isFinite(duration) && duration > 0 ? Math.round(duration) : 0;
 
-  const stored = await headVideo(key);
+  const stored = await headObject(key);
   if (!stored) return jsonError(400, "The upload did not reach storage. Please try again.");
   const contentType = stored.contentType.split(";")[0].trim().toLowerCase();
   if (
@@ -43,7 +43,7 @@ export async function POST(
     stored.sizeBytes > MAX_VIDEO_BYTES ||
     !ALLOWED_VIDEO_TYPES[contentType]
   ) {
-    await deleteVideo(key);
+    await deleteObject(key);
     return jsonError(400, "The uploaded file was rejected (empty, too large or not a video).");
   }
 
@@ -70,11 +70,11 @@ export async function POST(
 
   if (!result) {
     // Lesson was deleted while the upload was running.
-    await deleteVideo(key);
+    await deleteObject(key);
     return jsonError(404, "Lesson not found");
   }
   if (result.previousKey && result.previousKey !== key) {
-    await deleteVideo(result.previousKey);
+    await deleteObject(result.previousKey);
   }
 
   revalidatePath(`/admin/courses/${result.courseId}`);

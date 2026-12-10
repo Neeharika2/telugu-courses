@@ -8,13 +8,16 @@ import {
   ArrowUp,
   Check,
   ExternalLink,
+  FileText,
   Film,
+  Paperclip,
   Pencil,
   PlayCircle,
   Plus,
   Trash2,
 } from "lucide-react";
 import { CourseForm } from "@/components/admin/course-form";
+import { LessonFilesEditor } from "@/components/admin/lesson-files-editor";
 import { VideoUploader } from "@/components/admin/video-uploader";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -35,8 +38,12 @@ import {
   updateCourseAction,
   updateLessonAction,
 } from "@/lib/actions/courses";
-import { getCourseById, listCategories } from "@/lib/data";
-import { MAX_VIDEO_BYTES } from "@/lib/storage";
+import { getCourseById, getLessonExtras, listCategories } from "@/lib/data";
+import {
+  ATTACHMENT_EXTENSIONS,
+  MAX_ATTACHMENT_BYTES,
+  MAX_VIDEO_BYTES,
+} from "@/lib/storage";
 import { formatBytes, formatClock, pluralize } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -92,8 +99,15 @@ export default async function EditCoursePage({
   if (!data) notFound();
 
   const { course, sections } = data;
-  const categories = (await listCategories({ includeDrafts: true })).filter((c) => c !== "All");
-  const missingVideos = course.lessonCount - course.videoCount;
+  const [categories, extras] = await Promise.all([
+    listCategories({ includeDrafts: true }).then((list) => list.filter((c) => c !== "All")),
+    getLessonExtras(course.id),
+  ]);
+  // A lesson needs a video, or notes/files if it is a reading lesson.
+  const missingVideos = sections
+    .flatMap((section) => section.lessons)
+    .filter((lesson) => !lesson.hasVideo && !lesson.hasNotes && lesson.fileCount === 0).length;
+  const fileAccept = ATTACHMENT_EXTENSIONS.map((ext) => `.${ext}`);
 
   return (
     <div className="max-w-5xl">
@@ -162,7 +176,7 @@ export default async function EditCoursePage({
 
       {course.status !== "published" && course.lessonCount > 0 && missingVideos === 0 ? (
         <div className="mt-5 rounded-xl border border-brand/20 bg-brand-soft/60 px-4 py-3 text-sm text-brand-dark">
-          Every lesson has a video. Publish the course to make it visible to students.
+          Every lesson has content. Publish the course to make it visible to students.
         </div>
       ) : null}
 
@@ -173,16 +187,16 @@ export default async function EditCoursePage({
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
           <div>
-            <h2 className="font-display text-xl">Curriculum &amp; videos</h2>
+            <h2 className="font-display text-xl">Curriculum, videos &amp; notes</h2>
             <p className="mt-0.5 text-xs text-ink-faint">
-              MP4 (H.264/AAC) or WebM, up to {formatBytes(MAX_VIDEO_BYTES)} per
-              lesson. Students can only watch lessons that have a video.
+              Each lesson has a video (MP4 or WebM, up to {formatBytes(MAX_VIDEO_BYTES)}),
+              plus optional notes and files. A lesson with only notes works as a reading lesson.
             </p>
           </div>
           {missingVideos > 0 ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-marigold-soft px-3 py-1 text-xs text-[#7a4a12]">
               <AlertTriangle className="size-3.5" />
-              {missingVideos} {missingVideos === 1 ? "lesson needs" : "lessons need"} a video
+              {missingVideos} {missingVideos === 1 ? "lesson needs" : "lessons need"} a video or notes
             </span>
           ) : null}
         </div>
@@ -234,7 +248,7 @@ export default async function EditCoursePage({
                   <form action={deleteSectionAction}>
                     <input type="hidden" name="sectionId" value={section.id} />
                     <ConfirmButton
-                      message={`Delete module "${section.title}" and its ${section.lessons.length} lessons (videos included)?`}
+                      message={`Delete module "${section.title}" and its ${pluralize(section.lessons.length, "lesson")} (videos and files included)?`}
                       aria-label="Delete module"
                       className={iconButton + " hover:text-danger"}
                     >
@@ -266,17 +280,29 @@ export default async function EditCoursePage({
                               {lesson.isPreview ? (
                                 <Badge variant="brand">Free preview</Badge>
                               ) : null}
+                              {lesson.hasNotes ? (
+                                <span className="inline-flex items-center gap-1 text-[11px] text-ink-faint">
+                                  <FileText className="size-3" /> Notes
+                                </span>
+                              ) : null}
+                              {lesson.fileCount > 0 ? (
+                                <span className="inline-flex items-center gap-1 text-[11px] text-ink-faint">
+                                  <Paperclip className="size-3" /> {pluralize(lesson.fileCount, "file")}
+                                </span>
+                              ) : null}
                             </div>
                             <p className="mt-0.5 truncate text-xs text-ink-faint">
                               {lesson.hasVideo
                                 ? `${lesson.videoName} · ${formatBytes(lesson.videoSize ?? 0)}${lesson.durationSec ? ` · ${formatClock(lesson.durationSec)}` : ""}`
-                                : "No video yet"}
+                                : lesson.hasNotes || lesson.fileCount > 0
+                                  ? "Reading lesson (no video)"
+                                  : "No video yet"}
                             </p>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-1">
-                          {lesson.hasVideo ? (
+                          {lesson.hasVideo || lesson.hasNotes || lesson.fileCount > 0 ? (
                             <Link
                               href={`/learn/${course.slug}/${lesson.id}`}
                               aria-label="Watch lesson"
@@ -326,7 +352,7 @@ export default async function EditCoursePage({
 
                       <details className="group mt-2 pl-11">
                         <summary className="inline-flex cursor-pointer items-center gap-1 text-xs text-ink-faint transition hover:text-ink">
-                          <Pencil className="size-3" /> Edit details
+                          <Pencil className="size-3" /> Edit details, notes &amp; files
                         </summary>
                         <form action={updateLessonAction} className="mt-3 grid gap-3 rounded-xl border border-line bg-white/70 p-4">
                           <input type="hidden" name="lessonId" value={lesson.id} />
@@ -341,10 +367,29 @@ export default async function EditCoursePage({
                             name="description"
                             defaultValue={lesson.description}
                             rows={3}
-                            placeholder="What this lesson covers (shown under the video)"
-                            aria-label="Lesson description"
+                            placeholder="Short overview: what this lesson covers (optional)"
+                            aria-label="Lesson overview"
                             className="min-h-20 text-sm"
                           />
+                          <div>
+                            <label
+                              htmlFor={`notes-${lesson.id}`}
+                              className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2 text-xs font-medium text-ink"
+                            >
+                              Notes (optional)
+                              <span className="font-normal text-ink-faint">
+                                Markdown: # Heading · **bold** · - list · `code` · ```code block``` · [link](https://…)
+                              </span>
+                            </label>
+                            <Textarea
+                              id={`notes-${lesson.id}`}
+                              name="notes"
+                              defaultValue={extras.notes.get(lesson.id) ?? ""}
+                              rows={8}
+                              placeholder={"## Key points\n- …\n\n## Practice\n1. …"}
+                              className="min-h-40 font-mono text-[13px] leading-relaxed"
+                            />
+                          </div>
                           <div className="flex flex-wrap items-center justify-between gap-3">
                             <label className="flex items-center gap-2 text-xs text-ink-soft">
                               <input
@@ -360,6 +405,17 @@ export default async function EditCoursePage({
                             </SubmitButton>
                           </div>
                         </form>
+                        <div className="mt-3 rounded-xl border border-line bg-white/70 p-4">
+                          <p className="mb-2.5 text-xs font-medium text-ink">
+                            Files (optional)
+                          </p>
+                          <LessonFilesEditor
+                            lessonId={lesson.id}
+                            files={extras.files.get(lesson.id) ?? []}
+                            accept={fileAccept}
+                            maxBytes={MAX_ATTACHMENT_BYTES}
+                          />
+                        </div>
                       </details>
                     </li>
                   ))}

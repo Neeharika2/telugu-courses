@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { db, isUniqueViolation, newId, transaction, type Tx } from "@/lib/db";
 import type { CourseLevel, CourseStatus } from "@/lib/db/types";
-import { deleteVideo } from "@/lib/storage";
+import { deleteObject } from "@/lib/storage";
 import { slugify } from "@/lib/utils";
 
 const LEVELS: CourseLevel[] = ["Beginner", "Intermediate", "Advanced"];
@@ -106,17 +106,21 @@ async function swapPosition(
   }
 }
 
+/** Storage keys of the videos and files of the lessons being deleted. */
 async function videoKeys(tx: Tx, where: { courseId?: string; sectionId?: string; lessonId?: string }) {
-  const rows = await tx<{ videoKey: string }[]>`
-    select video_key from lessons
-    where video_key is not null and ${
-      where.courseId
-        ? tx`course_id = ${where.courseId}`
-        : where.sectionId
-          ? tx`section_id = ${where.sectionId}`
-          : tx`id = ${where.lessonId ?? ""}`
-    }`;
-  return rows.map((r) => r.videoKey);
+  const match = where.courseId
+    ? tx`l.course_id = ${where.courseId}`
+    : where.sectionId
+      ? tx`l.section_id = ${where.sectionId}`
+      : tx`l.id = ${where.lessonId ?? ""}`;
+  const rows = await tx<{ key: string }[]>`
+    select l.video_key as key from lessons l
+    where l.video_key is not null and ${match}
+    union all
+    select a.key from lesson_attachments a
+    join lessons l on l.id = a.lesson_id
+    where ${match}`;
+  return rows.map((r) => r.key);
 }
 
 function price(formData: FormData) {
@@ -246,7 +250,7 @@ export async function deleteCourseAction(formData: FormData) {
     await tx`delete from courses where id = ${id}`;
     return found;
   });
-  await Promise.all(keys.map((key) => deleteVideo(key)));
+  await Promise.all(keys.map((key) => deleteObject(key)));
 
   revalidatePath("/admin/courses");
   revalidatePath("/courses");
@@ -312,7 +316,7 @@ export async function deleteSectionAction(formData: FormData) {
     return { courseId: section.courseId, keys };
   });
   if (!result) return;
-  await Promise.all(result.keys.map((key) => deleteVideo(key)));
+  await Promise.all(result.keys.map((key) => deleteObject(key)));
   await revalidateCourse(result.courseId);
 }
 
@@ -345,10 +349,24 @@ export async function updateLessonAction(formData: FormData) {
     update lessons set
       title = ${title},
       description = ${text(formData, "description")},
+      notes = ${text(formData, "notes", 50_000)},
       is_preview = ${formData.get("isPreview") === "on"}
     where id = ${lessonId}
     returning course_id`;
   if (row) await revalidateCourse(row.courseId);
+}
+
+export async function deleteLessonFileAction(formData: FormData) {
+  await requireAdmin();
+  const fileId = text(formData, "fileId");
+  const [file] = await db()<{ key: string; courseId: string }[]>`
+    delete from lesson_attachments a
+    using lessons l
+    where a.id = ${fileId} and l.id = a.lesson_id
+    returning a.key, l.course_id`;
+  if (!file) return;
+  await deleteObject(file.key);
+  await revalidateCourse(file.courseId);
 }
 
 export async function moveLessonAction(formData: FormData) {
@@ -378,7 +396,7 @@ export async function deleteLessonAction(formData: FormData) {
     return { courseId: lesson.courseId, keys };
   });
   if (!result) return;
-  await Promise.all(result.keys.map((key) => deleteVideo(key)));
+  await Promise.all(result.keys.map((key) => deleteObject(key)));
   await revalidateCourse(result.courseId);
 }
 
@@ -397,6 +415,6 @@ export async function removeLessonVideoAction(formData: FormData) {
     return lesson;
   });
   if (!result) return;
-  await deleteVideo(result.videoKey);
+  await deleteObject(result.videoKey);
   await revalidateCourse(result.courseId);
 }

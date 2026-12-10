@@ -1,8 +1,9 @@
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { Course } from "@/lib/db/types";
+import { ACCENT_LABELS } from "@/components/course-cover";
 
-const accents = ["teal", "indigo", "rose", "amber", "sky", "emerald"];
+const accents = Object.keys(ACCENT_LABELS);
 
 export function CourseForm({
   action,
@@ -114,7 +115,7 @@ export function CourseForm({
           <Select id="accent" name="accent" defaultValue={course?.accent ?? "teal"}>
             {accents.map((accent) => (
               <option key={accent} value={accent}>
-                {accent}
+                {ACCENT_LABELS[accent]}
               </option>
             ))}
           </Select>

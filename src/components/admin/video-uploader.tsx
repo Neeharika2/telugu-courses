@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, Upload, X } from "lucide-react";
+import { postJson } from "@/lib/upload-client";
 import { cn, formatBytes } from "@/lib/utils";
 
 const ACCEPT = "video/mp4,video/webm,video/ogg";
@@ -20,22 +21,6 @@ function readDuration(file: File): Promise<number> {
     video.onerror = () => done(0);
     video.src = url;
   });
-}
-
-async function postJson<T>(url: string, body: unknown): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    throw new Error("Network error. Please try again.");
-  }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status}).`);
-  return data as T;
 }
 
 export function VideoUploader({

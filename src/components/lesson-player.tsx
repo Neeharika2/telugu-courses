@@ -16,31 +16,45 @@ import { saveProgressAction } from "@/lib/actions/progress";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+/**
+ * The lesson's video (if any) with the lesson heading and the
+ * previous / complete / next controls under it. Progress is saved while
+ * watching; a lesson without a video can still be marked complete.
+ */
 export function LessonPlayer({
   lessonId,
   videoSrc,
+  showVideoArea,
   trackProgress,
   initialPosition,
   initialCompleted,
   prevHref,
   nextHref,
-  isLast,
+  nextTitle,
+  finishHref,
+  children,
 }: {
   lessonId: string;
-  /** null when the admin hasn't uploaded a video for this lesson yet. */
+  /** null when there is no video for this lesson (yet). */
   videoSrc: string | null;
+  /** False for a notes-only lesson: no "video coming soon" box. */
+  showVideoArea: boolean;
   /** Progress is saved only for enrolled students. */
   trackProgress: boolean;
   initialPosition: number;
   initialCompleted: boolean;
   prevHref: string | null;
   nextHref: string | null;
-  isLast: boolean;
+  nextTitle: string | null;
+  /** Shown instead of "Next" on the last lesson. */
+  finishHref: string | null;
+  /** The lesson heading, shown between the video and the controls. */
+  children: React.ReactNode;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastSavedRef = useRef(0);
-  const positionRef = useRef(initialPosition);
   const [completed, setCompleted] = useState(initialCompleted);
+  const [ended, setEnded] = useState(false);
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [, startTransition] = useTransition();
   const router = useRouter();
@@ -62,16 +76,11 @@ export function LessonPlayer({
   }, [initialPosition]);
 
   const persist = (position: number, done?: boolean) => {
-    positionRef.current = position;
     if (!trackProgress) return;
     setStatus("saving");
     startTransition(async () => {
-      await saveProgressAction({
-        lessonId,
-        positionSec: position,
-        completed: done,
-      });
-      // Completion changes the sidebar and progress bar: refresh after saving.
+      await saveProgressAction({ lessonId, positionSec: position, completed: done });
+      // Completion changes the contents panel and progress ring.
       if (typeof done === "boolean") router.refresh();
       setStatus("saved");
       window.setTimeout(() => setStatus("idle"), 1600);
@@ -81,7 +90,6 @@ export function LessonPlayer({
   const handleTimeUpdate = () => {
     const video = videoRef.current;
     if (!video) return;
-    positionRef.current = video.currentTime;
     if (Math.abs(video.currentTime - lastSavedRef.current) >= 15) {
       lastSavedRef.current = video.currentTime;
       persist(video.currentTime);
@@ -89,123 +97,167 @@ export function LessonPlayer({
   };
 
   const handleEnded = () => {
-    setCompleted(true);
-    persist(videoRef.current?.duration ?? 0, true);
+    setEnded(true);
+    if (!completed) {
+      setCompleted(true);
+      persist(videoRef.current?.duration ?? 0, true);
+    }
   };
 
-  const markComplete = () => {
+  const toggleComplete = () => {
     const next = !completed;
     setCompleted(next);
     persist(videoRef.current?.currentTime ?? 0, next);
   };
 
+  const replay = () => {
+    setEnded(false);
+    const video = videoRef.current;
+    if (video) {
+      video.currentTime = 0;
+      void video.play();
+    }
+  };
+
   return (
     <div>
-      <div className="relative overflow-hidden rounded-card border border-ink/20 bg-black shadow-[0_30px_80px_-50px_rgba(0,0,0,0.8)]">
-        {videoSrc ? (
-          <video
-            key={videoSrc}
-            ref={videoRef}
-            src={videoSrc}
-            controls
-            playsInline
-            preload="metadata"
-            controlsList="nodownload"
-            onContextMenu={(event) => event.preventDefault()}
-            onTimeUpdate={handleTimeUpdate}
-            onPause={() => persist(videoRef.current?.currentTime ?? 0)}
-            onEnded={handleEnded}
-            className="aspect-video w-full bg-black"
-          />
-        ) : (
-          <div className="grid aspect-video w-full place-items-center bg-ink text-center text-paper/80">
-            <div>
-              <Film className="mx-auto size-8 text-paper/50" />
-              <p className="mt-3 text-sm">The video for this lesson is coming soon.</p>
+      {showVideoArea ? (
+        <div className="relative overflow-hidden bg-black sm:rounded-2xl">
+          {videoSrc ? (
+            <video
+              key={videoSrc}
+              ref={videoRef}
+              src={videoSrc}
+              controls
+              playsInline
+              preload="metadata"
+              controlsList="nodownload"
+              onContextMenu={(event) => event.preventDefault()}
+              onTimeUpdate={handleTimeUpdate}
+              onPlay={() => setEnded(false)}
+              onPause={() => persist(videoRef.current?.currentTime ?? 0)}
+              onEnded={handleEnded}
+              className="aspect-video w-full bg-black"
+            />
+          ) : (
+            <div className="grid aspect-video w-full place-items-center bg-[#1f1b16] text-center text-paper/80">
+              <div>
+                <Film className="mx-auto size-8 text-paper/40" />
+                <p className="mt-3 text-sm">The video for this lesson is coming soon.</p>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+          {ended ? (
+            <div className="absolute inset-0 grid place-items-center bg-[#1f1b16]/90 p-6 text-center text-paper">
+              <div className="max-w-sm">
+                <span className="mx-auto grid size-11 place-items-center rounded-full bg-paper/10">
+                  <Check className="size-5" />
+                </span>
+                <p className="mt-3 text-sm text-paper/70">
+                  {trackProgress ? "Lesson complete" : "End of lesson"}
+                </p>
+                {nextHref && nextTitle ? (
+                  <>
+                    <p className="mt-4 text-xs uppercase tracking-[0.18em] text-paper/50">
+                      Up next
+                    </p>
+                    <p className="mt-1 font-display text-xl leading-snug">{nextTitle}</p>
+                  </>
+                ) : null}
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  {nextHref ? (
+                    <Link href={nextHref} className={buttonVariants({ size: "sm" })}>
+                      Next lesson <ArrowRight className="size-4" />
+                    </Link>
+                  ) : finishHref ? (
+                    <Link href={finishHref} className={buttonVariants({ size: "sm" })}>
+                      Finish course <ArrowRight className="size-4" />
+                    </Link>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={replay}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-paper/25 px-4 text-sm text-paper transition hover:bg-paper/10"
+                  >
+                    <RotateCcw className="size-3.5" /> Watch again
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div
+        className={cn(
+          "flex flex-col gap-5 px-4 sm:px-0 lg:flex-row lg:items-end lg:justify-between",
+          showVideoArea ? "mt-6" : "mt-2",
+        )}
+      >
+        <div className="min-w-0">{children}</div>
+
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {prevHref ? (
             <Link
               href={prevHref}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
+              aria-label="Previous lesson"
+              title="Previous lesson"
+              className={buttonVariants({ variant: "outline", size: "icon" })}
             >
-              <ArrowLeft className="size-4" /> Previous
+              <ArrowLeft className="size-4" />
             </Link>
           ) : null}
 
           {trackProgress ? (
-          <button
-            type="button"
-            onClick={markComplete}
-            className={cn(
-              buttonVariants({
-                variant: completed ? "secondary" : "primary",
-                size: "sm",
-              }),
-            )}
-          >
-            {completed ? (
-              <>
-                <CheckCircle2 className="size-4" /> Completed
-              </>
-            ) : (
-              <>
-                <Check className="size-4" /> Mark complete
-              </>
-            )}
-          </button>
-          ) : null}
-
-          {trackProgress && completed ? (
             <button
               type="button"
-              onClick={() => {
-                setCompleted(false);
-                persist(videoRef.current?.currentTime ?? 0, false);
-              }}
-              className="inline-flex items-center gap-1 text-xs text-ink-faint transition hover:text-ink"
+              onClick={toggleComplete}
+              aria-pressed={completed}
+              className={cn(
+                "inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition",
+                completed
+                  ? "border-brand/30 bg-brand-soft text-brand-dark hover:bg-brand-soft/70"
+                  : "border-line-strong bg-white/70 text-ink hover:bg-white",
+              )}
             >
-              <RotateCcw className="size-3" /> Undo
+              {completed ? (
+                <>
+                  <CheckCircle2 className="size-4" /> Completed
+                </>
+              ) : (
+                <>
+                  <Check className="size-4" /> Mark complete
+                </>
+              )}
             </button>
           ) : null}
-        </div>
-
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 text-xs text-ink-faint">
-            {!trackProgress ? (
-              "Preview: progress isn't saved"
-            ) : status === "saving" ? (
-              <>
-                <Loader2 className="size-3 animate-spin" /> Saving progress…
-              </>
-            ) : status === "saved" ? (
-              <>
-                <Check className="size-3 text-brand" /> Progress saved
-              </>
-            ) : (
-              "Progress saves automatically"
-            )}
-          </span>
 
           {nextHref ? (
-            <Link href={nextHref} className={buttonVariants({ size: "sm" })}>
-              Next lesson <ArrowRight className="size-4" />
+            <Link href={nextHref} className={cn(buttonVariants({ size: "sm" }), "h-10")}>
+              Next <ArrowRight className="size-4" />
             </Link>
-          ) : isLast ? (
-            <Link
-              href="/dashboard"
-              className={buttonVariants({ variant: "secondary", size: "sm" })}
-            >
+          ) : finishHref ? (
+            <Link href={finishHref} className={cn(buttonVariants({ size: "sm" }), "h-10")}>
               Finish course <ArrowRight className="size-4" />
             </Link>
           ) : null}
         </div>
       </div>
+
+      <p className="mt-3 flex h-4 items-center gap-1.5 px-4 text-xs text-ink-faint sm:px-0 lg:justify-end">
+        {!trackProgress ? (
+          "Preview: progress isn't saved"
+        ) : status === "saving" ? (
+          <>
+            <Loader2 className="size-3 animate-spin" /> Saving progress…
+          </>
+        ) : status === "saved" ? (
+          <>
+            <Check className="size-3 text-brand" /> Progress saved
+          </>
+        ) : null}
+      </p>
     </div>
   );
 }
