@@ -7,6 +7,7 @@ import { Field } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { loginAction } from "@/lib/actions/auth";
 import { getCurrentUser, needsSetup } from "@/lib/auth";
+import { LOCK_MINUTES } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = { title: "Sign in" };
 
 const errors: Record<string, string> = {
   invalid: "Email or password is incorrect.",
+  locked: `Too many wrong passwords. Sign-in is paused for ${LOCK_MINUTES} minutes. You can reset your password with “Forgot password?” instead.`,
 };
 
 const notices: Record<string, string> = {

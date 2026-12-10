@@ -16,7 +16,7 @@ const errors: Record<string, string> = {
   email: "Please enter a valid email address.",
   password: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
   exists: "An account with this email already exists. Try signing in.",
-  rate: "Too many codes were sent to this email. Please try again in an hour.",
+  rate: "Too many codes were requested. Please try again in an hour.",
   failed: "We couldn't send the confirmation email just now. Please try again in a moment.",
 };
 

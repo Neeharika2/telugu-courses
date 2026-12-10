@@ -81,7 +81,7 @@ export function codeError(error: string | undefined, left: string | undefined) {
     case "wait":
       return "Please wait a minute before asking for another code.";
     case "rate":
-      return "Too many codes were sent to this email. Please try again in an hour.";
+      return "Too many codes were requested. Please try again in an hour.";
     case "failed":
       return "We couldn't send the email just now. Please try again in a moment.";
     default:

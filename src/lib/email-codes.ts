@@ -3,6 +3,7 @@ import { createHash, randomInt, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { db, newId, transaction } from "./db";
 import { codeEmail, sendEmail } from "./email";
+import { clientIp } from "./rate-limit";
 
 /**
  * Six-digit codes sent by email, used to confirm a new account's address
@@ -18,6 +19,8 @@ const MAX_ATTEMPTS = 5;
 const RESEND_AFTER_SECONDS = 60;
 /** Emails per address and purpose per hour, to stop the form being used to spam. */
 const MAX_SENDS_PER_HOUR = 5;
+/** Emails per IP address per hour, so a bot can't use up the sending quota. */
+const MAX_SENDS_PER_IP_HOUR = 10;
 
 export type Challenge = {
   id: string;
@@ -53,6 +56,14 @@ export async function clearChallengeCookie() {
   (await cookies()).delete(CODE_COOKIE);
 }
 
+async function sendsFromIpLastHour(ip: string | null) {
+  if (!ip) return 0;
+  const [row] = await db()<{ total: number }[]>`
+    select coalesce(sum(sends), 0)::int as total from email_codes
+    where ip = ${ip} and created_at > now() - interval '1 hour'`;
+  return row.total;
+}
+
 async function sendsLastHour(email: string, purpose: CodePurpose) {
   const [row] = await db()<{ total: number }[]>`
     select coalesce(sum(sends), 0)::int as total from email_codes
@@ -73,7 +84,13 @@ export async function startChallenge(input: {
   send?: boolean;
 }): Promise<"sent" | "rate" | "failed"> {
   const { email, purpose } = input;
-  if ((await sendsLastHour(email, purpose)) >= MAX_SENDS_PER_HOUR) return "rate";
+  const ip = await clientIp();
+  if (
+    (await sendsLastHour(email, purpose)) >= MAX_SENDS_PER_HOUR ||
+    (await sendsFromIpLastHour(ip)) >= MAX_SENDS_PER_IP_HOUR
+  ) {
+    return "rate";
+  }
 
   const id = newId("ec");
   const code = newCode();
@@ -89,9 +106,9 @@ export async function startChallenge(input: {
       update email_codes set expires_at = now()
       where lower(email) = ${email} and purpose = ${purpose} and expires_at > now()`;
     await tx`
-      insert into email_codes (id, email, purpose, code_hash, payload, expires_at)
+      insert into email_codes (id, email, purpose, code_hash, payload, ip, expires_at)
       values (${id}, ${email}, ${purpose}, ${hashCode(id, code)},
-              ${input.payload ? tx.json(input.payload) : null},
+              ${input.payload ? tx.json(input.payload) : null}, ${ip},
               now() + make_interval(mins => ${CODE_MINUTES}))`;
   });
 
@@ -131,7 +148,10 @@ export async function resendCode(
   const challenge = await currentChallenge(purpose);
   if (!challenge) return "missing";
   if (challenge.canResendIn > 0) return "wait";
-  if ((await sendsLastHour(challenge.email, purpose)) >= MAX_SENDS_PER_HOUR) {
+  if (
+    (await sendsLastHour(challenge.email, purpose)) >= MAX_SENDS_PER_HOUR ||
+    (await sendsFromIpLastHour(await clientIp())) >= MAX_SENDS_PER_IP_HOUR
+  ) {
     return "rate";
   }
 

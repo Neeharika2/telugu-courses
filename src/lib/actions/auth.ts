@@ -22,6 +22,12 @@ import {
   type CodePurpose,
 } from "@/lib/email-codes";
 import type { Role, User } from "@/lib/db/types";
+import {
+  clearLoginFailures,
+  clientIp,
+  loginLocked,
+  recordLoginFailure,
+} from "@/lib/rate-limit";
 
 function nextPath(value: FormDataEntryValue | null, fallback = "/dashboard") {
   // Only same-site relative paths; "//evil.com" would be protocol-relative.
@@ -79,18 +85,31 @@ async function createUser(
   return userId;
 }
 
+/** Checked when the email has no account, so both cases take as long. */
+let dummyHash: string | undefined;
+
 export async function loginAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const next = nextPath(formData.get("next"));
+  const ip = await clientIp();
+
+  // Checked before the password, so guesses made while paused learn nothing.
+  if (await loginLocked(email, ip)) {
+    redirect(`/login?error=locked&next=${encodeURIComponent(next)}`);
+  }
 
   const [user] = await db()<User[]>`
     select * from users where lower(email) = ${email}`;
+  dummyHash ??= hashPassword(crypto.randomUUID());
+  const passwordOk = verifyPassword(password, user?.passwordHash ?? dummyHash);
 
-  if (!user || !verifyPassword(password, user.passwordHash)) {
+  if (!user || !passwordOk) {
+    await recordLoginFailure(email, ip);
     redirect(`/login?error=invalid&next=${encodeURIComponent(next)}`);
   }
 
+  await clearLoginFailures(email);
   await createSession(user.id);
   revalidatePath("/", "layout");
   redirect(next === "/dashboard" && user.role === "admin" ? "/admin" : next);
@@ -217,6 +236,8 @@ export async function resetPasswordAction(formData: FormData) {
   });
   if (!user) redirect("/forgot-password");
 
+  // Whoever reset the password proved they own the email: lift any pause.
+  await clearLoginFailures(result.email);
   await createSession(user.id);
   revalidatePath("/", "layout");
   redirect(user.role === "admin" ? "/admin" : "/dashboard");
