@@ -211,8 +211,8 @@ export default async function HomePage() {
           <section className="border-b border-line bg-white">
             <dl className="container-page grid grid-cols-2 divide-line sm:grid-cols-4 sm:divide-x">
               {[
-                { label: "Courses", value: `${courses.length}` },
-                { label: "Lessons", value: `${totalLessons}` },
+                { label: courses.length === 1 ? "Course" : "Courses", value: `${courses.length}` },
+                { label: totalLessons === 1 ? "Lesson" : "Lessons", value: `${totalLessons}` },
                 { label: "Of video", value: totalSeconds > 0 ? formatDuration(totalSeconds) : "—" },
                 { label: "Language", value: "తెలుగు" },
               ].map((stat) => (
