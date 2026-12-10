@@ -16,6 +16,8 @@ const errors: Record<string, string> = {
   email: "Please enter a valid email address.",
   password: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
   exists: "An account with this email already exists. Try signing in.",
+  rate: "Too many codes were sent to this email. Please try again in an hour.",
+  failed: "We couldn't send the confirmation email just now. Please try again in a moment.",
 };
 
 export default async function SignupPage({
@@ -57,7 +59,8 @@ export default async function SignupPage({
             Create your account
           </h1>
           <p className="mt-2 text-sm text-ink-soft">
-            No card. No commitment. Just start learning.
+            No card. No commitment. We&apos;ll email you a code to confirm
+            your address.
           </p>
 
           {error ? (
@@ -105,9 +108,9 @@ export default async function SignupPage({
             <SubmitButton
               size="lg"
               className="w-full"
-              pendingLabel="Creating account…"
+              pendingLabel="Sending code…"
             >
-              Create account
+              Continue
             </SubmitButton>
           </form>
 

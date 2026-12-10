@@ -45,7 +45,7 @@ try {
   }
   console.log(`Done: ${copied} video(s) copied to R2.`);
 } catch (error) {
-  console.error("Failed:", error.message);
+  console.error("Failed:", error.message, error.cause ?? "");
   process.exitCode = 1;
 } finally {
   await sql.end();

@@ -48,7 +48,7 @@ const documents: Record<
       },
       {
         heading: "Where it is stored",
-        body: "Data is stored with Supabase (PostgreSQL) and email is delivered through Zoho ZeptoMail. Video is served from Cloudflare R2. Each provider processes data under its own terms and security commitments.",
+        body: "Data is stored with Supabase (PostgreSQL) and email is delivered through Resend. Video is served from Cloudflare R2. Each provider processes data under its own terms and security commitments.",
       },
       {
         heading: "Your choices",

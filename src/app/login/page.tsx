@@ -16,10 +16,15 @@ const errors: Record<string, string> = {
   invalid: "Email or password is incorrect.",
 };
 
+const notices: Record<string, string> = {
+  exists:
+    "This email already has an account. Sign in, or use “Forgot password?” to set a new password.",
+};
+
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; next?: string; notice?: string }>;
 }) {
   if (await needsSetup()) redirect("/setup");
   const user = await getCurrentUser();
@@ -28,6 +33,7 @@ export default async function LoginPage({
   const params = await searchParams;
   const next = params.next ?? "/dashboard";
   const error = params.error ? errors[params.error] : null;
+  const notice = params.notice ? notices[params.notice] : null;
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
@@ -109,6 +115,11 @@ export default async function LoginPage({
               {error}
             </div>
           ) : null}
+          {notice ? (
+            <div className="mt-5 rounded-xl border border-brand/20 bg-brand-soft px-4 py-3 text-sm text-ink">
+              {notice}
+            </div>
+          ) : null}
 
           <form action={loginAction} className="mt-6 space-y-4">
             <input type="hidden" name="next" value={next} />
@@ -132,6 +143,14 @@ export default async function LoginPage({
                 placeholder="••••••••"
               />
             </Field>
+            <div className="-mt-1 text-right">
+              <Link
+                href="/forgot-password"
+                className="text-sm text-brand hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <SubmitButton
               size="lg"
               className="w-full"

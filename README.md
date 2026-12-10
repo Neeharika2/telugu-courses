@@ -89,6 +89,17 @@ valid; this protects against unauthorised access, not copying.
    `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` (in `.env.local` and in Vercel).
 4. Videos uploaded before R2 (in `.data/videos`): `npm run videos:upload-local`.
 
+## Email (Resend)
+
+New accounts confirm their email with a 6-digit code before the account is
+created, and "Forgot password?" on the sign-in page resets a password with a
+code. Codes expire after 10 minutes, allow 5 tries, can be re-sent after a
+minute, and at most 5 are sent per address per hour.
+
+Set `RESEND_API_KEY` and `EMAIL_FROM` (an address on a domain verified in
+Resend) in `.env.local` and in Vercel. Without a key, development prints the
+emails to the server log.
+
 ## Storage
 
 - **Database**: Supabase Postgres. Schema in `supabase/migrations/`. On the
