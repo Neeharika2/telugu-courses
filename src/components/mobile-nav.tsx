@@ -7,6 +7,7 @@ import { logoutAction } from "@/lib/actions/auth";
 import { initials } from "@/lib/utils";
 
 const links = [
+  { href: "/dsa-sheet", label: "DSA Sheet" },
   { href: "/courses", label: "Courses" },
   { href: "/#how", label: "How it works" },
   { href: "/#faq", label: "FAQ" },

@@ -23,12 +23,17 @@ function readDuration(file: File): Promise<number> {
   });
 }
 
+/**
+ * Uploads a video straight to storage. `endpoint` is the admin API base, e.g.
+ * /api/admin/lessons/<id>/video: POST it for a signed link, then POST
+ * <endpoint>/complete once the file is stored.
+ */
 export function VideoUploader({
-  lessonId,
+  endpoint,
   hasVideo,
   maxBytes,
 }: {
-  lessonId: string;
+  endpoint: string;
   hasVideo: boolean;
   maxBytes: number;
 }) {
@@ -66,7 +71,7 @@ export function VideoUploader({
     // 1. Ask the app for a signed upload link (admin-only).
     let upload: { key: string; uploadUrl: string };
     try {
-      upload = await postJson(`/api/admin/lessons/${lessonId}/video`, {
+      upload = await postJson(endpoint, {
         contentType: file.type,
         sizeBytes: file.size,
       });
@@ -98,10 +103,10 @@ export function VideoUploader({
         });
         return;
       }
-      // 3. Tell the app the file is there, so it is attached to the lesson.
+      // 3. Tell the app the file is there, so it is attached.
       setState({ kind: "saving", name: file.name });
       try {
-        await postJson(`/api/admin/lessons/${lessonId}/video/complete`, {
+        await postJson(`${endpoint}/complete`, {
           key: upload.key,
           fileName: file.name,
           durationSec: duration,

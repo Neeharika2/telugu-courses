@@ -1,0 +1,115 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { BookOpen } from "lucide-react";
+import { NotesShell } from "@/components/sheet/notes-shell";
+import { PriorityChip } from "@/components/sheet/priority-chip";
+import { ProblemActions } from "@/components/sheet/problem-actions";
+import { SheetVideo } from "@/components/sheet/sheet-video";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { getCurrentUser } from "@/lib/auth";
+import { getProblemPage, getSheetProgress, sheetItemHref } from "@/lib/sheet";
+import { formatDate } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/dsa-sheet/[topic]/[problem]">): Promise<Metadata> {
+  const { topic, problem } = await params;
+  const page = await getProblemPage(topic, problem);
+  if (!page) return { title: "Not found" };
+  return {
+    title: `${page.problem.title} · DSA Sheet`,
+    description: `Notes, dry run and code for "${page.problem.title}". Practises ${page.problem.practises}.`,
+  };
+}
+
+export default async function ProblemNotesPage({ params }: PageProps<"/dsa-sheet/[topic]/[problem]">) {
+  const { topic: topicSlug, problem: problemSlug } = await params;
+  const [page, user] = await Promise.all([getProblemPage(topicSlug, problemSlug), getCurrentUser()]);
+  if (!page) notFound();
+  const { problem, topic, step, notes, notesUpdatedAt, prev, next } = page;
+  const progress = user ? await getSheetProgress(user.id) : {};
+  const href = sheetItemHref(topic.slug, problem.slug);
+  const number = topic.problems.findIndex((p) => p.id === problem.id) + 1;
+
+  return (
+    <div className="min-h-screen">
+      <SiteHeader />
+      <NotesShell
+        crumbs={[
+          { href: "/dsa-sheet", label: "DSA Sheet" },
+          { href: sheetItemHref(topic.slug), label: topic.title },
+        ]}
+        eyebrow={
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <span className="rounded-md bg-night px-2 py-0.5 font-mono text-xs font-bold text-white">
+              {step.position}.{topic.position} · Q{number}
+            </span>
+            <PriorityChip priority={problem.priority} />
+            {problem.source ? <span className="text-xs font-semibold text-ink-faint">{problem.source}</span> : null}
+          </span>
+        }
+        title={problem.title}
+        meta={
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
+            <span>
+              Practises: <b className="font-semibold text-ink">{problem.practises}</b>
+            </span>
+            {notesUpdatedAt ? <span className="text-xs text-ink-faint">Updated {formatDate(notesUpdatedAt)}</span> : null}
+          </p>
+        }
+        actions={
+          <ProblemActions
+            problemId={problem.id}
+            initial={progress[problem.id] ?? { done: false, revise: false }}
+            signedIn={Boolean(user)}
+            practiceUrl={problem.practiceUrl}
+            returnTo={href}
+          />
+        }
+        video={
+          <SheetVideo
+            itemId={problem.id}
+            hasVideo={problem.hasVideo}
+            durationSec={problem.videoDurationSec}
+            signedIn={Boolean(user)}
+            returnTo={href}
+            title={problem.title}
+          />
+        }
+        notes={notes}
+        aside={
+          <Link
+            href={sheetItemHref(topic.slug)}
+            className="flex items-start gap-2.5 rounded-xl border border-line bg-white p-3 text-[13px] text-ink-soft transition hover:border-brand/30 hover:text-ink"
+          >
+            <BookOpen className="mt-0.5 size-4 shrink-0 text-brand" />
+            <span>
+              Stuck? Revisit the concept: <b className="font-semibold text-ink">{topic.title}</b>
+            </span>
+          </Link>
+        }
+        prev={
+          prev
+            ? {
+                href: sheetItemHref(prev.topic.slug, prev.slug),
+                label: prev.title,
+                hint: prev.topic.id === topic.id ? "Previous problem" : `Previous: ${prev.topic.title}`,
+              }
+            : null
+        }
+        next={
+          next
+            ? next.topic.id === topic.id
+              ? { href: sheetItemHref(next.topic.slug, next.slug), label: next.title, hint: "Next problem" }
+              : { href: sheetItemHref(next.topic.slug), label: next.topic.title, hint: "Next topic" }
+            : null
+        }
+      />
+      <SiteFooter />
+    </div>
+  );
+}

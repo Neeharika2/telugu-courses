@@ -9,6 +9,7 @@
     "lint": "eslint",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/db-migrate.mjs",
     "db:import": "node --env-file-if-exists=.env.local scripts/import-json.mjs",
+    "sheet:seed": "node --env-file-if-exists=.env.local scripts/sheet-seed.mjs",
     "videos:upload-local": "node --env-file-if-exists=.env.local scripts/upload-local-videos.mjs"
   },
   "dependencies": {

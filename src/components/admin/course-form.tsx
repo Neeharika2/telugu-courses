@@ -10,13 +10,11 @@ export function CourseForm({
   course,
   categories,
   submitLabel,
-  defaultInstructor,
 }: {
   action: (formData: FormData) => Promise<void>;
   course?: Course;
   categories: string[];
   submitLabel: string;
-  defaultInstructor?: string;
 }) {
   return (
     <form action={action} className="space-y-6">
@@ -134,28 +132,6 @@ export function CourseForm({
             </Select>
           </Field>
         ) : null}
-
-        <Field label="Instructor name" htmlFor="instructorName">
-          <Input
-            id="instructorName"
-            name="instructorName"
-            defaultValue={course?.instructorName ?? defaultInstructor}
-          />
-        </Field>
-
-        <Field
-          label="Instructor bio"
-          htmlFor="instructorBio"
-          hint="Optional. Shown on the course page."
-          className="sm:col-span-2"
-        >
-          <Textarea
-            id="instructorBio"
-            name="instructorBio"
-            rows={3}
-            defaultValue={course?.instructorBio}
-          />
-        </Field>
 
         <Field
           label="Outcomes"

@@ -15,7 +15,7 @@ export default async function NewCoursePage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  const admin = await requireAdmin();
+  await requireAdmin();
   const { error } = await searchParams;
   const categories = (await listCategories({ includeDrafts: true })).filter(
     (c) => c !== "All",
@@ -48,7 +48,6 @@ export default async function NewCoursePage({
           action={createCourseAction}
           categories={categories}
           submitLabel="Create course"
-          defaultInstructor={admin.name}
         />
       </div>
     </div>

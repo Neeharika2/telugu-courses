@@ -333,7 +333,7 @@ export default async function EditCoursePage({
 
                       <div className="mt-2.5 flex flex-wrap items-start gap-x-4 gap-y-2 pl-11">
                         <VideoUploader
-                          lessonId={lesson.id}
+                          endpoint={`/api/admin/lessons/${lesson.id}/video`}
                           hasVideo={lesson.hasVideo}
                           maxBytes={MAX_VIDEO_BYTES}
                         />

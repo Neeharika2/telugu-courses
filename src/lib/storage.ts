@@ -111,11 +111,11 @@ function r2(): R2 {
 }
 
 /**
- * Keys look like `lessons/<lessonId>/<random>.mp4`. Older uploads used a bare
- * `<random>.mp4`. Only these characters are allowed, so keys never need
- * escaping in URLs.
+ * Keys look like `lessons/<lessonId>/<random>.mp4` or, for the DSA sheet,
+ * `sheet/<itemId>/<random>.mp4`. Older uploads used a bare `<random>.mp4`.
+ * Only these characters are allowed, so keys never need escaping in URLs.
  */
-const KEY_RE = /^(lessons\/[A-Za-z0-9_-]+\/)?[A-Za-z0-9_-]+\.[a-z0-9]+$/;
+const KEY_RE = /^((lessons|sheet)\/[A-Za-z0-9_-]+\/)?[A-Za-z0-9_-]+\.[a-z0-9]+$/;
 
 function objectUrl(key: string) {
   if (!KEY_RE.test(key)) throw new Error("Invalid storage key");
@@ -134,6 +134,16 @@ export function newLessonKey(lessonId: string, ext: string) {
 /** True if `key` was issued for this lesson by newVideoKey. */
 export function keyBelongsToLesson(key: string, lessonId: string) {
   return KEY_RE.test(key) && key.startsWith(`lessons/${lessonId}/`);
+}
+
+/** A new storage key for a video of a sheet topic or problem. */
+export function newSheetVideoKey(itemId: string, contentType: string) {
+  return `sheet/${itemId}/${randomBytes(16).toString("hex")}.${ALLOWED_VIDEO_TYPES[contentType] ?? "bin"}`;
+}
+
+/** True if `key` was issued for this sheet item by newSheetVideoKey. */
+export function keyBelongsToSheetItem(key: string, itemId: string) {
+  return KEY_RE.test(key) && key.startsWith(`sheet/${itemId}/`);
 }
 
 async function presign(

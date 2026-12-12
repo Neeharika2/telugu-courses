@@ -1,0 +1,867 @@
+{
+  "steps": [
+    {
+      "slug": "basics",
+      "title": "Programming basics",
+      "subtitle": "Variables, conditions, loops, functions, recursion and arrays: the base for every DSA topic.",
+      "topics": [
+        {
+          "slug": "variables-and-constants",
+          "title": "Variables and constants",
+          "priority": 3,
+          "summary": "What a variable is (a named box for a value), declaring vs assigning, naming rules, why constants (const / final) prevent accidental changes.",
+          "problems": [
+            {
+              "slug": "swap-using-a-third-variable",
+              "title": "Swap two numbers using a third variable",
+              "practises": "assignment order",
+              "source": "A2Z",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "swap-without-a-third-variable",
+              "title": "Swap two numbers without a third variable (using + and -, or XOR)",
+              "practises": "thinking about values, a common interview trick",
+              "source": "GFG",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "area-and-circumference-of-a-circle",
+              "title": "Area and circumference of a circle with a constant PI",
+              "practises": "constants in formulas",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "convert-the-temperature",
+              "title": "Convert the Temperature (Celsius to Kelvin and Fahrenheit)",
+              "practises": "formula to code",
+              "source": "LC 2469",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/convert-the-temperature/"
+            },
+            {
+              "slug": "simple-interest",
+              "title": "Simple interest from principal, rate and time",
+              "practises": "variables in formulas",
+              "source": "Classic",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "data-types",
+          "title": "Data types: int, float, char, bool, string",
+          "priority": 3,
+          "summary": "Each type and what it holds; integer range and overflow (int vs long); floating-point precision; a char is a number (ASCII); bool; strings as sequences of characters.",
+          "problems": [
+            {
+              "slug": "ascii-value-of-a-character",
+              "title": "Find the ASCII value of a character, and '7' - '0' = 7",
+              "practises": "char as a number, used in many string problems",
+              "source": "GFG",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "integer-overflow",
+              "title": "Add two numbers near 2 billion: why the answer goes negative, and the fix",
+              "practises": "integer overflow, choosing long",
+              "source": "Quiz",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "character-type-check",
+              "title": "Check whether a character is uppercase, lowercase, a digit or a symbol",
+              "practises": "char ranges",
+              "source": "GFG",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "floating-point-precision",
+              "title": "Why is 0.1 + 0.2 not equal to 0.3?",
+              "practises": "floating-point precision",
+              "source": "Quiz",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "size-and-range-of-data-types",
+              "title": "Print the size and range of each data type",
+              "practises": "memory sizes",
+              "source": "Classic",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "input-and-output",
+          "title": "Taking input and printing output",
+          "priority": 3,
+          "summary": "Reading one value, several values on one line, then N values; reading a full line with spaces; printing with a fixed number of decimals; the T-test-cases format used in coding tests.",
+          "problems": [
+            {
+              "slug": "sum-of-n-numbers-from-input",
+              "title": "Read N, then N numbers, and print their sum",
+              "practises": "the input template behind every array problem",
+              "source": "GFG",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "multiple-test-cases",
+              "title": "Read T test cases and answer each one",
+              "practises": "the format used in online coding tests",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "print-two-decimal-places",
+              "title": "Print a number with exactly 2 decimal places",
+              "practises": "formatted output",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "read-a-line-with-spaces",
+              "title": "Read a full name with spaces after reading a number",
+              "practises": "the common newline bug with cin/getline or Scanner.nextLine",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "print-a-neat-table",
+              "title": "Print a neat table of names and marks",
+              "practises": "alignment and formatting",
+              "source": "Classic",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "operators",
+          "title": "Operators: arithmetic, relational, logical",
+          "priority": 3,
+          "summary": "+ - * / %; integer division (7 / 2 = 3); % for the last digit and for even/odd; comparisons; && || ! and short-circuiting; ++i vs i++; precedence.",
+          "problems": [
+            {
+              "slug": "last-digit-and-remove-it",
+              "title": "Get the last digit (n % 10) and remove it (n / 10)",
+              "practises": "the base of every digit problem in phase 2",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "even-or-odd",
+              "title": "Check even or odd using %, then using n & 1",
+              "practises": "modulo and a first look at bitwise",
+              "source": "A2Z",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "divisible-by-3-and-5",
+              "title": "Check whether a number is divisible by both 3 and 5",
+              "practises": "combining conditions with &&",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "integer-division-and-modulo",
+              "title": "Predict the output: 7 / 2, 7.0 / 2, -7 % 3",
+              "practises": "integer vs float division, negative modulo",
+              "source": "Quiz",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "pre-and-post-increment",
+              "title": "Predict the output: i++ vs ++i inside an expression",
+              "practises": "increment operators",
+              "source": "Quiz",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "short-circuit-evaluation",
+              "title": "Why does x != 0 && 10 / x > 1 never crash?",
+              "practises": "short-circuit evaluation",
+              "source": "Quiz",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "operator-precedence",
+              "title": "Predict the output of a mixed expression",
+              "practises": "operator precedence",
+              "source": "Quiz",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "type-casting",
+          "title": "Type casting and type conversion",
+          "priority": 2,
+          "summary": "Implicit (automatic) vs explicit casting; widening vs narrowing; char ↔ int; string ↔ number; dividing ints correctly.",
+          "problems": [
+            {
+              "slug": "average-with-correct-decimals",
+              "title": "Average of three integers with correct decimals",
+              "practises": "cast before dividing",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "digit-character-to-number",
+              "title": "Convert a digit character to a number and back",
+              "practises": "char ↔ int",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "to-lower-case",
+              "title": "To Lower Case without built-ins",
+              "practises": "ASCII arithmetic",
+              "source": "LC 709",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/to-lower-case/"
+            },
+            {
+              "slug": "string-to-number-and-back",
+              "title": "Convert a string to a number and a number to a string",
+              "practises": "built-in conversions (leads to atoi, LC 8)",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "casting-predict-the-output",
+              "title": "Predict the output: (int) 3.99, (char) 65, (int) 'a'",
+              "practises": "narrowing casts",
+              "source": "Quiz",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "if-else",
+          "title": "Conditional statements: if, else-if, else",
+          "priority": 3,
+          "summary": "Making decisions; an else-if ladder checks top to bottom and stops at the first match; why the order of conditions matters.",
+          "problems": [
+            {
+              "slug": "largest-of-two-and-three",
+              "title": "Largest of two numbers, then of three",
+              "practises": "comparisons and branches",
+              "source": "A2Z",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "grade-from-marks",
+              "title": "Grade from marks (90+ A, 80+ B, ...)",
+              "practises": "else-if ladder, order of checks",
+              "source": "A2Z",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "check-leap-year",
+              "title": "Check leap year",
+              "practises": "combined conditions (the 100 and 400 rules)",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "positive-negative-or-zero",
+              "title": "Positive, negative or zero",
+              "practises": "three-way branch",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "vowel-or-consonant",
+              "title": "Vowel or consonant",
+              "practises": "character conditions",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "triangle-type",
+              "title": "Is the triangle valid? Equilateral, isosceles or scalene?",
+              "practises": "multiple conditions",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "electricity-bill",
+              "title": "Electricity bill with slab rates",
+              "practises": "real-world else-if ladder",
+              "source": "Classic",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "nested-if-else",
+          "title": "Nested if-else",
+          "priority": 2,
+          "summary": "An if inside another if; when nesting is clearer than a ladder and when it isn't; avoiding deep nesting with early checks.",
+          "problems": [
+            {
+              "slug": "largest-of-three-nested",
+              "title": "Largest of three numbers with nested if (compare with the else-if version)",
+              "practises": "nesting vs ladder",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "quadratic-equation-roots",
+              "title": "Roots of a quadratic equation (real, equal or imaginary)",
+              "practises": "branching on a computed value",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "quadrant-of-a-point",
+              "title": "Which quadrant is the point (x, y) in?",
+              "practises": "two-level decisions",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "login-check",
+              "title": "Login check: username first, then password",
+              "practises": "nested validation",
+              "source": "Classic",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "switch",
+          "title": "Switch statements",
+          "priority": 1,
+          "summary": "switch on a value, case, break, default, fall-through. Rarely used in interviews, but useful for menus.",
+          "problems": [
+            {
+              "slug": "simple-calculator",
+              "title": "Simple calculator (+ - * /) with switch",
+              "practises": "switch on an operator character",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "day-name-from-number",
+              "title": "Day name from a number 1–7",
+              "practises": "basic switch with default",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "days-in-a-month",
+              "title": "Number of days in a month (group cases with fall-through)",
+              "practises": "fall-through",
+              "source": "Classic",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "for-loops",
+          "title": "For loops",
+          "priority": 3,
+          "summary": "Start, condition, update; counting up and down; stepping by 2 or more; looping over an array; off-by-one mistakes.",
+          "problems": [
+            {
+              "slug": "fizz-buzz",
+              "title": "Fizz Buzz",
+              "practises": "loop plus conditions, the classic first test",
+              "source": "LC 412",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/fizz-buzz/"
+            },
+            {
+              "slug": "multiplication-table-of-n",
+              "title": "Multiplication table of N",
+              "practises": "loop with a formula",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "sum-and-average",
+              "title": "Sum and average of N numbers",
+              "practises": "accumulator pattern",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "running-sum-of-1d-array",
+              "title": "Running Sum of 1d Array",
+              "practises": "carrying a value forward (a first look at prefix sums)",
+              "source": "LC 1480",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/running-sum-of-1d-array/"
+            },
+            {
+              "slug": "sum-multiples",
+              "title": "Sum of all multiples of 3, 5 or 7 up to N",
+              "practises": "loop plus % filter",
+              "source": "LC 2652",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/sum-multiples/"
+            },
+            {
+              "slug": "count-even-and-odd",
+              "title": "Count even and odd numbers from 1 to N",
+              "practises": "counters",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "print-a-to-z",
+              "title": "Print the letters a to z",
+              "practises": "looping over characters",
+              "source": "Classic",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "while-loops",
+          "title": "While loops",
+          "priority": 3,
+          "summary": "Looping while a condition holds, when the number of steps isn't known in advance; the digit-processing loop while (n > 0); avoiding infinite loops.",
+          "problems": [
+            {
+              "slug": "print-digits-in-reverse",
+              "title": "Print the digits of a number from last to first",
+              "practises": "the digit loop behind phase 2",
+              "source": "A2Z",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "number-of-steps-to-reduce-a-number-to-zero",
+              "title": "Number of Steps to Reduce a Number to Zero",
+              "practises": "while with conditions inside",
+              "source": "LC 1342",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/number-of-steps-to-reduce-a-number-to-zero/"
+            },
+            {
+              "slug": "power-of-two",
+              "title": "Power of Two (by repeated division)",
+              "practises": "loop until a condition fails",
+              "source": "LC 231",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/power-of-two/"
+            },
+            {
+              "slug": "sum-until-zero",
+              "title": "Read numbers until 0 is entered and print their sum",
+              "practises": "sentinel-controlled loop",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "collatz-steps",
+              "title": "Collatz sequence: steps to reach 1",
+              "practises": "unknown number of steps",
+              "source": "Classic",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "do-while-loops",
+          "title": "Do-while loops",
+          "priority": 1,
+          "summary": "The body runs at least once and the condition is checked after. Mostly used for menus and input validation; rare in interviews (Python has no do-while).",
+          "problems": [
+            {
+              "slug": "input-validation",
+              "title": "Keep asking for an age until a valid one is entered",
+              "practises": "input validation",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "menu-driven-program",
+              "title": "Menu-driven program that repeats until the user picks Exit",
+              "practises": "menu loop",
+              "source": "Classic",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "nested-loops",
+          "title": "Nested loops",
+          "priority": 3,
+          "summary": "A loop inside a loop; the inner loop runs fully for each outer step; looping over a 2D grid; why two nested loops are often O(N²) (leads into phase 4). Star patterns are in phase 3.",
+          "problems": [
+            {
+              "slug": "print-every-pair",
+              "title": "Print every pair (i, j) of an array",
+              "practises": "brute force over pairs, the starting point for Two Sum",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "richest-customer-wealth",
+              "title": "Richest Customer Wealth",
+              "practises": "row-by-row 2D traversal",
+              "source": "LC 1672",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/richest-customer-wealth/"
+            },
+            {
+              "slug": "matrix-diagonal-sum",
+              "title": "Matrix Diagonal Sum",
+              "practises": "using indexes in a grid",
+              "source": "LC 1572",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/matrix-diagonal-sum/"
+            },
+            {
+              "slug": "count-pairs-with-sum-k",
+              "title": "Count pairs whose sum is K (brute force)",
+              "practises": "pairs with a condition",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "tables-grid",
+              "title": "Print tables 1 to 10 as a grid",
+              "practises": "outer and inner loop roles",
+              "source": "Classic",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "break-and-continue",
+          "title": "Break and continue",
+          "priority": 2,
+          "summary": "break leaves the loop; continue skips to the next round; using them to stop early and save work.",
+          "problems": [
+            {
+              "slug": "first-position-of-an-element",
+              "title": "Find the first position of an element and stop (linear search)",
+              "practises": "stopping early with break",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "check-prime",
+              "title": "Check prime, stopping at the first divisor",
+              "practises": "an early exit that saves time",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "sum-skipping-multiples-of-3",
+              "title": "Sum 1 to N, skipping multiples of 3",
+              "practises": "continue",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "read-until-negative",
+              "title": "Read numbers until a negative number is entered",
+              "practises": "break on a condition",
+              "source": "Classic",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "functions",
+          "title": "Functions and function parameters",
+          "priority": 3,
+          "summary": "Why functions (reuse, readable code); parameters vs arguments; calling one function from another; designing small helpers such as isPrime.",
+          "problems": [
+            {
+              "slug": "is-prime-function",
+              "title": "Write isPrime(n) and use it to print all primes up to N",
+              "practises": "helper functions and reuse",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "max-function",
+              "title": "Write max(a, b), then use it to find the max of three",
+              "practises": "composing functions",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "sum-of-digits-and-palindrome",
+              "title": "Write sumOfDigits(n) and isPalindrome(n)",
+              "practises": "functions that wrap the digit loop",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "area-functions",
+              "title": "Area of a square, rectangle and circle with one function name (overloading)",
+              "practises": "function overloading (C++/Java)",
+              "source": "Classic",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "return-values-and-scope",
+          "title": "Return values and scope",
+          "priority": 2,
+          "summary": "Returning a value vs printing it; returning early; local vs global variables; a variable only lives inside its block.",
+          "problems": [
+            {
+              "slug": "return-index-or-minus-one",
+              "title": "Return the index of an element, or -1 if it isn't there",
+              "practises": "return values and early return",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "local-vs-global-variable",
+              "title": "Predict the output: a local and a global variable with the same name",
+              "practises": "scope and shadowing",
+              "source": "Quiz",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "return-min-and-max",
+              "title": "Return both the min and the max of an array from one function",
+              "practises": "returning several values (pair / array / object)",
+              "source": "Classic",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "count-function-calls",
+              "title": "Count how many times a function has been called",
+              "practises": "static/global state",
+              "source": "Classic",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "pass-by-value-and-reference",
+          "title": "Pass by value and pass by reference",
+          "priority": 3,
+          "summary": "A copy vs the original; why swap(a, b) fails by value; arrays and objects share the same data when passed; how C++, Java and Python each behave.",
+          "problems": [
+            {
+              "slug": "swap-function",
+              "title": "Write swap(a, b): show why it fails by value, then fix it",
+              "practises": "the classic interview question on this topic",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "array-passed-to-function",
+              "title": "Change an array inside a function: does the caller see it?",
+              "practises": "shared arrays and objects",
+              "source": "Quiz",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "references-and-pointers",
+              "title": "Predict the output with references or pointers",
+              "practises": "reference semantics",
+              "source": "Quiz",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "java-pass-by-value",
+              "title": "\"Is Java pass by value or by reference?\"",
+              "practises": "a common viva and interview question",
+              "source": "Quiz",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "basic-recursion",
+          "title": "Basic recursion",
+          "priority": 3,
+          "summary": "A function calling itself; base case and recursive case; the call stack; what happens without a base case (stack overflow). Phase 8 goes deeper.",
+          "problems": [
+            {
+              "slug": "print-1-to-n-recursion",
+              "title": "Print 1 to N and N to 1 using recursion",
+              "practises": "where the print goes: before or after the call",
+              "source": "A2Z",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "sum-of-n-recursion",
+              "title": "Sum of the first N numbers using recursion",
+              "practises": "returning a value from recursion",
+              "source": "A2Z",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "fibonacci-number",
+              "title": "Fibonacci Number",
+              "practises": "two recursive calls (sets up the recursion tree)",
+              "source": "LC 509",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/fibonacci-number/"
+            },
+            {
+              "slug": "palindrome-recursion",
+              "title": "Check if a string is a palindrome using recursion",
+              "practises": "recursion on two ends",
+              "source": "A2Z",
+              "priority": 2,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "power-of-three",
+              "title": "Power of Three (recursive)",
+              "practises": "recursion with division",
+              "source": "LC 326",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/power-of-three/"
+            },
+            {
+              "slug": "print-name-n-times",
+              "title": "Print your name N times using recursion",
+              "practises": "the first recursion exercise",
+              "source": "A2Z",
+              "priority": 1,
+              "practiceUrl": ""
+            }
+          ]
+        },
+        {
+          "slug": "arrays-and-strings-basics",
+          "title": "Arrays and strings basics",
+          "priority": 3,
+          "summary": "Declaring, indexing from 0, length, traversing, updating; strings as character arrays; common built-ins; index-out-of-range errors.",
+          "problems": [
+            {
+              "slug": "array-sum-average-reverse",
+              "title": "Read an array, then print its sum, average and reverse",
+              "practises": "traversal in both directions",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "count-occurrences",
+              "title": "Count how many times an element appears",
+              "practises": "counting in an array",
+              "source": "Classic",
+              "priority": 3,
+              "practiceUrl": ""
+            },
+            {
+              "slug": "shuffle-the-array",
+              "title": "Shuffle the Array",
+              "practises": "index arithmetic",
+              "source": "LC 1470",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/shuffle-the-array/"
+            },
+            {
+              "slug": "concatenation-of-array",
+              "title": "Concatenation of Array",
+              "practises": "building a new array",
+              "source": "LC 1929",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/concatenation-of-array/"
+            },
+            {
+              "slug": "length-of-last-word",
+              "title": "Length of Last Word",
+              "practises": "walking a string from the end",
+              "source": "LC 58",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/length-of-last-word/"
+            },
+            {
+              "slug": "jewels-and-stones",
+              "title": "Jewels and Stones",
+              "practises": "characters and a first look at sets",
+              "source": "LC 771",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/jewels-and-stones/"
+            },
+            {
+              "slug": "defanging-an-ip-address",
+              "title": "Defanging an IP Address",
+              "practises": "building a new string",
+              "source": "LC 1108",
+              "priority": 1,
+              "practiceUrl": "https://leetcode.com/problems/defanging-an-ip-address/"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

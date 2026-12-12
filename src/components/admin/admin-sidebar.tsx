@@ -7,6 +7,7 @@ import {
   Contact,
   ExternalLink,
   GraduationCap,
+  ListChecks,
   LayoutDashboard,
   LogOut,
   Settings,
@@ -19,6 +20,7 @@ import { cn, initials } from "@/lib/utils";
 const items = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/courses", label: "Courses", icon: BookOpen },
+  { href: "/admin/sheet", label: "DSA Sheet", icon: ListChecks },
   { href: "/admin/enrollments", label: "Enrollments", icon: GraduationCap },
   { href: "/admin/students", label: "Users", icon: Users },
   { href: "/admin/leads", label: "Leads / CRM", icon: Contact },

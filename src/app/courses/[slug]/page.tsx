@@ -30,7 +30,7 @@ import {
   getUserCourseProgress,
   isEnrolled,
 } from "@/lib/data";
-import { cn, formatClock, formatDuration, initials, pluralize } from "@/lib/utils";
+import { cn, formatClock, formatDuration, pluralize } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -131,16 +131,6 @@ export default async function CourseDetailPage({
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/75">
-                {course.instructorName ? (
-                  <span className="inline-flex items-center gap-2.5">
-                    <span className="grid size-8 place-items-center rounded-lg bg-white/10 text-xs font-bold text-white">
-                      {initials(course.instructorName)}
-                    </span>
-                    <span>
-                      by <span className="font-semibold text-white">{course.instructorName}</span>
-                    </span>
-                  </span>
-                ) : null}
                 <span className="inline-flex items-center gap-1.5">
                   <BookOpen className="size-4 text-white/50" />
                   {lessonCountLabel}
@@ -394,24 +384,6 @@ export default async function CourseDetailPage({
               </section>
             ) : null}
 
-            {course.instructorName ? (
-              <section className="mt-12 rounded-card border border-line bg-white p-7">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-faint">
-                  Your instructor
-                </p>
-                <div className="mt-4 flex items-center gap-3">
-                  <span className="grid size-12 place-items-center rounded-xl bg-brand text-sm font-bold text-white">
-                    {initials(course.instructorName)}
-                  </span>
-                  <p className="text-lg font-bold">{course.instructorName}</p>
-                </div>
-                {course.instructorBio ? (
-                  <p className="mt-4 max-w-2xl whitespace-pre-line text-sm leading-relaxed text-ink-soft">
-                    {course.instructorBio}
-                  </p>
-                ) : null}
-              </section>
-            ) : null}
           </div>
         </div>
       </main>

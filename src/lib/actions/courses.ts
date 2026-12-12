@@ -152,8 +152,6 @@ export async function createCourseAction(formData: FormData) {
     priceInr: price(formData),
     // New courses always start as drafts: add lessons and videos, then publish.
     status: "draft",
-    instructorName: text(formData, "instructorName", 120) || admin.name,
-    instructorBio: text(formData, "instructorBio", 2000),
     outcomes: lines(formData.get("outcomes")),
     requirements: lines(formData.get("requirements")),
     accent: accent(formData.get("accent")),
@@ -190,7 +188,6 @@ export async function updateCourseAction(formData: FormData) {
   const courseStatus = status(formData.get("status"));
   const category = text(formData, "category", 60) || null;
   const language = text(formData, "language", 40) || null;
-  const instructorName = text(formData, "instructorName", 120) || null;
 
   try {
     await db()`
@@ -203,8 +200,6 @@ export async function updateCourseAction(formData: FormData) {
         level = ${level(formData.get("level"))},
         language = coalesce(${language}::text, language),
         price_inr = ${price(formData)},
-        instructor_name = coalesce(${instructorName}::text, instructor_name),
-        instructor_bio = ${text(formData, "instructorBio", 2000)},
         outcomes = ${lines(formData.get("outcomes"))}::text[],
         requirements = ${lines(formData.get("requirements"))}::text[],
         accent = ${accent(formData.get("accent"))},
