@@ -10,6 +10,7 @@ import {
   ExternalLink,
   FileText,
   Film,
+  ListChecks,
   Paperclip,
   Pencil,
   PlayCircle,
@@ -44,6 +45,7 @@ import {
   MAX_ATTACHMENT_BYTES,
   MAX_VIDEO_BYTES,
 } from "@/lib/storage";
+import { getSheet, SHEET_COURSE_SLUG } from "@/lib/sheet";
 import { formatBytes, formatClock, pluralize } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -108,6 +110,11 @@ export default async function EditCoursePage({
     .flatMap((section) => section.lessons)
     .filter((lesson) => !lesson.hasVideo && !lesson.hasNotes && lesson.fileCount === 0).length;
   const fileAccept = ATTACHMENT_EXTENSIONS.map((ext) => `.${ext}`);
+
+  // The DSA course shows the DSA sheet; its notes and videos are edited on their own page.
+  const sheet = course.slug === SHEET_COURSE_SLUG ? await getSheet() : null;
+  const sheetTopics = sheet?.flatMap((step) => step.topics) ?? [];
+  const sheetItems = [...sheetTopics, ...sheetTopics.flatMap((topic) => topic.problems)];
 
   return (
     <div className="max-w-5xl">
@@ -178,6 +185,29 @@ export default async function EditCoursePage({
         <div className="mt-5 rounded-xl border border-brand/20 bg-brand-soft/60 px-4 py-3 text-sm text-brand-dark">
           Every lesson has content. Publish the course to make it visible to students.
         </div>
+      ) : null}
+
+      {sheet ? (
+        <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-card border border-brand/20 bg-brand-soft/40 px-6 py-5">
+          <div className="flex items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-brand">
+              <ListChecks className="size-5" />
+            </span>
+            <div>
+              <h2 className="font-display text-xl">DSA sheet</h2>
+              <p className="mt-0.5 text-sm text-ink-soft">
+                Shown on this course&apos;s page, above the video lessons.{" "}
+                {pluralize(sheetTopics.length, "topic")} ·{" "}
+                {pluralize(sheetItems.length - sheetTopics.length, "problem")} · notes{" "}
+                {sheetItems.filter((item) => item.hasNotes).length}/{sheetItems.length} · videos{" "}
+                {sheetItems.filter((item) => item.hasVideo).length}/{sheetItems.length}
+              </p>
+            </div>
+          </div>
+          <Link href="/admin/sheet" className={buttonVariants({ size: "sm" })}>
+            <Pencil className="size-3.5" /> Notes &amp; videos for each problem
+          </Link>
+        </section>
       ) : null}
 
       {/* Curriculum */}

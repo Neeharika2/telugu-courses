@@ -30,7 +30,7 @@ export default async function AdminSheetItemPage({ params, searchParams }: PageP
     <div className="flex flex-col gap-6">
       <div>
         <Link href="/admin/sheet" className="inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink">
-          <ArrowLeft className="size-4" /> DSA Sheet
+          <ArrowLeft className="size-4" /> DSA sheet
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div>

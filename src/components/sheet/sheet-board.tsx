@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { SheetProgressMap, SheetStep } from "@/lib/sheet";
 import { setSheetProgressAction } from "@/lib/actions/sheet";
+import { SHEET_HOME, sheetItemHref } from "@/lib/sheet-paths";
 import { cn } from "@/lib/utils";
 import { PriorityChip } from "./priority-chip";
 import { ProgressRing } from "./progress-ring";
@@ -125,7 +126,7 @@ export function SheetBoard({
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/20 bg-brand-soft px-4 py-3 text-sm text-brand">
           <span>Sign in (it&apos;s free) to tick problems and keep your progress.</span>
           <span className="flex items-center gap-2">
-            <Link href="/login?next=/dsa-sheet" className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">
+            <Link href={`/login?next=${encodeURIComponent(SHEET_HOME)}`} className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">
               Sign in
             </Link>
             <button type="button" onClick={() => setSignInHint(false)} aria-label="Dismiss" className="text-brand/60 hover:text-brand">
@@ -260,7 +261,7 @@ export function SheetBoard({
                           <div className="mb-3 flex flex-col gap-3 rounded-xl bg-paper/70 p-3.5 sm:flex-row sm:items-center">
                             <p className="flex-1 text-sm leading-relaxed text-ink-soft">{topic.summary}</p>
                             <Link
-                              href={`/dsa-sheet/${topic.slug}`}
+                              href={sheetItemHref(topic.slug)}
                               className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-dark sm:self-auto"
                             >
                               <BookOpen className="size-3.5" />
@@ -281,7 +282,7 @@ export function SheetBoard({
                             </div>
                             {problems.map((problem) => {
                               const state = progress[problem.id];
-                              const href = `/dsa-sheet/${topic.slug}/${problem.slug}`;
+                              const href = sheetItemHref(topic.slug, problem.slug);
                               return (
                                 <div
                                   key={problem.id}

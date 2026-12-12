@@ -34,6 +34,18 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // The DSA sheet used to have its own pages; it now lives inside the DSA
+  // course (see src/lib/sheet-paths.ts). Not permanent, so the course's
+  // address can still change later.
+  async redirects() {
+    return [
+      {
+        source: "/dsa-sheet/:path*",
+        destination: "/courses/data-structures-and-algorithms/:path*",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

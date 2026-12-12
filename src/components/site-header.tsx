@@ -8,7 +8,6 @@ import { MobileNav } from "./mobile-nav";
 export async function SiteHeader() {
   const user = await getCurrentUser();
   const links = [
-    { href: "/dsa-sheet", label: "DSA Sheet" },
     { href: "/courses", label: "Courses" },
     { href: "/#how", label: "How it works" },
     { href: "/#faq", label: "FAQ" },

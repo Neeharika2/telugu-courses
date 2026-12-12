@@ -8,21 +8,25 @@ import { SheetVideo } from "@/components/sheet/sheet-video";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentUser } from "@/lib/auth";
-import { getSheetProgress, getTopicPage, sheetItemHref } from "@/lib/sheet";
+import { SHEET_COURSE_SLUG } from "@/lib/sheet-paths";
+import { getSheetCourse, getSheetProgress, getTopicPage, SHEET_HOME, sheetItemHref } from "@/lib/sheet";
 import { cn, formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: PageProps<"/dsa-sheet/[topic]">): Promise<Metadata> {
-  const { topic } = await params;
-  const page = await getTopicPage(topic);
+export async function generateMetadata({ params }: PageProps<"/courses/[slug]/[topic]">): Promise<Metadata> {
+  const { slug, topic } = await params;
+  const page = slug === SHEET_COURSE_SLUG ? await getTopicPage(topic) : null;
   if (!page) return { title: "Not found" };
-  return { title: `${page.topic.title} · DSA Sheet`, description: page.topic.summary };
+  return { title: `${page.topic.title} · DSA`, description: page.topic.summary };
 }
 
-export default async function TopicNotesPage({ params }: PageProps<"/dsa-sheet/[topic]">) {
-  const { topic: topicSlug } = await params;
-  const [page, user] = await Promise.all([getTopicPage(topicSlug), getCurrentUser()]);
+export default async function TopicNotesPage({ params }: PageProps<"/courses/[slug]/[topic]">) {
+  const { slug, topic: topicSlug } = await params;
+  const user = await getCurrentUser();
+  const course = await getSheetCourse(slug, user?.role === "admin");
+  if (!course) notFound();
+  const page = await getTopicPage(topicSlug);
   if (!page) notFound();
   const { topic, step, notes, notesUpdatedAt, topicNumber, prev, next } = page;
   const progress = user ? await getSheetProgress(user.id) : {};
@@ -60,8 +64,9 @@ export default async function TopicNotesPage({ params }: PageProps<"/dsa-sheet/[
       <SiteHeader />
       <NotesShell
         crumbs={[
-          { href: "/dsa-sheet", label: "DSA Sheet" },
-          { href: "/dsa-sheet", label: step.title },
+          { href: "/courses", label: "Courses" },
+          { href: SHEET_HOME, label: course.title },
+          { href: `${SHEET_HOME}#sheet`, label: step.title },
         ]}
         eyebrow={
           <span className="inline-flex items-center gap-2">

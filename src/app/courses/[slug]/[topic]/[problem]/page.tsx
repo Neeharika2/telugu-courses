@@ -9,26 +9,30 @@ import { SheetVideo } from "@/components/sheet/sheet-video";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentUser } from "@/lib/auth";
-import { getProblemPage, getSheetProgress, sheetItemHref } from "@/lib/sheet";
+import { SHEET_COURSE_SLUG } from "@/lib/sheet-paths";
+import { getProblemPage, getSheetCourse, getSheetProgress, SHEET_HOME, sheetItemHref } from "@/lib/sheet";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
-}: PageProps<"/dsa-sheet/[topic]/[problem]">): Promise<Metadata> {
-  const { topic, problem } = await params;
-  const page = await getProblemPage(topic, problem);
+}: PageProps<"/courses/[slug]/[topic]/[problem]">): Promise<Metadata> {
+  const { slug, topic, problem } = await params;
+  const page = slug === SHEET_COURSE_SLUG ? await getProblemPage(topic, problem) : null;
   if (!page) return { title: "Not found" };
   return {
-    title: `${page.problem.title} · DSA Sheet`,
+    title: `${page.problem.title} · DSA`,
     description: `Notes, dry run and code for "${page.problem.title}". Practises ${page.problem.practises}.`,
   };
 }
 
-export default async function ProblemNotesPage({ params }: PageProps<"/dsa-sheet/[topic]/[problem]">) {
-  const { topic: topicSlug, problem: problemSlug } = await params;
-  const [page, user] = await Promise.all([getProblemPage(topicSlug, problemSlug), getCurrentUser()]);
+export default async function ProblemNotesPage({ params }: PageProps<"/courses/[slug]/[topic]/[problem]">) {
+  const { slug, topic: topicSlug, problem: problemSlug } = await params;
+  const user = await getCurrentUser();
+  const course = await getSheetCourse(slug, user?.role === "admin");
+  if (!course) notFound();
+  const page = await getProblemPage(topicSlug, problemSlug);
   if (!page) notFound();
   const { problem, topic, step, notes, notesUpdatedAt, prev, next } = page;
   const progress = user ? await getSheetProgress(user.id) : {};
@@ -40,7 +44,7 @@ export default async function ProblemNotesPage({ params }: PageProps<"/dsa-sheet
       <SiteHeader />
       <NotesShell
         crumbs={[
-          { href: "/dsa-sheet", label: "DSA Sheet" },
+          { href: SHEET_HOME, label: course.title },
           { href: sheetItemHref(topic.slug), label: topic.title },
         ]}
         eyebrow={

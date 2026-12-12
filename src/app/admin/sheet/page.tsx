@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Plus } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Plus } from "lucide-react";
 import { SheetItemRow } from "@/components/admin/sheet-item-row";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -9,16 +10,21 @@ import {
   createSheetTopicAction,
 } from "@/lib/actions/sheet";
 import { requireAdmin } from "@/lib/auth";
-import { getSheet, sheetItemHref } from "@/lib/sheet";
+import { db } from "@/lib/db";
+import { getSheet, SHEET_COURSE_SLUG, SHEET_HOME, sheetItemHref } from "@/lib/sheet";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Admin · DSA Sheet" };
+export const metadata: Metadata = { title: "Admin · DSA sheet" };
 
 export default async function AdminSheetPage({ searchParams }: PageProps<"/admin/sheet">) {
   await requireAdmin();
   const params = await searchParams;
-  const steps = await getSheet();
+  const [steps, courseRows] = await Promise.all([
+    getSheet(),
+    db()<{ id: string; title: string }[]>`select id, title from courses where slug = ${SHEET_COURSE_SLUG}`,
+  ]);
+  const course = courseRows[0];
   const topics = steps.flatMap((s) => s.topics);
   const problems = topics.flatMap((t) => t.problems);
   const items = [...topics, ...problems];
@@ -27,16 +33,23 @@ export default async function AdminSheetPage({ searchParams }: PageProps<"/admin
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      {course ? (
+        <Link
+          href={`/admin/courses/${course.id}`}
+          className="inline-flex items-center gap-1.5 text-sm text-ink-faint transition hover:text-ink"
+        >
+          <ArrowLeft className="size-4" /> {course.title} course
+        </Link>
+      ) : null}
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Content</p>
-          <h1 className="mt-2 font-display text-3xl tracking-tight">DSA Sheet</h1>
+          <h1 className="font-display text-3xl tracking-tight">DSA sheet</h1>
           <p className="mt-1 text-sm text-ink-soft">
             {topics.length} topics · {problems.length} problems · notes {withNotes}/{items.length} · videos {withVideo}/{items.length}
           </p>
         </div>
-        <a href="/dsa-sheet" target="_blank" rel="noreferrer" className="text-sm font-semibold text-brand hover:underline">
-          View public sheet ↗
+        <a href={SHEET_HOME} target="_blank" rel="noreferrer" className="text-sm font-semibold text-brand hover:underline">
+          View on the course page ↗
         </a>
       </div>
 

@@ -9,6 +9,7 @@ import {
   Clock,
   Globe,
   Infinity as InfinityIcon,
+  ListChecks,
   FileText,
   Lock,
   Paperclip,
@@ -17,6 +18,7 @@ import {
   Users,
 } from "lucide-react";
 import { CourseCover } from "@/components/course-cover";
+import { SheetBoard } from "@/components/sheet/sheet-board";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -30,6 +32,7 @@ import {
   getUserCourseProgress,
   isEnrolled,
 } from "@/lib/data";
+import { getSheet, getSheetProgress, SHEET_COURSE_SLUG } from "@/lib/sheet";
 import { cn, formatClock, formatDuration, pluralize } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -68,6 +71,16 @@ export default async function CourseDetailPage({
   const progress =
     user && enrolled ? await getUserCourseProgress(user.id, course.id) : null;
   const price = priceLabel(course.priceInr);
+
+  // The DSA course shows the DSA sheet as its curriculum, above its video lessons.
+  const sheet = course.slug === SHEET_COURSE_SLUG ? await getSheet() : [];
+  const hasSheet = sheet.length > 0;
+  const sheetProgress = hasSheet && user ? await getSheetProgress(user.id) : {};
+  const sheetTopics = sheet.reduce((sum, step) => sum + step.topics.length, 0);
+  const sheetProblems = sheet.reduce(
+    (sum, step) => sum + step.topics.reduce((n, topic) => n + topic.problems.length, 0),
+    0,
+  );
   const allLessons = sections.flatMap((section) => section.lessons);
   const firstPreview = allLessons.find((lesson) => lesson.isPreview);
   const notesCount = allLessons.filter((lesson) => lesson.hasNotes).length;
@@ -75,7 +88,13 @@ export default async function CourseDetailPage({
 
   const lessonCountLabel = pluralize(course.lessonCount, "lesson");
   const includes = [
-    { icon: BookOpen, label: lessonCountLabel },
+    ...(hasSheet
+      ? [
+          { icon: ListChecks, label: `${pluralize(sheetTopics, "topic")}, ${pluralize(sheetProblems, "problem")}` },
+          { icon: FileText, label: "Notes with animated dry runs" },
+        ]
+      : []),
+    ...(course.lessonCount > 0 || !hasSheet ? [{ icon: BookOpen, label: lessonCountLabel }] : []),
     ...(course.totalSeconds > 0
       ? [{ icon: Clock, label: `${formatDuration(course.totalSeconds)} of video` }]
       : []),
@@ -131,10 +150,18 @@ export default async function CourseDetailPage({
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/75">
-                <span className="inline-flex items-center gap-1.5">
-                  <BookOpen className="size-4 text-white/50" />
-                  {lessonCountLabel}
-                </span>
+                {hasSheet ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <ListChecks className="size-4 text-white/50" />
+                    {pluralize(sheetTopics, "topic")} · {pluralize(sheetProblems, "problem")}
+                  </span>
+                ) : null}
+                {course.lessonCount > 0 || !hasSheet ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <BookOpen className="size-4 text-white/50" />
+                    {lessonCountLabel}
+                  </span>
+                ) : null}
                 {course.totalSeconds > 0 ? (
                   <span className="inline-flex items-center gap-1.5">
                     <Clock className="size-4 text-white/50" />
@@ -245,9 +272,28 @@ export default async function CourseDetailPage({
               </section>
             ) : null}
 
+            {hasSheet ? (
+              <section id="sheet" className="mt-12 scroll-mt-24">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <h2 className="text-2xl font-extrabold tracking-tight">DSA sheet</h2>
+                  <p className="text-sm text-ink-faint">
+                    {pluralize(sheetTopics, "topic")} · {pluralize(sheetProblems, "problem")}
+                  </p>
+                </div>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
+                  Go topic by topic. Every topic and problem has its own notes page with an animated
+                  dry run, code in C++, Java and Python, and a video as it&apos;s added.
+                </p>
+                <div className="mt-5">
+                  <SheetBoard steps={sheet} initialProgress={sheetProgress} signedIn={Boolean(user)} />
+                </div>
+              </section>
+            ) : null}
+
+            {hasSheet && sections.length === 0 ? null : (
             <section className="mt-12">
               <div className="flex flex-wrap items-end justify-between gap-2">
-                <h2 className="text-2xl font-extrabold tracking-tight">Curriculum</h2>
+                <h2 className="text-2xl font-extrabold tracking-tight">{hasSheet ? "Video lessons" : "Curriculum"}</h2>
                 <p className="text-sm text-ink-faint">
                   {pluralize(sections.length, "module")} · {lessonCountLabel}
                   {course.totalSeconds > 0 ? ` · ${formatDuration(course.totalSeconds)}` : ""}
@@ -360,6 +406,7 @@ export default async function CourseDetailPage({
                 })}
               </div>
             </section>
+            )}
 
             {course.description ? (
               <section className="mt-12">

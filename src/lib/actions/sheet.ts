@@ -7,6 +7,7 @@ import { db, newId, transaction } from "@/lib/db";
 import { sheetItemKind } from "@/lib/sheet";
 import { deleteObject } from "@/lib/storage";
 import { slugify } from "@/lib/utils";
+import { SHEET_HOME } from "@/lib/sheet-paths";
 
 const MAX_NOTES = 200_000;
 
@@ -25,7 +26,7 @@ function practiceUrl(value: string) {
 }
 
 function revalidateSheet() {
-  revalidatePath("/dsa-sheet", "layout");
+  revalidatePath(SHEET_HOME, "layout");
   revalidatePath("/admin/sheet", "layout");
 }
 

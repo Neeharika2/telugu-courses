@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { adminApiGuard, jsonError, readJson } from "@/lib/admin-api";
 import { transaction } from "@/lib/db";
 import { sheetItemKind } from "@/lib/sheet";
+import { SHEET_HOME } from "@/lib/sheet-paths";
 import {
   ALLOWED_VIDEO_TYPES,
   MAX_VIDEO_BYTES,
@@ -77,7 +78,7 @@ export async function POST(
   }
   if (previous && previous !== key) await deleteObject(previous);
 
-  revalidatePath("/dsa-sheet", "layout");
+  revalidatePath(SHEET_HOME, "layout");
   revalidatePath("/admin/sheet", "layout");
   return Response.json({ ok: true, sizeBytes: stored.sizeBytes, durationSec });
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { SHEET_COURSE_SLUG } from "./sheet-paths";
 
 /**
  * The DSA sheet: steps (phases) -> topics -> problems. Topics and problems
@@ -204,10 +205,7 @@ export async function getSheetItem(id: string): Promise<SheetItemDetail | null> 
   return rows[0] ?? null;
 }
 
-/** Public URL of a sheet item's notes page. */
-export function sheetItemHref(topicSlug: string, problemSlug?: string | null) {
-  return problemSlug ? `/dsa-sheet/${topicSlug}/${problemSlug}` : `/dsa-sheet/${topicSlug}`;
-}
+export { SHEET_COURSE_SLUG, SHEET_HOME, sheetItemHref } from "./sheet-paths";
 
 /** The stored video key of a topic or problem, or null. */
 export async function sheetVideoKey(id: string): Promise<string | null> {
@@ -218,4 +216,17 @@ export async function sheetVideoKey(id: string): Promise<string | null> {
       ? await db()<{ videoKey: string | null }[]>`select video_key from sheet_topics where id = ${id}`
       : await db()<{ videoKey: string | null }[]>`select video_key from sheet_problems where id = ${id}`;
   return rows[0]?.videoKey ?? null;
+}
+
+/**
+ * The course that hosts the sheet, when `slug` is that course and the viewer
+ * may see it (published, or an admin). Otherwise null: the notes pages 404.
+ */
+export async function getSheetCourse(slug: string, isAdmin: boolean) {
+  if (slug !== SHEET_COURSE_SLUG) return null;
+  const rows = await db()<{ id: string; title: string; status: string }[]>`
+    select id, title, status from courses where slug = ${slug}`;
+  const course = rows[0];
+  if (!course || (course.status !== "published" && !isAdmin)) return null;
+  return course;
 }
