@@ -1211,6 +1211,38 @@
               "practiceUrl": "https://leetcode.com/problems/reverse-pairs/"
             }
           ]
+        },
+        {
+          "slug": "array-two-pointers-interview",
+          "title": "Interview classics: two pointers and windows",
+          "priority": 3,
+          "summary": "Three of the most-repeated company questions: move the shorter line, trap rain above every bar, and grow a window that never repeats a character. One idea — a pointer moves only when you can prove it is safe.",
+          "problems": [
+            {
+              "slug": "container-with-most-water",
+              "title": "Container With Most Water",
+              "practises": "two pointers from both ends, discarding the shorter line",
+              "source": "LC 11",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/container-with-most-water/"
+            },
+            {
+              "slug": "trapping-rain-water",
+              "title": "Trapping Rain Water",
+              "practises": "left and right maximum walls",
+              "source": "LC 42",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/trapping-rain-water/"
+            },
+            {
+              "slug": "longest-substring-without-repeating-characters",
+              "title": "Longest Substring Without Repeating Characters",
+              "practises": "a sliding window with a last-seen map",
+              "source": "LC 3",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+            }
+          ]
         }
       ]
     }
