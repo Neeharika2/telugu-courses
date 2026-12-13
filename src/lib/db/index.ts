@@ -40,7 +40,11 @@ function createClient(): Sql {
     // Supabase's transaction pooler (port 6543) does not support prepared statements.
     prepare: false,
     max: Number(process.env.DATABASE_POOL_SIZE) || 5,
-    idle_timeout: 20,
+    // One query at a time per connection. Supabase's pooler (Supavisor) can
+    // lose the answers to pipelined queries, which left pages hanging until
+    // Vercel's 300 s limit (seen 2026-12-12: connections stuck "active" on
+    // ClientRead). Not in postgres.js 3's types, but the client supports it.
+    ...({ max_pipeline: 1 } as object),
     connect_timeout: 15,
     onnotice: () => {},
     transform: postgres.camel,
