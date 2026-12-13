@@ -862,6 +862,357 @@
           ]
         }
       ]
+    },
+    {
+      "slug": "arrays",
+      "title": "Arrays",
+      "subtitle": "The most-asked interview topic: single passes, in-place pointers, counting tricks, hashing, prefix sums, Kadane, intervals and matrices.",
+      "topics": [
+        {
+          "slug": "array-single-pass",
+          "title": "Single pass: largest, sorted, streaks",
+          "priority": 3,
+          "summary": "Walk the array once and keep a few variables up to date: the best so far, the second best, the current streak, or whether an order rule has broken.",
+          "problems": [
+            {
+              "slug": "second-largest-element",
+              "title": "Second largest element",
+              "practises": "tracking the best two in one pass",
+              "source": "GFG",
+              "priority": 3,
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/second-largest3735/1"
+            },
+            {
+              "slug": "check-if-array-is-sorted-and-rotated",
+              "title": "Check if Array Is Sorted and Rotated",
+              "practises": "counting breaks in the order",
+              "source": "LC 1752",
+              "priority": 1,
+              "practiceUrl": "https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/"
+            },
+            {
+              "slug": "max-consecutive-ones",
+              "title": "Max Consecutive Ones",
+              "practises": "a running streak and a best streak",
+              "source": "LC 485",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/max-consecutive-ones/"
+            },
+            {
+              "slug": "leaders-in-an-array",
+              "title": "Leaders in an Array",
+              "practises": "scanning from the right",
+              "source": "GFG",
+              "priority": 1,
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/leaders-in-an-array-1587115620/1"
+            },
+            {
+              "slug": "third-maximum-number",
+              "title": "Third Maximum Number",
+              "practises": "the top three distinct values",
+              "source": "LC 414",
+              "priority": 1,
+              "practiceUrl": "https://leetcode.com/problems/third-maximum-number/"
+            }
+          ]
+        },
+        {
+          "slug": "array-in-place-two-pointers",
+          "title": "In-place changes with two pointers",
+          "priority": 3,
+          "summary": "Rearrange an array without a second array: one pointer reads, another writes. Removing duplicates, moving zeroes, rotating, and merging from the back.",
+          "problems": [
+            {
+              "slug": "remove-duplicates-from-sorted-array",
+              "title": "Remove Duplicates from Sorted Array",
+              "practises": "a read pointer and a write pointer",
+              "source": "LC 26",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/"
+            },
+            {
+              "slug": "move-zeroes",
+              "title": "Move Zeroes",
+              "practises": "keeping order while compacting",
+              "source": "LC 283",
+              "priority": 1,
+              "practiceUrl": "https://leetcode.com/problems/move-zeroes/"
+            },
+            {
+              "slug": "merge-sorted-array",
+              "title": "Merge Sorted Array",
+              "practises": "filling from the back",
+              "source": "LC 88",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/merge-sorted-array/"
+            },
+            {
+              "slug": "rotate-array",
+              "title": "Rotate Array",
+              "practises": "the three-reversal trick",
+              "source": "LC 189",
+              "priority": 1,
+              "practiceUrl": "https://leetcode.com/problems/rotate-array/"
+            },
+            {
+              "slug": "rearrange-array-elements-by-sign",
+              "title": "Rearrange Array Elements by Sign",
+              "practises": "writing to even and odd slots",
+              "source": "LC 2149",
+              "priority": 1,
+              "practiceUrl": "https://leetcode.com/problems/rearrange-array-elements-by-sign/"
+            }
+          ]
+        },
+        {
+          "slug": "array-counting-tricks",
+          "title": "Counting tricks: sums, XOR, sets and votes",
+          "priority": 3,
+          "summary": "Find the missing, single, repeated or majority value with maths instead of nested loops: the sum formula, XOR cancelling, a set, the cycle trick and Boyer-Moore voting.",
+          "problems": [
+            {
+              "slug": "missing-number",
+              "title": "Missing Number",
+              "practises": "the sum formula and XOR",
+              "source": "LC 268",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/missing-number/"
+            },
+            {
+              "slug": "single-number",
+              "title": "Single Number",
+              "practises": "XOR cancels pairs",
+              "source": "LC 136",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/single-number/"
+            },
+            {
+              "slug": "contains-duplicate",
+              "title": "Contains Duplicate",
+              "practises": "a set of values already seen",
+              "source": "LC 217",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/contains-duplicate/"
+            },
+            {
+              "slug": "majority-element",
+              "title": "Majority Element",
+              "practises": "Boyer-Moore voting",
+              "source": "LC 169",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/majority-element/"
+            },
+            {
+              "slug": "majority-element-ii",
+              "title": "Majority Element II",
+              "practises": "voting with two candidates",
+              "source": "LC 229",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/majority-element-ii/"
+            },
+            {
+              "slug": "find-the-duplicate-number",
+              "title": "Find the Duplicate Number",
+              "practises": "an array as a linked list (Floyd's cycle)",
+              "source": "LC 287",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/find-the-duplicate-number/"
+            }
+          ]
+        },
+        {
+          "slug": "array-hashing-prefix-sums",
+          "title": "Hash maps and prefix sums",
+          "priority": 3,
+          "summary": "Remember what you have seen in a hash map, and turn any range sum into one subtraction with prefix sums. Together they solve Two Sum and the subarray-sum family.",
+          "problems": [
+            {
+              "slug": "two-sum",
+              "title": "Two Sum",
+              "practises": "a hash map of values already seen",
+              "source": "LC 1",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/two-sum/"
+            },
+            {
+              "slug": "range-sum-query-immutable",
+              "title": "Range Sum Query - Immutable",
+              "practises": "prefix sums",
+              "source": "LC 303",
+              "priority": 1,
+              "practiceUrl": "https://leetcode.com/problems/range-sum-query-immutable/"
+            },
+            {
+              "slug": "subarray-sum-equals-k",
+              "title": "Subarray Sum Equals K",
+              "practises": "prefix sums + a hash map of counts",
+              "source": "LC 560",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/subarray-sum-equals-k/"
+            },
+            {
+              "slug": "longest-subarray-with-sum-k",
+              "title": "Longest Subarray with Sum K",
+              "practises": "prefix sums + first position seen",
+              "source": "GFG",
+              "priority": 1,
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/longest-sub-array-with-sum-k0809/1"
+            }
+          ]
+        },
+        {
+          "slug": "array-kadane-running-best",
+          "title": "Kadane's algorithm and the running best",
+          "priority": 3,
+          "summary": "Decide at each index whether to extend what you have or start fresh, and keep the best answer so far. Maximum subarray, stock profit, maximum product and product-except-self.",
+          "problems": [
+            {
+              "slug": "maximum-subarray",
+              "title": "Maximum Subarray",
+              "practises": "Kadane's algorithm",
+              "source": "LC 53",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/maximum-subarray/"
+            },
+            {
+              "slug": "best-time-to-buy-and-sell-stock",
+              "title": "Best Time to Buy and Sell Stock",
+              "practises": "the cheapest price so far",
+              "source": "LC 121",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
+            },
+            {
+              "slug": "maximum-product-subarray",
+              "title": "Maximum Product Subarray",
+              "practises": "tracking both the max and the min",
+              "source": "LC 152",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/maximum-product-subarray/"
+            },
+            {
+              "slug": "product-of-array-except-self",
+              "title": "Product of Array Except Self",
+              "practises": "prefix and suffix products",
+              "source": "LC 238",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/product-of-array-except-self/"
+            }
+          ]
+        },
+        {
+          "slug": "array-partition-permutation",
+          "title": "Partitioning and next permutation",
+          "priority": 3,
+          "summary": "Split an array into regions with pointers (the Dutch national flag), and find the next arrangement in dictionary order with one scan from the right.",
+          "problems": [
+            {
+              "slug": "sort-colors",
+              "title": "Sort Colors (0s, 1s and 2s)",
+              "practises": "three pointers: the Dutch national flag",
+              "source": "LC 75",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/sort-colors/"
+            },
+            {
+              "slug": "next-permutation",
+              "title": "Next Permutation",
+              "practises": "scan from the right, swap, reverse",
+              "source": "LC 31",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/next-permutation/"
+            }
+          ]
+        },
+        {
+          "slug": "array-binary-search",
+          "title": "Binary search on a sorted array",
+          "priority": 2,
+          "summary": "Halve the search range at every step: O(log n) instead of O(n). The loop condition, the middle index and the off-by-one traps.",
+          "problems": [
+            {
+              "slug": "binary-search",
+              "title": "Binary Search",
+              "practises": "halving the range",
+              "source": "LC 704",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/binary-search/"
+            }
+          ]
+        },
+        {
+          "slug": "array-intervals",
+          "title": "Intervals",
+          "priority": 3,
+          "summary": "Sort intervals by their start, then walk once: each interval either overlaps the last one you kept or starts a new one.",
+          "problems": [
+            {
+              "slug": "merge-intervals",
+              "title": "Merge Intervals",
+              "practises": "sort by start, then merge in one pass",
+              "source": "LC 56",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/merge-intervals/"
+            }
+          ]
+        },
+        {
+          "slug": "array-matrix",
+          "title": "2D arrays (matrices)",
+          "priority": 3,
+          "summary": "Rows and columns: indexing grid[r][c], walking row by row, and three interview classics: setting zeroes, rotating by 90 degrees and reading in a spiral.",
+          "problems": [
+            {
+              "slug": "set-matrix-zeroes",
+              "title": "Set Matrix Zeroes",
+              "practises": "marking rows and columns",
+              "source": "LC 73",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/set-matrix-zeroes/"
+            },
+            {
+              "slug": "rotate-image",
+              "title": "Rotate Image",
+              "practises": "transpose, then reverse each row",
+              "source": "LC 48",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/rotate-image/"
+            },
+            {
+              "slug": "spiral-matrix",
+              "title": "Spiral Matrix",
+              "practises": "four shrinking boundaries",
+              "source": "LC 54",
+              "priority": 3,
+              "practiceUrl": "https://leetcode.com/problems/spiral-matrix/"
+            }
+          ]
+        },
+        {
+          "slug": "array-merge-sort-counting",
+          "title": "Counting pairs with merge sort",
+          "priority": 2,
+          "summary": "Count pairs (i < j) that break an order rule in O(n log n): while merge sort joins two sorted halves, whole groups of pairs can be counted at once.",
+          "problems": [
+            {
+              "slug": "count-inversions",
+              "title": "Count Inversions",
+              "practises": "counting during the merge step",
+              "source": "GFG",
+              "priority": 2,
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/inversion-of-array-1587115620/1"
+            },
+            {
+              "slug": "reverse-pairs",
+              "title": "Reverse Pairs",
+              "practises": "a count pass before each merge",
+              "source": "LC 493",
+              "priority": 2,
+              "practiceUrl": "https://leetcode.com/problems/reverse-pairs/"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

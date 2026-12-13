@@ -1,6 +1,6 @@
 ## What is a variable?
 
-A **variable is a named box in memory that holds one value**. You give the box a name, say what kind of value it holds (its *type*), and put a value in it. Later you can read the value or replace it.
+A **variable** is a named storage location in memory that holds one value.
 
 ```boxes
 title: Three variables in memory
@@ -9,24 +9,26 @@ price = 49.5 : double : decimal number
 grade = 'A' : char : one character
 ```
 
-Think of a row of labelled boxes on a shelf. The label is the variable's **name**, the size of the box is its **type**, and what is inside is its **value**.
+Every variable has exactly three things:
+
+- **Name** → `age`
+- **Type** → `int`
+- **Value** → `21`
 
 > [!NOTE]
 > A box holds **one value at a time**. Putting a new value in throws the old one away. This one rule explains most "why did my answer change?" bugs.
 
 ## Declare, assign, update
 
-There are three things you do with a variable:
-
-| Step | What it means | C++ example |
+| Step | Code | What happens |
 | --- | --- | --- |
-| Declare | Make the box and name it | `int score;` |
-| Assign | Put a value in it | `score = 10;` |
-| Update | Replace the value | `score = score + 5;` |
+| Declare | `int score;` | A box named `score` is made |
+| Assign | `score = 10;` | `10` goes into the box |
+| Update | `score = score + 5;` | `15` replaces `10` |
 
-You can declare and assign in one line: `int score = 10;`. This is called **initialising** the variable.
+Doing the first two in one line is called **initialising**: `int score = 10;`.
 
-Watch it happen, one line at a time:
+Watch the memory change, one line at a time:
 
 ```trace
 title: A variable changes over time
@@ -51,33 +53,20 @@ cout << score << " " << bonus;
 
 ```code
 --- C++
-#include <iostream>
-using namespace std;
-
-int main() {
-    int age = 21;          // declare + assign
-    double height = 5.8;
-    char grade = 'A';
-    age = age + 1;         // update: 22
-    cout << age << " " << height << " " << grade;
-    return 0;
-}
+int age = 21;          // declare + assign
+double height = 5.8;
+char grade = 'A';
+age = age + 1;         // update: 22
 --- Java
-public class Main {
-    public static void main(String[] args) {
-        int age = 21;          // declare + assign
-        double height = 5.8;
-        char grade = 'A';
-        age = age + 1;         // update: 22
-        System.out.println(age + " " + height + " " + grade);
-    }
-}
+int age = 21;          // declare + assign
+double height = 5.8;
+char grade = 'A';
+age = age + 1;         // update: 22
 --- Python
 age = 21          # no type written: Python works it out
 height = 5.8
 grade = "A"       # Python has no separate char type
 age = age + 1     # update: 22
-print(age, height, grade)
 ```
 
 > [!TIP]
@@ -85,7 +74,7 @@ print(age, height, grade)
 
 ## Constants: values that must not change
 
-Some values should never change while the program runs: the value of PI, the number of days in a week, the maximum marks. Mark them as **constants** so the compiler stops you (or a teammate) from changing them by mistake.
+Some values should never change while the program runs: `PI`, the number of days in a week, the maximum marks. Mark them as **constants** so nobody changes them by mistake.
 
 ```code
 --- C++
@@ -101,8 +90,6 @@ PI = 3.14159        # by convention, CAPITALS mean "do not change"
 DAYS_IN_WEEK = 7    # Python does not stop you; it is a promise
 ```
 
-Why use them?
-
 - **Safety:** changing a constant is a compile error in C++ and Java.
 - **Readability:** `DAYS_IN_WEEK * 4` tells the reader more than `7 * 4`.
 - **One place to edit:** change the value once, and every use updates.
@@ -115,7 +102,6 @@ A name may use letters, digits and `_`, must **not start with a digit**, cannot 
 | --- | --- | --- |
 | `total_marks` | Yes | letters and `_` |
 | `totalMarks` | Yes | camelCase, common in Java and C++ |
-| `marks2` | Yes | digits are fine after the first letter |
 | `2marks` | No | starts with a digit |
 | `total marks` | No | spaces are not allowed |
 | `int` | No | a keyword |
@@ -126,20 +112,14 @@ A name may use letters, digits and `_`, must **not start with a digit**, cannot 
 ## Common mistakes
 
 > [!MISTAKE]
-> **Using a variable before giving it a value.** In C++, `int x; cout << x;` prints a garbage value (whatever was in that memory). Java refuses to compile it. Always initialise: `int x = 0;`.
+> - **Using a variable before giving it a value.** In C++, `int x; cout << x;` prints garbage. Java refuses to compile it. Always initialise: `int x = 0;`.
+> - **Writing the assignment backwards.** `5 = x;` is an error. The box always goes on the **left**: `x = 5;`.
+> - **Declaring the same name twice in one block.** `int x = 1; int x = 2;` is an error. To change it, just assign: `x = 2;`.
 
-> [!MISTAKE]
-> **Writing the assignment backwards.** `5 = x;` is an error. The box always goes on the **left**: `x = 5;`.
-
-> [!MISTAKE]
-> **Declaring the same name twice in one block.** `int x = 1; int x = 2;` is an error. To change it, just assign: `x = 2;`.
-
-## Interview angle
+## Check yourself
 
 > [!INTERVIEW]
-> Basic questions about variables are really checking whether you can **trace values in your head**. Get used to writing a small table, one row per line and one column per variable, like the dry run above. It is the most useful habit in all of DSA.
-
-## Quick check
+> Basic questions about variables really check whether you can **trace values in your head**. Write a small table, one row per line and one column per variable, like the dry run above. It is the most useful habit in all of DSA.
 
 ```quiz
 What does this print? `int a = 4; a = a * 3; a = a - 2; cout << a;`

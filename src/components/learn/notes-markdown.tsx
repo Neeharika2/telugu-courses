@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Children, cloneElement, isValidElement, type ReactElement } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { AlertTriangle, Info, Lightbulb, Sparkles, Star, Target } from "lucide-react";
@@ -99,6 +100,54 @@ function renderFence(lang: string, code: string) {
   }
 }
 
+/**
+ * Tables stay a grid on desktop. On phones each row becomes a small card,
+ * with the column heading copied into `data-label` so it can be shown
+ * beside each cell instead of forcing a sideways scroll.
+ */
+function NotesTable({ children }: { children?: ReactNode }) {
+  const parts = Children.toArray(children).filter(isValidElement) as ReactElement<{
+    children?: ReactNode;
+  }>[];
+  const head = parts.find((part) => part.type === "thead");
+  const body = parts.find((part) => part.type === "tbody");
+
+  if (!head || !body) {
+    return (
+      <div className="notes-table">
+        <table>{children}</table>
+      </div>
+    );
+  }
+
+  const headRow = Children.toArray(head.props.children).find(isValidElement) as
+    | ReactElement<{ children?: ReactNode }>
+    | undefined;
+  const labels = headRow ? Children.toArray(headRow.props.children).map(textOf) : [];
+
+  const rows = Children.toArray(body.props.children).map((row) => {
+    if (!isValidElement(row)) return row;
+    const element = row as ReactElement<{ children?: ReactNode }>;
+    const cells = Children.toArray(element.props.children).map((cell, index) =>
+      isValidElement(cell)
+        ? cloneElement(cell as ReactElement<{ "data-label"?: string }>, {
+            "data-label": labels[index] ?? "",
+          })
+        : cell,
+    );
+    return cloneElement(element, { children: cells });
+  });
+
+  return (
+    <div className="notes-table">
+      <table>
+        {head}
+        {cloneElement(body, { children: rows })}
+      </table>
+    </div>
+  );
+}
+
 const components: Components = {
   a: ({ href, children }) => {
     const external = Boolean(href && /^https?:/i.test(href));
@@ -143,11 +192,7 @@ const components: Components = {
       </aside>
     );
   },
-  table: ({ children }) => (
-    <div className="notes-table">
-      <table>{children}</table>
-    </div>
-  ),
+  table: ({ children }) => <NotesTable>{children}</NotesTable>,
 };
 
 /**

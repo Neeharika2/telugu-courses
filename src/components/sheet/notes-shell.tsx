@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ChevronRight, FileText } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, FileText } from "lucide-react";
 import { NotesMarkdown } from "@/components/learn/notes-markdown";
 import { extractToc } from "@/lib/notes-toc";
 import { TocNav } from "./toc-nav";
@@ -53,9 +53,29 @@ export function NotesShell({
         </div>
       </section>
 
-      <div className="container-page grid gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_15rem] lg:py-10">
-        <div className="min-w-0 space-y-8">
+      <div className="container-page grid gap-10 py-8 lg:grid-cols-[minmax(0,47rem)_minmax(0,1fr)] lg:py-10">
+        <div className="mr-auto w-full min-w-0 max-w-[47rem] space-y-8">
           {video}
+          {toc.length > 1 ? (
+            <details className="rounded-card border border-line bg-white lg:hidden">
+              <summary className="flex items-center justify-between px-4 py-3 text-sm font-semibold text-ink">
+                On this page
+                <ChevronDown className="chevron size-4 text-ink-faint" />
+              </summary>
+              <ul className="border-t border-line px-4 py-2">
+                {toc.map((item) => (
+                  <li key={item.id}>
+                    <a
+                      href={`#${item.id}`}
+                      className="block py-1.5 text-[13px] text-ink-soft hover:text-ink"
+                    >
+                      {item.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
           {notes.trim() ? (
             <article className="rounded-card border border-line bg-white px-5 py-7 sm:px-9 sm:py-9">
               <NotesMarkdown source={notes} wide />
@@ -90,7 +110,7 @@ export function NotesShell({
           </nav>
         </div>
 
-        <aside className="hidden lg:block">
+        <aside className="hidden max-w-[19rem] lg:block">
           <div className="sticky top-24 space-y-8">
             <TocNav items={toc} />
             {aside}

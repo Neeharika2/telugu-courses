@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Terminal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { highlight, inlineText } from "./highlight";
@@ -73,6 +74,7 @@ function splitItems(inner: string) {
   const items: string[] = [];
   let current = "";
   let quote: string | null = null;
+  let depth = 0;
   for (const ch of inner) {
     if (quote) {
       current += ch;
@@ -80,7 +82,11 @@ function splitItems(inner: string) {
     } else if (ch === '"' || ch === "'") {
       quote = ch;
       current += ch;
-    } else if (ch === ",") {
+    } else if (ch === "[" || ch === "]") {
+      // Nested arrays, like the intervals [[1,3],[2,6]], stay one item each.
+      depth += ch === "[" ? 1 : -1;
+      current += ch;
+    } else if (ch === "," && depth === 0) {
       items.push(current.trim());
       current = "";
     } else current += ch;
@@ -250,10 +256,27 @@ function ArrayView({
   changed: boolean;
 }) {
   const items = value.items ?? [];
+  // The cell to keep in view when the array is wider than the panel: the one
+  // just written, else the rightmost pointer, else the end of a growing array.
+  const written = items.findLastIndex((_, index) => changedCells.has(`${name}[${index}]`));
+  const pointed = pointers.reduce((most, p) => Math.max(most, p.index), -1);
+  const focus = written >= 0 ? written : pointed >= 0 ? pointed : changed ? items.length - 1 : -1;
+  const rowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = rowRef.current;
+    const cell = focus >= 0 ? (row?.children[focus] as HTMLElement | undefined) : undefined;
+    if (!row || !cell || row.scrollWidth <= row.clientWidth) return;
+    const left = cell.offsetLeft; // the row is the cells' offsetParent, so scroll and scale don't matter
+    if (left < row.scrollLeft) row.scrollLeft = left;
+    else if (left + cell.offsetWidth > row.scrollLeft + row.clientWidth) {
+      row.scrollLeft = left + cell.offsetWidth - row.clientWidth;
+    }
+  }, [focus, items.length]);
   return (
     <div className="flex flex-col gap-1">
       <span className="nv-varname">{name}</span>
-      <div className={cn("flex", changed && "nv-pop")}>
+      {/* Long arrays scroll sideways instead of spilling out of the memory panel. */}
+      <div ref={rowRef} className={cn("relative flex max-w-full overflow-x-auto pl-[1.5px]", changed && "nv-pop")}>
         {items.map((item, index) => {
           const here = pointers.filter((p) => p.index === index);
           return (
@@ -308,7 +331,7 @@ export function TraceViz({ source }: { source: string }) {
         </span>
       </figcaption>
 
-      <div className="grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* Code with the current line marked */}
         <div className="nv-trace-code">
           <div
