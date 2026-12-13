@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import {
   BookOpen,
   Check,
@@ -13,12 +14,16 @@ import {
   Star,
   X,
 } from "lucide-react";
+import type { BadgeId } from "@/lib/badges";
 import type { SheetProgressMap, SheetStep } from "@/lib/sheet";
+import type { StreakSummary } from "@/lib/streak";
 import { setSheetProgressAction } from "@/lib/actions/sheet";
 import { SHEET_HOME, sheetItemHref } from "@/lib/sheet-paths";
 import { cn } from "@/lib/utils";
 import { PriorityChip } from "./priority-chip";
 import { ProgressRing } from "./progress-ring";
+import { RewardToast } from "./reward-toast";
+import { StreakPill } from "./streak-pill";
 
 type Filter = "all" | 3 | 2 | 1 | "revise";
 
@@ -34,10 +39,12 @@ export function SheetBoard({
   steps,
   initialProgress,
   signedIn,
+  initialStreak,
 }: {
   steps: SheetStep[];
   initialProgress: SheetProgressMap;
   signedIn: boolean;
+  initialStreak: StreakSummary | null;
 }) {
   const [progress, setProgress] = useState(initialProgress);
   const [query, setQuery] = useState("");
@@ -48,7 +55,10 @@ export function SheetBoard({
     () => new Set(steps[0]?.topics.slice(0, 1).map((t) => t.id) ?? []),
   );
   const [signInHint, setSignInHint] = useState(false);
+  const [streak, setStreak] = useState(initialStreak);
+  const [unlocked, setUnlocked] = useState<BadgeId[]>([]);
   const [, startTransition] = useTransition();
+  const router = useRouter();
 
   const allProblems = useMemo(() => steps.flatMap((s) => s.topics.flatMap((t) => t.problems)), [steps]);
   const doneCount = allProblems.filter((p) => progress[p.id]?.done).length;
@@ -79,6 +89,13 @@ export function SheetBoard({
       if (!result.ok) {
         setProgress((current) => ({ ...current, [problemId]: before }));
         if (result.reason === "signin") setSignInHint(true);
+        return;
+      }
+      setStreak(result.streak);
+      if (result.earned.length > 0) {
+        setUnlocked(result.earned);
+        // The badge shelf and streak card are rendered by the server.
+        router.refresh();
       }
     });
   };
@@ -95,30 +112,37 @@ export function SheetBoard({
   return (
     <div className="flex flex-col gap-6">
       {/* Progress summary */}
-      <section className="grid gap-4 rounded-card border border-line bg-white p-5 sm:grid-cols-[auto_1fr] sm:items-center sm:p-6">
-        <div className="flex items-center gap-4">
-          <ProgressRing value={doneCount} total={allProblems.length} label="done" />
-          <div className="sm:hidden">
+      <section className="rounded-card border border-line bg-white p-5 sm:p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
             <p className="text-sm font-bold text-ink">Your progress</p>
-            <p className="text-xs text-ink-soft">{signedIn ? "Saved to your account" : "Sign in to save ticks"}</p>
+            <p className="text-xs text-ink-soft">
+              {signedIn ? "Saved to your account" : "Sign in to save ticks"}
+            </p>
           </div>
+          {signedIn && streak ? <StreakPill streak={streak} /> : null}
         </div>
-        <div className="grid grid-cols-3 gap-3">
-          {byPriority.map((item) => (
-            <div key={item.priority} className="rounded-xl border border-line bg-paper/60 p-3">
-              <PriorityChip priority={item.priority} />
-              <p className="mt-2 text-xl font-extrabold tracking-tight text-ink">
-                {item.done}
-                <span className="text-sm font-semibold text-ink-faint">/{item.total}</span>
-              </p>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-deep">
-                <div
-                  className={cn("h-full rounded-full transition-[width] duration-500", item.priority === 3 ? "bg-marigold" : item.priority === 2 ? "bg-brand" : "bg-ink-faint")}
-                  style={{ width: `${item.total ? (item.done / item.total) * 100 : 0}%` }}
-                />
+        <div className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
+          <div className="flex items-center gap-4">
+            <ProgressRing value={doneCount} total={allProblems.length} label="done" />
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            {byPriority.map((item) => (
+              <div key={item.priority} className="rounded-xl border border-line bg-paper/60 p-3">
+                <PriorityChip priority={item.priority} />
+                <p className="mt-2 text-xl font-extrabold tracking-tight text-ink">
+                  {item.done}
+                  <span className="text-sm font-semibold text-ink-faint">/{item.total}</span>
+                </p>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-deep">
+                  <div
+                    className={cn("h-full rounded-full transition-[width] duration-500", item.priority === 3 ? "bg-marigold" : item.priority === 2 ? "bg-brand" : "bg-ink-faint")}
+                    style={{ width: `${item.total ? (item.done / item.total) * 100 : 0}%` }}
+                  />
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
@@ -393,6 +417,8 @@ export function SheetBoard({
           No problems match. Try another word or filter.
         </p>
       ) : null}
+
+      <RewardToast badges={unlocked} streak={streak} onClose={() => setUnlocked([])} />
     </div>
   );
 }

@@ -2,9 +2,14 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Check, ExternalLink, Star } from "lucide-react";
+import type { BadgeId } from "@/lib/badges";
+import type { StreakSummary } from "@/lib/streak";
 import { setSheetProgressAction } from "@/lib/actions/sheet";
 import { cn } from "@/lib/utils";
+import { RewardToast } from "./reward-toast";
+import { StreakPill } from "./streak-pill";
 
 /** Mark done / revise / practise buttons on a problem's notes page. */
 export function ProblemActions({
@@ -13,22 +18,35 @@ export function ProblemActions({
   signedIn,
   practiceUrl,
   returnTo,
+  initialStreak,
 }: {
   problemId: string;
   initial: { done: boolean; revise: boolean };
   signedIn: boolean;
   practiceUrl: string;
   returnTo: string;
+  initialStreak: StreakSummary | null;
 }) {
   const [state, setState] = useState(initial);
+  const [streak, setStreak] = useState(initialStreak);
+  const [unlocked, setUnlocked] = useState<BadgeId[]>([]);
   const [, startTransition] = useTransition();
+  const router = useRouter();
 
   const update = (patch: Partial<typeof state>) => {
     const before = state;
     setState({ ...state, ...patch });
     startTransition(async () => {
       const result = await setSheetProgressAction({ problemId, ...patch });
-      if (!result.ok) setState(before);
+      if (!result.ok) {
+        setState(before);
+        return;
+      }
+      setStreak(result.streak);
+      if (result.earned.length > 0) {
+        setUnlocked(result.earned);
+        router.refresh();
+      }
     });
   };
 
@@ -64,6 +82,7 @@ export function ProblemActions({
             <Star className="size-4" fill={state.revise ? "currentColor" : "none"} />
             Revise later
           </button>
+          {streak ? <StreakPill streak={streak} /> : null}
         </>
       ) : (
         <Link
@@ -85,6 +104,8 @@ export function ProblemActions({
           <ExternalLink className="size-3.5" />
         </a>
       ) : null}
+
+      <RewardToast badges={unlocked} streak={streak} onClose={() => setUnlocked([])} />
     </div>
   );
 }

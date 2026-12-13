@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { db, newId, transaction } from "@/lib/db";
+import { recordStudyDay, syncRewards } from "@/lib/rewards";
 import { sheetItemKind } from "@/lib/sheet";
 import { deleteObject } from "@/lib/storage";
 import { slugify } from "@/lib/utils";
@@ -44,7 +45,11 @@ export async function setSheetProgressAction(input: {
 
   const done = typeof input.done === "boolean" ? input.done : null;
   const revise = typeof input.revise === "boolean" ? input.revise : null;
-  const saved = await db()`
+  const sql = db();
+  const [before] = await sql<{ done: boolean }[]>`
+    select done from sheet_progress
+    where user_id = ${user.id} and problem_id = ${String(input.problemId)}`;
+  const saved = await sql`
     insert into sheet_progress (user_id, problem_id, done, revise)
     select ${user.id}, p.id, coalesce(${done}::boolean, false), coalesce(${revise}::boolean, false)
     from sheet_problems p where p.id = ${String(input.problemId)}
@@ -54,7 +59,17 @@ export async function setSheetProgressAction(input: {
       updated_at = now()
     returning problem_id`;
   if (saved.length === 0) return { ok: false as const, reason: "missing" as const };
-  return { ok: true as const };
+
+  // A day counts towards the streak when a problem moves from not done to
+  // done; editing a tick backwards or marking revision does not add a day.
+  if (done === true && !before?.done) await recordStudyDay(user.id);
+  const { rewards, newlyEarned } = await syncRewards(user.id);
+
+  return {
+    ok: true as const,
+    streak: rewards.streak,
+    earned: newlyEarned,
+  };
 }
 
 /* ------------------------------------------------------------------ */

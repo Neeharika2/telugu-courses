@@ -11,6 +11,7 @@ import {
   Infinity as InfinityIcon,
   ListChecks,
   FileText,
+  Flame,
   Lock,
   Paperclip,
   Play,
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 import { CourseCover } from "@/components/course-cover";
 import { SheetBoard } from "@/components/sheet/sheet-board";
+import { RewardsPanel } from "@/components/sheet/rewards-panel";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -32,7 +34,8 @@ import {
   getUserCourseProgress,
   isEnrolled,
 } from "@/lib/data";
-import { getSheet, getSheetProgress, SHEET_COURSE_SLUG } from "@/lib/sheet";
+import { getRewards } from "@/lib/rewards";
+import { getSheet, getSheetProgress, SHEET_COURSE_SLUG, sheetItemHref, type SheetProgressMap } from "@/lib/sheet";
 import { cn, formatClock, formatDuration, pluralize } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -75,12 +78,28 @@ export default async function CourseDetailPage({
   // The DSA course shows the DSA sheet as its curriculum, above its video lessons.
   const sheet = course.slug === SHEET_COURSE_SLUG ? await getSheet() : [];
   const hasSheet = sheet.length > 0;
-  const sheetProgress = hasSheet && user ? await getSheetProgress(user.id) : {};
+  const [sheetProgress, rewards] = await Promise.all([
+    hasSheet && user ? getSheetProgress(user.id) : Promise.resolve<SheetProgressMap>({}),
+    hasSheet && user ? getRewards(user.id) : Promise.resolve(null),
+  ]);
   const sheetTopics = sheet.reduce((sum, step) => sum + step.topics.length, 0);
   const sheetProblems = sheet.reduce(
     (sum, step) => sum + step.topics.reduce((n, topic) => n + topic.problems.length, 0),
     0,
   );
+  // With no video lessons, the join card leads into the sheet instead: to the
+  // first topic, or for a returning learner the next problem they haven't ticked.
+  const sheetOnly = hasSheet && course.lessonCount === 0;
+  const sheetDone = Object.values(sheetProgress).filter((p) => p.done).length;
+  const sheetNext = (() => {
+    const topics = sheet.flatMap((step) => step.topics);
+    if (sheetDone === 0) return topics[0] ? sheetItemHref(topics[0].slug) : null;
+    for (const topic of topics) {
+      const problem = topic.problems.find((p) => !sheetProgress[p.id]?.done);
+      if (problem) return sheetItemHref(topic.slug, problem.slug);
+    }
+    return topics[0] ? sheetItemHref(topics[0].slug) : null;
+  })();
   const allLessons = sections.flatMap((section) => section.lessons);
   const firstPreview = allLessons.find((lesson) => lesson.isPreview);
   const notesCount = allLessons.filter((lesson) => lesson.hasNotes).length;
@@ -92,6 +111,7 @@ export default async function CourseDetailPage({
       ? [
           { icon: ListChecks, label: `${pluralize(sheetTopics, "topic")}, ${pluralize(sheetProblems, "problem")}` },
           { icon: FileText, label: "Notes with animated dry runs" },
+          { icon: Flame, label: "Daily streaks and badges" },
         ]
       : []),
     ...(course.lessonCount > 0 || !hasSheet ? [{ icon: BookOpen, label: lessonCountLabel }] : []),
@@ -197,7 +217,47 @@ export default async function CourseDetailPage({
                 <div className="p-6">
                   <p className="text-3xl font-extrabold tracking-tight">{price}</p>
 
-                  {enrolled && progress ? (
+                  {sheetOnly ? (
+                    <div className="mt-5">
+                      {user ? (
+                        <>
+                          <div className="flex items-center justify-between text-xs font-medium text-ink-soft">
+                            <span>Sheet progress</span>
+                            <span>
+                              {sheetDone}/{sheetProblems} problems
+                            </span>
+                          </div>
+                          <Progress
+                            value={sheetProblems ? Math.round((sheetDone / sheetProblems) * 100) : 0}
+                            className="mt-2"
+                          />
+                        </>
+                      ) : null}
+                      {sheetNext ? (
+                        <Link href={sheetNext} className={cn(buttonVariants({ size: "lg" }), "mt-5 w-full")}>
+                          {sheetDone > 0 ? "Continue the sheet" : "Start the sheet"}
+                        </Link>
+                      ) : null}
+                      <a
+                        href="#sheet"
+                        className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-2.5 w-full")}
+                      >
+                        <ListChecks className="size-4" /> See all problems
+                      </a>
+                      {!user ? (
+                        <p className="mt-3 text-center text-xs text-ink-faint">
+                          Notes are free to read.{" "}
+                          <Link
+                            href={`/login?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
+                            className="font-semibold text-brand hover:underline"
+                          >
+                            Sign in
+                          </Link>{" "}
+                          to tick problems off and watch videos.
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : enrolled && progress ? (
                     <div className="mt-5">
                       <div className="flex items-center justify-between text-xs font-medium text-ink-soft">
                         <span>Your progress</span>
@@ -273,6 +333,14 @@ export default async function CourseDetailPage({
             ) : null}
 
             {hasSheet ? (
+              <RewardsPanel
+                rewards={rewards}
+                signedIn={Boolean(user)}
+                signInHref={`/login?next=${encodeURIComponent(`/courses/${course.slug}#rewards`)}`}
+              />
+            ) : null}
+
+            {hasSheet ? (
               <section id="sheet" className="mt-12 scroll-mt-24">
                 <div className="flex flex-wrap items-end justify-between gap-2">
                   <h2 className="text-2xl font-extrabold tracking-tight">DSA sheet</h2>
@@ -285,7 +353,12 @@ export default async function CourseDetailPage({
                   dry run, code in C++, Java and Python, and a video as it&apos;s added.
                 </p>
                 <div className="mt-5">
-                  <SheetBoard steps={sheet} initialProgress={sheetProgress} signedIn={Boolean(user)} />
+                  <SheetBoard
+                    steps={sheet}
+                    initialProgress={sheetProgress}
+                    signedIn={Boolean(user)}
+                    initialStreak={rewards?.streak ?? null}
+                  />
                 </div>
               </section>
             ) : null}

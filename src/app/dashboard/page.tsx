@@ -1,11 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Compass, Play, Settings } from "lucide-react";
+import { ArrowRight, ChevronRight, Compass, Flame, Play, Settings } from "lucide-react";
 import { CourseCover } from "@/components/course-cover";
 import { buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { requireUser } from "@/lib/auth";
+import { BADGES } from "@/lib/badges";
 import { getUserStats, listUserCourses } from "@/lib/data";
+import { getRewards } from "@/lib/rewards";
+import { SHEET_COURSE_SLUG } from "@/lib/sheet-paths";
 import { cn, formatDuration, formatRelative } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -14,9 +17,10 @@ export const metadata: Metadata = { title: "My learning" };
 
 export default async function DashboardPage() {
   const user = await requireUser("/dashboard");
-  const [courses, stats] = await Promise.all([
+  const [courses, stats, rewards] = await Promise.all([
     listUserCourses(user.id),
     getUserStats(user.id),
+    getRewards(user.id),
   ]);
 
   const byRecent = [...courses].sort(
@@ -98,6 +102,30 @@ export default async function DashboardPage() {
           </div>
         ))}
       </dl>
+
+      {rewards.streak.longest > 0 || rewards.earned.length > 0 ? (
+        <Link
+          href={`/courses/${SHEET_COURSE_SLUG}#rewards`}
+          className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line bg-white px-5 py-4 transition hover:border-brand/30"
+        >
+          <span className="flex items-center gap-2 text-sm font-bold text-ink">
+            <Flame
+              className={cn(
+                "size-4",
+                rewards.streak.activeToday ? "fill-marigold text-marigold" : "text-marigold",
+              )}
+            />
+            {rewards.streak.current > 0
+              ? `${rewards.streak.current}-day DSA streak`
+              : "Start a new DSA streak"}
+          </span>
+          <span className="text-xs text-ink-faint">
+            Best {rewards.streak.longest} {rewards.streak.longest === 1 ? "day" : "days"} ·{" "}
+            {rewards.earned.length} of {BADGES.length} badges
+          </span>
+          <ChevronRight className="ml-auto size-4 text-ink-faint" />
+        </Link>
+      ) : null}
 
       <section className="mt-12">
         <div className="flex items-center justify-between">

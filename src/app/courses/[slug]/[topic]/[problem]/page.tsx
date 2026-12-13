@@ -9,6 +9,7 @@ import { SheetVideo } from "@/components/sheet/sheet-video";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentUser } from "@/lib/auth";
+import { getRewards } from "@/lib/rewards";
 import { SHEET_COURSE_SLUG } from "@/lib/sheet-paths";
 import { getProblemPage, getSheetCourse, getSheetProgress, SHEET_HOME, sheetItemHref } from "@/lib/sheet";
 import { formatDate } from "@/lib/utils";
@@ -35,7 +36,9 @@ export default async function ProblemNotesPage({ params }: PageProps<"/courses/[
   const page = await getProblemPage(topicSlug, problemSlug);
   if (!page) notFound();
   const { problem, topic, step, notes, notesUpdatedAt, prev, next } = page;
-  const progress = user ? await getSheetProgress(user.id) : {};
+  const [progress, rewards] = user
+    ? await Promise.all([getSheetProgress(user.id), getRewards(user.id)])
+    : [{} as Awaited<ReturnType<typeof getSheetProgress>>, null];
   const href = sheetItemHref(topic.slug, problem.slug);
   const number = topic.problems.findIndex((p) => p.id === problem.id) + 1;
 
@@ -72,6 +75,7 @@ export default async function ProblemNotesPage({ params }: PageProps<"/courses/[
             signedIn={Boolean(user)}
             practiceUrl={problem.practiceUrl}
             returnTo={href}
+            initialStreak={rewards?.streak ?? null}
           />
         }
         video={
