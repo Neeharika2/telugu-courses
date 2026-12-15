@@ -1,14 +1,33 @@
-## The idea: change the array without a second array
+## The idea: two indexes, and a reason for every move
 
-Interviewers often add "**do it in place**": rearrange the array using only **O(1)** extra space. The tool for that is **two index variables** (pointers) moving through the same array.
+Many array and string questions don't need a second array or a hash map. **Two index variables** (pointers) walk the same data, and the whole solution is the **rule for moving them**. If you can say *why* a pointer moves, you can explain the solution in an interview.
 
-| Pattern | Pointers | Used for |
+> [!IMPORTANT]
+> A pointer move is a **proof**, not a guess. "This element can never be part of a better answer, so I discard it" is a reason. "Try everything" is not.
+
+The pattern comes in four shapes:
+
+| Shape | How the pointers move | Questions |
 | --- | --- | --- |
-| **Read / write** | `read` visits every element; `write` marks where the next kept element goes | remove duplicates, move zeroes, remove an element |
-| **Two ends** | `lo` from the left, `hi` from the right, moving towards each other | reverse, palindrome, rotate |
-| **From the back** | start at the last free slot and fill **backwards** | merging into an array that has empty space at the end |
+| **Both ends, towards each other** | compare the two ends, move the one that can't help | Valid Palindrome, Two Sum II, 3Sum, 4Sum, Container With Most Water, Trapping Rain Water |
+| **Read / write** | `read` visits everything; `write` marks the next slot to keep | Move Zeroes, Remove Duplicates |
+| **Three-way partition** | `low`, `mid`, `high` split the array into regions | Sort Colors |
+| **Find a spot, then fix the tail** | scan from the right, swap, reverse the rest | Next Permutation |
 
-## Step by step: the read / write pattern
+## Both ends on a sorted array
+
+In a **sorted** array, take the smallest (`left`) and the largest (`right`) value, and compare their sum with the target:
+
+```boxes
+title: Why each move is safe (sorted array, looking for a sum)
+sum too small = move left : rule : right is already the biggest partner left can get, so left can never reach the target
+sum too big = move right : rule : left is already the smallest partner right can get
+sum equal = found it : rule : record it, then move both to look for more
+```
+
+Each step throws away one value for good, so the scan is **O(n)**. 3Sum and 4Sum are this same scan inside one or two outer loops: fix the first values, then search the rest from both ends.
+
+## Read / write, step by step
 
 Say you must remove every `3` from `[3, 2, 2, 3]` and return how many elements are left.
 
@@ -46,7 +65,7 @@ return write;
 > [!IMPORTANT]
 > The rule that keeps this correct: **everything before `write` is finished**, and `write <= read` always. Because `write` never passes `read`, you never overwrite a value you haven't read yet.
 
-## The two-ends pattern: reverse in place
+## Reversing in place: both ends again
 
 ```code
 --- C++
@@ -84,6 +103,14 @@ def reverse_range(a, lo, hi):
 > Forgetting that the problem may only care about the **first k** elements. Whatever is left after index k doesn't matter, so don't waste time clearing it.
 
 ## Quick check
+
+```quiz
+On a sorted array, left + right is bigger than the target. Which pointer moves?
+- left
++ right
+- both
+> left is already the smallest value available, so pairing anything with the current right value is too big. right can never be part of an answer: move it.
+```
 
 ```quiz
 In the read / write pattern, which statement is always true?

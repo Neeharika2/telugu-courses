@@ -21,6 +21,11 @@ function priority(value: FormDataEntryValue | null) {
   return n === 1 || n === 2 || n === 3 ? n : 2;
 }
 
+function difficulty(value: FormDataEntryValue | null) {
+  const v = String(value ?? "");
+  return v === "easy" || v === "medium" || v === "hard" ? v : "";
+}
+
 /** Only web links are kept for "practice" buttons. */
 function practiceUrl(value: string) {
   return /^https:\/\/[^\s]+$/i.test(value) ? value.slice(0, 500) : "";
@@ -131,6 +136,7 @@ export async function saveSheetItemAction(formData: FormData) {
         practises = ${summary},
         source = ${text(formData, "source", 60)},
         priority = ${priority(formData.get("priority"))},
+        difficulty = ${difficulty(formData.get("difficulty"))},
         practice_url = ${practiceUrl(text(formData, "practiceUrl", 500))},
         notes_updated_at = case when notes is distinct from ${notes} then now() else notes_updated_at end,
         notes = ${notes}

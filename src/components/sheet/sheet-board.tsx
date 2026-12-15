@@ -20,7 +20,7 @@ import type { StreakSummary } from "@/lib/streak";
 import { setSheetProgressAction } from "@/lib/actions/sheet";
 import { SHEET_HOME, sheetItemHref } from "@/lib/sheet-paths";
 import { cn } from "@/lib/utils";
-import { PriorityChip } from "./priority-chip";
+import { DifficultyChip, PriorityChip } from "./priority-chip";
 import { ProgressRing } from "./progress-ring";
 import { RewardToast } from "./reward-toast";
 import { StreakPill } from "./streak-pill";
@@ -70,7 +70,7 @@ export function SheetBoard({
   const searching = query.trim().length > 0 || filter !== "all" || hideDone;
   const matches = (problem: (typeof allProblems)[number]) => {
     const q = query.trim().toLowerCase();
-    if (q && !`${problem.title} ${problem.practises} ${problem.source}`.toLowerCase().includes(q)) return false;
+    if (q && !`${problem.title} ${problem.practises} ${problem.source} ${problem.difficulty}`.toLowerCase().includes(q)) return false;
     if (filter === "revise" && !progress[problem.id]?.revise) return false;
     if (typeof filter === "number" && problem.priority !== filter) return false;
     if (hideDone && progress[problem.id]?.done) return false;
@@ -298,7 +298,7 @@ export function SheetBoard({
                             <div className="hidden grid-cols-[2.75rem_minmax(0,1fr)_6.5rem_5rem_4.5rem_4.5rem_3rem] items-center gap-2 border-b border-line bg-paper/70 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-ink-faint md:grid">
                               <span>Done</span>
                               <span>Problem</span>
-                              <span>Priority</span>
+                              <span>Level</span>
                               <span>Notes</span>
                               <span>Video</span>
                               <span>Practice</span>
@@ -343,7 +343,8 @@ export function SheetBoard({
 
                                   {/* Actions: a row on mobile, columns on desktop */}
                                   <span className="col-span-2 -mt-1 flex flex-wrap items-center gap-1.5 pl-[3.25rem] md:contents md:mt-0 md:pl-0">
-                                    <span className="md:block">
+                                    <span className="flex items-center gap-1.5 md:flex-col md:items-start md:gap-1">
+                                      <DifficultyChip difficulty={problem.difficulty} />
                                       <PriorityChip priority={problem.priority} />
                                     </span>
                                     <span>

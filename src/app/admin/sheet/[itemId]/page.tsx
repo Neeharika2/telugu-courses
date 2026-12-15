@@ -110,6 +110,15 @@ export default async function AdminSheetItemPage({ params, searchParams }: PageP
           {!isTopic ? (
             <>
               <div className="flex flex-col gap-1.5">
+                <Label htmlFor="difficulty">Difficulty</Label>
+                <Select id="difficulty" name="difficulty" defaultValue={item.difficulty}>
+                  <option value="">None (basics)</option>
+                  <option value="easy">Easy</option>
+                  <option value="medium">Medium</option>
+                  <option value="hard">Hard</option>
+                </Select>
+              </div>
+              <div className="flex flex-col gap-1.5">
                 <Label htmlFor="source">Source</Label>
                 <Input id="source" name="source" defaultValue={item.source} maxLength={60} placeholder="e.g. LC 412" />
               </div>

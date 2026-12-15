@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { BookOpen } from "lucide-react";
 import { NotesShell } from "@/components/sheet/notes-shell";
-import { PriorityChip } from "@/components/sheet/priority-chip";
+import { DifficultyChip, PriorityChip } from "@/components/sheet/priority-chip";
 import { ProblemActions } from "@/components/sheet/problem-actions";
 import { SheetVideo } from "@/components/sheet/sheet-video";
 import { SiteFooter } from "@/components/site-footer";
@@ -55,6 +55,7 @@ export default async function ProblemNotesPage({ params }: PageProps<"/courses/[
             <span className="rounded-md bg-night px-2 py-0.5 font-mono text-xs font-bold text-white">
               {step.position}.{topic.position} · Q{number}
             </span>
+            <DifficultyChip difficulty={problem.difficulty} />
             <PriorityChip priority={problem.priority} />
             {problem.source ? <span className="text-xs font-semibold text-ink-faint">{problem.source}</span> : null}
           </span>

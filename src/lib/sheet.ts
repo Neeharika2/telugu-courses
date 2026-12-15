@@ -10,6 +10,9 @@ import { SHEET_COURSE_SLUG } from "./sheet-paths";
 
 export type SheetPriority = 1 | 2 | 3;
 
+/** Interview problems are easy / medium / hard; the basics have none (""). */
+export type SheetDifficulty = "" | "easy" | "medium" | "hard";
+
 export const PRIORITY_LABEL: Record<SheetPriority, string> = {
   3: "Must do",
   2: "Important",
@@ -24,6 +27,7 @@ export interface SheetProblem {
   practises: string;
   source: string;
   priority: SheetPriority;
+  difficulty: SheetDifficulty;
   practiceUrl: string;
   position: number;
   hasNotes: boolean;
@@ -64,6 +68,7 @@ export interface SheetItemDetail {
   summary: string;
   source: string;
   priority: SheetPriority;
+  difficulty: SheetDifficulty;
   practiceUrl: string;
   notes: string;
   notesUpdatedAt: string | null;
@@ -96,7 +101,7 @@ export async function getSheet(): Promise<SheetStep[]> {
         video_duration_sec
       from sheet_topics order by position, title`,
     sql<SheetProblem[]>`
-      select id, topic_id, slug, title, practises, source, priority, practice_url,
+      select id, topic_id, slug, title, practises, source, priority, difficulty, practice_url,
         position, notes <> '' as has_notes, video_key is not null as has_video,
         video_duration_sec
       from sheet_problems order by position, title`,
@@ -186,7 +191,7 @@ export async function getSheetItem(id: string): Promise<SheetItemDetail | null> 
     kind === "topic"
       ? await sql<SheetItemDetail[]>`
           select 'topic' as kind, t.id, t.slug, t.title, t.summary, '' as source,
-            t.priority, '' as practice_url, t.notes, t.notes_updated_at,
+            t.priority, '' as difficulty, '' as practice_url, t.notes, t.notes_updated_at,
             t.video_name, t.video_size, t.video_duration_sec, t.video_uploaded_at,
             t.video_key is not null as has_video,
             t.slug as topic_slug, t.title as topic_title, s.title as step_title
@@ -194,7 +199,7 @@ export async function getSheetItem(id: string): Promise<SheetItemDetail | null> 
           where t.id = ${id}`
       : await sql<SheetItemDetail[]>`
           select 'problem' as kind, p.id, p.slug, p.title, p.practises as summary,
-            p.source, p.priority, p.practice_url, p.notes, p.notes_updated_at,
+            p.source, p.priority, p.difficulty, p.practice_url, p.notes, p.notes_updated_at,
             p.video_name, p.video_size, p.video_duration_sec, p.video_uploaded_at,
             p.video_key is not null as has_video,
             t.slug as topic_slug, t.title as topic_title, s.title as step_title

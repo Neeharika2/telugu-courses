@@ -51,6 +51,24 @@ Now the sum of **any range** `nums[l..r]` is one subtraction:
 
 The subarray-sum questions use **both**: walk the array keeping a running prefix sum, and store the prefix sums you've seen in a hash map. A subarray ending here has sum k exactly when an **earlier** prefix sum equals `current − k`.
 
+## What to store: the whole pattern in one table
+
+Every question in this pattern is "walk once, and keep a map of what you've seen". Only the **key** and the **value** change:
+
+| Question | Key | Value | Ask at each step |
+| --- | --- | --- | --- |
+| Contains Duplicate | the number | (just a set) | is it already in the set? |
+| Two Sum | the number | its index | is `target − x` in the map? |
+| Group Anagrams | the sorted word | the words with that key | add the word to its group |
+| Longest Consecutive Sequence | the number | (just a set) | is `x − 1` missing? then x starts a run |
+| Subarray Sum Equals K | prefix sum | how many times seen | how many earlier prefixes equal `sum − k`? |
+| Count Subarrays with XOR K | prefix XOR | how many times seen | how many earlier prefixes equal `xor ^ k`? |
+| Contiguous Array | prefix sum of ±1 | **first** index seen | same sum seen before? that stretch is balanced |
+| Continuous Subarray Sum | prefix sum mod k | **first** index seen | same remainder at least 2 steps back? |
+
+> [!TIP]
+> "**How many** subarrays" → store **counts**. "**Longest** subarray" → store the **first** index where each key appeared, and never overwrite it.
+
 ## Common mistakes
 
 > [!MISTAKE]

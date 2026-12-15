@@ -864,383 +864,2241 @@
       ]
     },
     {
-      "slug": "arrays",
-      "title": "Arrays",
-      "subtitle": "The most-asked interview topic: single passes, in-place pointers, counting tricks, hashing, prefix sums, Kadane, intervals and matrices.",
+      "slug": "patterns",
+      "title": "DSA patterns",
+      "subtitle": "25 interview patterns, each with a clear idea and the questions that use it.",
       "topics": [
         {
-          "slug": "array-single-pass",
-          "title": "Single pass: largest, sorted, streaks",
+          "slug": "hashing-and-prefix-sums",
+          "title": "Hashing & prefix sums",
           "priority": 3,
-          "summary": "Walk the array once and keep a few variables up to date: the best so far, the second best, the current streak, or whether an order rule has broken.",
+          "summary": "When to use: Complement lookup, frequency counting, prefix sums and prefix XOR.",
           "problems": [
-            {
-              "slug": "second-largest-element",
-              "title": "Second largest element",
-              "practises": "tracking the best two in one pass",
-              "source": "GFG",
-              "priority": 3,
-              "practiceUrl": "https://www.geeksforgeeks.org/problems/second-largest3735/1"
-            },
-            {
-              "slug": "check-if-array-is-sorted-and-rotated",
-              "title": "Check if Array Is Sorted and Rotated",
-              "practises": "counting breaks in the order",
-              "source": "LC 1752",
-              "priority": 1,
-              "practiceUrl": "https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/"
-            },
-            {
-              "slug": "max-consecutive-ones",
-              "title": "Max Consecutive Ones",
-              "practises": "a running streak and a best streak",
-              "source": "LC 485",
-              "priority": 2,
-              "practiceUrl": "https://leetcode.com/problems/max-consecutive-ones/"
-            },
-            {
-              "slug": "leaders-in-an-array",
-              "title": "Leaders in an Array",
-              "practises": "scanning from the right",
-              "source": "GFG",
-              "priority": 1,
-              "practiceUrl": "https://www.geeksforgeeks.org/problems/leaders-in-an-array-1587115620/1"
-            },
-            {
-              "slug": "third-maximum-number",
-              "title": "Third Maximum Number",
-              "practises": "the top three distinct values",
-              "source": "LC 414",
-              "priority": 1,
-              "practiceUrl": "https://leetcode.com/problems/third-maximum-number/"
-            }
-          ]
-        },
-        {
-          "slug": "array-in-place-two-pointers",
-          "title": "In-place changes with two pointers",
-          "priority": 3,
-          "summary": "Rearrange an array without a second array: one pointer reads, another writes. Removing duplicates, moving zeroes, rotating, and merging from the back.",
-          "problems": [
-            {
-              "slug": "remove-duplicates-from-sorted-array",
-              "title": "Remove Duplicates from Sorted Array",
-              "practises": "a read pointer and a write pointer",
-              "source": "LC 26",
-              "priority": 2,
-              "practiceUrl": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/"
-            },
-            {
-              "slug": "move-zeroes",
-              "title": "Move Zeroes",
-              "practises": "keeping order while compacting",
-              "source": "LC 283",
-              "priority": 1,
-              "practiceUrl": "https://leetcode.com/problems/move-zeroes/"
-            },
-            {
-              "slug": "merge-sorted-array",
-              "title": "Merge Sorted Array",
-              "practises": "filling from the back",
-              "source": "LC 88",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/merge-sorted-array/"
-            },
-            {
-              "slug": "rotate-array",
-              "title": "Rotate Array",
-              "practises": "the three-reversal trick",
-              "source": "LC 189",
-              "priority": 1,
-              "practiceUrl": "https://leetcode.com/problems/rotate-array/"
-            },
-            {
-              "slug": "rearrange-array-elements-by-sign",
-              "title": "Rearrange Array Elements by Sign",
-              "practises": "writing to even and odd slots",
-              "source": "LC 2149",
-              "priority": 1,
-              "practiceUrl": "https://leetcode.com/problems/rearrange-array-elements-by-sign/"
-            }
-          ]
-        },
-        {
-          "slug": "array-counting-tricks",
-          "title": "Counting tricks: sums, XOR, sets and votes",
-          "priority": 3,
-          "summary": "Find the missing, single, repeated or majority value with maths instead of nested loops: the sum formula, XOR cancelling, a set, the cycle trick and Boyer-Moore voting.",
-          "problems": [
-            {
-              "slug": "missing-number",
-              "title": "Missing Number",
-              "practises": "the sum formula and XOR",
-              "source": "LC 268",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/missing-number/"
-            },
-            {
-              "slug": "single-number",
-              "title": "Single Number",
-              "practises": "XOR cancels pairs",
-              "source": "LC 136",
-              "priority": 2,
-              "practiceUrl": "https://leetcode.com/problems/single-number/"
-            },
             {
               "slug": "contains-duplicate",
               "title": "Contains Duplicate",
-              "practises": "a set of values already seen",
+              "difficulty": "easy",
+              "practises": "a seen-before set",
               "source": "LC 217",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/contains-duplicate/"
+              "practiceUrl": "https://leetcode.com/problems/contains-duplicate/",
+              "priority": 3
+            },
+            {
+              "slug": "two-sum",
+              "title": "Two Sum",
+              "difficulty": "easy",
+              "practises": "complement lookup in a hash map",
+              "source": "LC 1",
+              "practiceUrl": "https://leetcode.com/problems/two-sum/",
+              "priority": 3
             },
             {
               "slug": "majority-element",
               "title": "Majority Element",
-              "practises": "Boyer-Moore voting",
+              "difficulty": "easy",
+              "practises": "frequency counting, then Boyer–Moore voting",
               "source": "LC 169",
-              "priority": 2,
-              "practiceUrl": "https://leetcode.com/problems/majority-element/"
+              "practiceUrl": "https://leetcode.com/problems/majority-element/",
+              "priority": 3
             },
             {
-              "slug": "majority-element-ii",
-              "title": "Majority Element II",
-              "practises": "voting with two candidates",
-              "source": "LC 229",
-              "priority": 2,
-              "practiceUrl": "https://leetcode.com/problems/majority-element-ii/"
-            },
-            {
-              "slug": "find-the-duplicate-number",
-              "title": "Find the Duplicate Number",
-              "practises": "an array as a linked list (Floyd's cycle)",
-              "source": "LC 287",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/find-the-duplicate-number/"
-            }
-          ]
-        },
-        {
-          "slug": "array-hashing-prefix-sums",
-          "title": "Hash maps and prefix sums",
-          "priority": 3,
-          "summary": "Remember what you have seen in a hash map, and turn any range sum into one subtraction with prefix sums. Together they solve Two Sum and the subarray-sum family.",
-          "problems": [
-            {
-              "slug": "two-sum",
-              "title": "Two Sum",
-              "practises": "a hash map of values already seen",
-              "source": "LC 1",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/two-sum/"
-            },
-            {
-              "slug": "range-sum-query-immutable",
-              "title": "Range Sum Query - Immutable",
-              "practises": "prefix sums",
-              "source": "LC 303",
-              "priority": 1,
-              "practiceUrl": "https://leetcode.com/problems/range-sum-query-immutable/"
-            },
-            {
-              "slug": "subarray-sum-equals-k",
-              "title": "Subarray Sum Equals K",
-              "practises": "prefix sums + a hash map of counts",
-              "source": "LC 560",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/subarray-sum-equals-k/"
-            },
-            {
-              "slug": "longest-subarray-with-sum-k",
-              "title": "Longest Subarray with Sum K",
-              "practises": "prefix sums + first position seen",
-              "source": "GFG",
-              "priority": 1,
-              "practiceUrl": "https://www.geeksforgeeks.org/problems/longest-sub-array-with-sum-k0809/1"
-            }
-          ]
-        },
-        {
-          "slug": "array-kadane-running-best",
-          "title": "Kadane's algorithm and the running best",
-          "priority": 3,
-          "summary": "Decide at each index whether to extend what you have or start fresh, and keep the best answer so far. Maximum subarray, stock profit, maximum product and product-except-self.",
-          "problems": [
-            {
-              "slug": "maximum-subarray",
-              "title": "Maximum Subarray",
-              "practises": "Kadane's algorithm",
-              "source": "LC 53",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/maximum-subarray/"
-            },
-            {
-              "slug": "best-time-to-buy-and-sell-stock",
-              "title": "Best Time to Buy and Sell Stock",
-              "practises": "the cheapest price so far",
-              "source": "LC 121",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
-            },
-            {
-              "slug": "maximum-product-subarray",
-              "title": "Maximum Product Subarray",
-              "practises": "tracking both the max and the min",
-              "source": "LC 152",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/maximum-product-subarray/"
+              "slug": "group-anagrams",
+              "title": "Group Anagrams",
+              "difficulty": "medium",
+              "practises": "a canonical key for each group",
+              "source": "LC 49",
+              "practiceUrl": "https://leetcode.com/problems/group-anagrams/",
+              "priority": 3
             },
             {
               "slug": "product-of-array-except-self",
               "title": "Product of Array Except Self",
+              "difficulty": "medium",
               "practises": "prefix and suffix products",
               "source": "LC 238",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/product-of-array-except-self/"
+              "practiceUrl": "https://leetcode.com/problems/product-of-array-except-self/",
+              "priority": 3
+            },
+            {
+              "slug": "longest-consecutive-sequence",
+              "title": "Longest Consecutive Sequence",
+              "difficulty": "medium",
+              "practises": "set lookups, counting only from sequence starts",
+              "source": "LC 128",
+              "practiceUrl": "https://leetcode.com/problems/longest-consecutive-sequence/",
+              "priority": 3
+            },
+            {
+              "slug": "subarray-sum-equals-k",
+              "title": "Subarray Sum Equals K",
+              "difficulty": "medium",
+              "practises": "prefix sum + count map",
+              "source": "LC 560",
+              "practiceUrl": "https://leetcode.com/problems/subarray-sum-equals-k/",
+              "priority": 3
+            },
+            {
+              "slug": "count-subarrays-with-given-xor-k",
+              "title": "Count Subarrays with Given XOR K",
+              "difficulty": "medium",
+              "practises": "prefix XOR + count map",
+              "source": "GFG",
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/count-subarray-with-given-xor/1",
+              "priority": 2
+            },
+            {
+              "slug": "contiguous-array",
+              "title": "Contiguous Array",
+              "difficulty": "medium",
+              "practises": "prefix sum of +1 / −1, first index map",
+              "source": "LC 525",
+              "practiceUrl": "https://leetcode.com/problems/contiguous-array/",
+              "priority": 2
+            },
+            {
+              "slug": "continuous-subarray-sum",
+              "title": "Continuous Subarray Sum",
+              "difficulty": "medium",
+              "practises": "prefix sums modulo k",
+              "source": "LC 523",
+              "practiceUrl": "https://leetcode.com/problems/continuous-subarray-sum/",
+              "priority": 2
             }
           ]
         },
         {
-          "slug": "array-partition-permutation",
-          "title": "Partitioning and next permutation",
+          "slug": "two-pointers",
+          "title": "Two pointers",
           "priority": 3,
-          "summary": "Split an array into regions with pointers (the Dutch national flag), and find the next arrangement in dictionary order with one scan from the right.",
+          "summary": "When to use: Sorted arrays, in-place partitioning and moving two boundaries towards each other.",
           "problems": [
             {
+              "slug": "valid-palindrome",
+              "title": "Valid Palindrome",
+              "difficulty": "easy",
+              "practises": "pointers from both ends, skipping symbols",
+              "source": "LC 125",
+              "practiceUrl": "https://leetcode.com/problems/valid-palindrome/",
+              "priority": 3
+            },
+            {
+              "slug": "move-zeroes",
+              "title": "Move Zeroes",
+              "difficulty": "easy",
+              "practises": "read / write pointers",
+              "source": "LC 283",
+              "practiceUrl": "https://leetcode.com/problems/move-zeroes/",
+              "priority": 3
+            },
+            {
+              "slug": "remove-duplicates-from-sorted-array",
+              "title": "Remove Duplicates from Sorted Array",
+              "difficulty": "easy",
+              "practises": "read / write pointers on a sorted array",
+              "source": "LC 26",
+              "practiceUrl": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/",
+              "priority": 3
+            },
+            {
+              "slug": "two-sum-ii-input-array-is-sorted",
+              "title": "Two Sum II",
+              "difficulty": "medium",
+              "practises": "pointers from both ends on a sorted array",
+              "source": "LC 167",
+              "practiceUrl": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+              "priority": 3
+            },
+            {
               "slug": "sort-colors",
-              "title": "Sort Colors (0s, 1s and 2s)",
-              "practises": "three pointers: the Dutch national flag",
+              "title": "Sort Colors",
+              "difficulty": "medium",
+              "practises": "three-way partition (Dutch flag)",
               "source": "LC 75",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/sort-colors/"
+              "practiceUrl": "https://leetcode.com/problems/sort-colors/",
+              "priority": 3
+            },
+            {
+              "slug": "3sum",
+              "title": "3Sum",
+              "difficulty": "medium",
+              "practises": "sort, fix one, two pointers for the rest",
+              "source": "LC 15",
+              "practiceUrl": "https://leetcode.com/problems/3sum/",
+              "priority": 3
+            },
+            {
+              "slug": "4sum",
+              "title": "4Sum",
+              "difficulty": "medium",
+              "practises": "two fixed loops + two pointers",
+              "source": "LC 18",
+              "practiceUrl": "https://leetcode.com/problems/4sum/",
+              "priority": 2
+            },
+            {
+              "slug": "container-with-most-water",
+              "title": "Container With Most Water",
+              "difficulty": "medium",
+              "practises": "move the shorter wall",
+              "source": "LC 11",
+              "practiceUrl": "https://leetcode.com/problems/container-with-most-water/",
+              "priority": 3
             },
             {
               "slug": "next-permutation",
               "title": "Next Permutation",
-              "practises": "scan from the right, swap, reverse",
+              "difficulty": "medium",
+              "practises": "pivot, swap, reverse the tail",
               "source": "LC 31",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/next-permutation/"
-            }
-          ]
-        },
-        {
-          "slug": "array-binary-search",
-          "title": "Binary search on a sorted array",
-          "priority": 2,
-          "summary": "Halve the search range at every step: O(log n) instead of O(n). The loop condition, the middle index and the off-by-one traps.",
-          "problems": [
-            {
-              "slug": "binary-search",
-              "title": "Binary Search",
-              "practises": "halving the range",
-              "source": "LC 704",
-              "priority": 2,
-              "practiceUrl": "https://leetcode.com/problems/binary-search/"
-            }
-          ]
-        },
-        {
-          "slug": "array-intervals",
-          "title": "Intervals",
-          "priority": 3,
-          "summary": "Sort intervals by their start, then walk once: each interval either overlaps the last one you kept or starts a new one.",
-          "problems": [
-            {
-              "slug": "merge-intervals",
-              "title": "Merge Intervals",
-              "practises": "sort by start, then merge in one pass",
-              "source": "LC 56",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/merge-intervals/"
-            }
-          ]
-        },
-        {
-          "slug": "array-matrix",
-          "title": "2D arrays (matrices)",
-          "priority": 3,
-          "summary": "Rows and columns: indexing grid[r][c], walking row by row, and three interview classics: setting zeroes, rotating by 90 degrees and reading in a spiral.",
-          "problems": [
-            {
-              "slug": "set-matrix-zeroes",
-              "title": "Set Matrix Zeroes",
-              "practises": "marking rows and columns",
-              "source": "LC 73",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/set-matrix-zeroes/"
-            },
-            {
-              "slug": "rotate-image",
-              "title": "Rotate Image",
-              "practises": "transpose, then reverse each row",
-              "source": "LC 48",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/rotate-image/"
-            },
-            {
-              "slug": "spiral-matrix",
-              "title": "Spiral Matrix",
-              "practises": "four shrinking boundaries",
-              "source": "LC 54",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/spiral-matrix/"
-            }
-          ]
-        },
-        {
-          "slug": "array-merge-sort-counting",
-          "title": "Counting pairs with merge sort",
-          "priority": 2,
-          "summary": "Count pairs (i < j) that break an order rule in O(n log n): while merge sort joins two sorted halves, whole groups of pairs can be counted at once.",
-          "problems": [
-            {
-              "slug": "count-inversions",
-              "title": "Count Inversions",
-              "practises": "counting during the merge step",
-              "source": "GFG",
-              "priority": 2,
-              "practiceUrl": "https://www.geeksforgeeks.org/problems/inversion-of-array-1587115620/1"
-            },
-            {
-              "slug": "reverse-pairs",
-              "title": "Reverse Pairs",
-              "practises": "a count pass before each merge",
-              "source": "LC 493",
-              "priority": 2,
-              "practiceUrl": "https://leetcode.com/problems/reverse-pairs/"
-            }
-          ]
-        },
-        {
-          "slug": "array-two-pointers-interview",
-          "title": "Interview classics: two pointers and windows",
-          "priority": 3,
-          "summary": "Three of the most-repeated company questions: move the shorter line, trap rain above every bar, and grow a window that never repeats a character. One idea — a pointer moves only when you can prove it is safe.",
-          "problems": [
-            {
-              "slug": "container-with-most-water",
-              "title": "Container With Most Water",
-              "practises": "two pointers from both ends, discarding the shorter line",
-              "source": "LC 11",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/container-with-most-water/"
+              "practiceUrl": "https://leetcode.com/problems/next-permutation/",
+              "priority": 2
             },
             {
               "slug": "trapping-rain-water",
               "title": "Trapping Rain Water",
-              "practises": "left and right maximum walls",
+              "difficulty": "hard",
+              "practises": "left max and right max from both ends",
               "source": "LC 42",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/trapping-rain-water/"
+              "practiceUrl": "https://leetcode.com/problems/trapping-rain-water/",
+              "priority": 3
+            }
+          ]
+        },
+        {
+          "slug": "sliding-window",
+          "title": "Sliding window",
+          "priority": 3,
+          "summary": "When to use: Fixed and variable windows over contiguous subarrays or substrings with a frequency constraint.",
+          "problems": [
+            {
+              "slug": "maximum-average-subarray-i",
+              "title": "Maximum Average Subarray I",
+              "difficulty": "easy",
+              "practises": "fixed window: add one, drop one",
+              "source": "LC 643",
+              "practiceUrl": "https://leetcode.com/problems/maximum-average-subarray-i/",
+              "priority": 2
+            },
+            {
+              "slug": "maximum-number-of-vowels-in-a-substring-of-given-length",
+              "title": "Maximum Number of Vowels in a Substring of Given Length",
+              "difficulty": "medium",
+              "practises": "fixed window with a running count",
+              "source": "LC 1456",
+              "practiceUrl": "https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/",
+              "priority": 2
             },
             {
               "slug": "longest-substring-without-repeating-characters",
               "title": "Longest Substring Without Repeating Characters",
-              "practises": "a sliding window with a last-seen map",
+              "difficulty": "medium",
+              "practises": "variable window with a last-seen map",
               "source": "LC 3",
-              "priority": 3,
-              "practiceUrl": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+              "practiceUrl": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+              "priority": 3
+            },
+            {
+              "slug": "longest-repeating-character-replacement",
+              "title": "Longest Repeating Character Replacement",
+              "difficulty": "medium",
+              "practises": "window length − top frequency ≤ k",
+              "source": "LC 424",
+              "practiceUrl": "https://leetcode.com/problems/longest-repeating-character-replacement/",
+              "priority": 3
+            },
+            {
+              "slug": "max-consecutive-ones-iii",
+              "title": "Max Consecutive Ones III",
+              "difficulty": "medium",
+              "practises": "window with at most k zeros",
+              "source": "LC 1004",
+              "practiceUrl": "https://leetcode.com/problems/max-consecutive-ones-iii/",
+              "priority": 3
+            },
+            {
+              "slug": "fruit-into-baskets",
+              "title": "Fruit Into Baskets",
+              "difficulty": "medium",
+              "practises": "window with at most 2 distinct values",
+              "source": "LC 904",
+              "practiceUrl": "https://leetcode.com/problems/fruit-into-baskets/",
+              "priority": 2
+            },
+            {
+              "slug": "permutation-in-string",
+              "title": "Permutation in String",
+              "difficulty": "medium",
+              "practises": "fixed window, matching counts",
+              "source": "LC 567",
+              "practiceUrl": "https://leetcode.com/problems/permutation-in-string/",
+              "priority": 3
+            },
+            {
+              "slug": "find-all-anagrams-in-a-string",
+              "title": "Find All Anagrams in a String",
+              "difficulty": "medium",
+              "practises": "fixed window, record every match",
+              "source": "LC 438",
+              "practiceUrl": "https://leetcode.com/problems/find-all-anagrams-in-a-string/",
+              "priority": 2
+            },
+            {
+              "slug": "subarrays-with-k-different-integers",
+              "title": "Subarrays with K Different Integers",
+              "difficulty": "hard",
+              "practises": "exactly k = at most k − at most (k − 1)",
+              "source": "LC 992",
+              "practiceUrl": "https://leetcode.com/problems/subarrays-with-k-different-integers/",
+              "priority": 2
+            },
+            {
+              "slug": "minimum-window-substring",
+              "title": "Minimum Window Substring",
+              "difficulty": "hard",
+              "practises": "grow until valid, shrink while valid",
+              "source": "LC 76",
+              "practiceUrl": "https://leetcode.com/problems/minimum-window-substring/",
+              "priority": 3
+            }
+          ]
+        },
+        {
+          "slug": "kadane-and-running-state",
+          "title": "Kadane's algorithm & running state",
+          "priority": 3,
+          "summary": "When to use: Best contiguous sum or product, and keeping a running best while scanning once.",
+          "problems": [
+            {
+              "slug": "best-time-to-buy-and-sell-stock",
+              "title": "Best Time to Buy and Sell Stock",
+              "difficulty": "easy",
+              "practises": "running minimum",
+              "source": "LC 121",
+              "practiceUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+              "priority": 3
+            },
+            {
+              "slug": "maximum-subarray",
+              "title": "Maximum Subarray",
+              "difficulty": "medium",
+              "practises": "Kadane: extend or start again",
+              "source": "LC 53",
+              "practiceUrl": "https://leetcode.com/problems/maximum-subarray/",
+              "priority": 3
+            },
+            {
+              "slug": "maximum-product-subarray",
+              "title": "Maximum Product Subarray",
+              "difficulty": "medium",
+              "practises": "track both max and min",
+              "source": "LC 152",
+              "practiceUrl": "https://leetcode.com/problems/maximum-product-subarray/",
+              "priority": 3
+            },
+            {
+              "slug": "maximum-sum-circular-subarray",
+              "title": "Maximum Sum Circular Subarray",
+              "difficulty": "medium",
+              "practises": "total − minimum subarray",
+              "source": "LC 918",
+              "practiceUrl": "https://leetcode.com/problems/maximum-sum-circular-subarray/",
+              "priority": 2
+            },
+            {
+              "slug": "maximum-absolute-sum-of-any-subarray",
+              "title": "Maximum Absolute Sum of Any Subarray",
+              "difficulty": "medium",
+              "practises": "Kadane for max and for min",
+              "source": "LC 1749",
+              "practiceUrl": "https://leetcode.com/problems/maximum-absolute-sum-of-any-subarray/",
+              "priority": 2
+            },
+            {
+              "slug": "maximum-subarray-sum-with-one-deletion",
+              "title": "Maximum Subarray Sum with One Deletion",
+              "difficulty": "medium",
+              "practises": "two running states: deleted or not",
+              "source": "LC 1186",
+              "practiceUrl": "https://leetcode.com/problems/maximum-subarray-sum-with-one-deletion/",
+              "priority": 2
+            },
+            {
+              "slug": "maximum-sum-rectangle",
+              "title": "Maximum Sum Rectangle in a 2D Matrix",
+              "difficulty": "hard",
+              "practises": "fix two rows, Kadane on column sums",
+              "source": "GFG",
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/maximum-sum-rectangle2948/1",
+              "priority": 2
+            },
+            {
+              "slug": "max-sum-of-rectangle-no-larger-than-k",
+              "title": "Max Sum of Rectangle No Larger Than K",
+              "difficulty": "hard",
+              "practises": "column sums + sorted prefix set",
+              "source": "LC 363",
+              "practiceUrl": "https://leetcode.com/problems/max-sum-of-rectangle-no-larger-than-k/",
+              "priority": 1
+            }
+          ]
+        },
+        {
+          "slug": "matrix-manipulation",
+          "title": "Matrix manipulation",
+          "priority": 2,
+          "summary": "When to use: Walking a grid, rotating and transforming it in place, and simulating boundaries.",
+          "problems": [
+            {
+              "slug": "transpose-matrix",
+              "title": "Transpose Matrix",
+              "difficulty": "easy",
+              "practises": "(r, c) becomes (c, r)",
+              "source": "LC 867",
+              "practiceUrl": "https://leetcode.com/problems/transpose-matrix/",
+              "priority": 2
+            },
+            {
+              "slug": "reshape-the-matrix",
+              "title": "Reshape the Matrix",
+              "difficulty": "easy",
+              "practises": "row-major index arithmetic",
+              "source": "LC 566",
+              "practiceUrl": "https://leetcode.com/problems/reshape-the-matrix/",
+              "priority": 2
+            },
+            {
+              "slug": "matrix-diagonal-sum",
+              "title": "Matrix Diagonal Sum",
+              "difficulty": "easy",
+              "practises": "both diagonals, centre once",
+              "source": "LC 1572",
+              "practiceUrl": "https://leetcode.com/problems/matrix-diagonal-sum/",
+              "priority": 2
+            },
+            {
+              "slug": "rotate-image",
+              "title": "Rotate Image",
+              "difficulty": "medium",
+              "practises": "transpose, then reverse each row",
+              "source": "LC 48",
+              "practiceUrl": "https://leetcode.com/problems/rotate-image/",
+              "priority": 3
+            },
+            {
+              "slug": "spiral-matrix",
+              "title": "Spiral Matrix",
+              "difficulty": "medium",
+              "practises": "four shrinking boundaries",
+              "source": "LC 54",
+              "practiceUrl": "https://leetcode.com/problems/spiral-matrix/",
+              "priority": 3
+            },
+            {
+              "slug": "spiral-matrix-ii",
+              "title": "Spiral Matrix II",
+              "difficulty": "medium",
+              "practises": "four boundaries, writing instead of reading",
+              "source": "LC 59",
+              "practiceUrl": "https://leetcode.com/problems/spiral-matrix-ii/",
+              "priority": 2
+            },
+            {
+              "slug": "set-matrix-zeroes",
+              "title": "Set Matrix Zeroes",
+              "difficulty": "medium",
+              "practises": "mark first, change after",
+              "source": "LC 73",
+              "practiceUrl": "https://leetcode.com/problems/set-matrix-zeroes/",
+              "priority": 3
+            },
+            {
+              "slug": "search-a-2d-matrix-ii",
+              "title": "Search a 2D Matrix II",
+              "difficulty": "medium",
+              "practises": "staircase search from a corner",
+              "source": "LC 240",
+              "practiceUrl": "https://leetcode.com/problems/search-a-2d-matrix-ii/",
+              "priority": 3
+            },
+            {
+              "slug": "game-of-life",
+              "title": "Game of Life",
+              "difficulty": "medium",
+              "practises": "in-place update with extra states",
+              "source": "LC 289",
+              "practiceUrl": "https://leetcode.com/problems/game-of-life/",
+              "priority": 2
+            }
+          ]
+        },
+        {
+          "slug": "merge-intervals",
+          "title": "Merge intervals",
+          "priority": 3,
+          "summary": "When to use: Overlapping ranges, scheduling, and choosing among intervals.",
+          "problems": [
+            {
+              "slug": "summary-ranges",
+              "title": "Summary Ranges",
+              "difficulty": "easy",
+              "practises": "group consecutive runs",
+              "source": "LC 228",
+              "practiceUrl": "https://leetcode.com/problems/summary-ranges/",
+              "priority": 2
+            },
+            {
+              "slug": "meeting-rooms",
+              "title": "Meeting Rooms",
+              "difficulty": "easy",
+              "practises": "sort by start, check neighbours",
+              "source": "LC 252 · GFG",
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/attend-all-meetings/1",
+              "priority": 2
+            },
+            {
+              "slug": "merge-intervals",
+              "title": "Merge Intervals",
+              "difficulty": "medium",
+              "practises": "sort by start, extend or start a group",
+              "source": "LC 56",
+              "practiceUrl": "https://leetcode.com/problems/merge-intervals/",
+              "priority": 3
+            },
+            {
+              "slug": "insert-interval",
+              "title": "Insert Interval",
+              "difficulty": "medium",
+              "practises": "before, overlapping, after",
+              "source": "LC 57",
+              "practiceUrl": "https://leetcode.com/problems/insert-interval/",
+              "priority": 3
+            },
+            {
+              "slug": "non-overlapping-intervals",
+              "title": "Non-overlapping Intervals",
+              "difficulty": "medium",
+              "practises": "sort by end, keep the earliest finisher",
+              "source": "LC 435",
+              "practiceUrl": "https://leetcode.com/problems/non-overlapping-intervals/",
+              "priority": 3
+            },
+            {
+              "slug": "minimum-platforms",
+              "title": "Minimum Platforms / Meeting Rooms II",
+              "difficulty": "medium",
+              "practises": "sorted starts and ends, count what's open",
+              "source": "GFG · LC 253",
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/minimum-platforms-1587115620/1",
+              "priority": 3
+            },
+            {
+              "slug": "interval-list-intersections",
+              "title": "Interval List Intersections",
+              "difficulty": "medium",
+              "practises": "two pointers over two lists",
+              "source": "LC 986",
+              "practiceUrl": "https://leetcode.com/problems/interval-list-intersections/",
+              "priority": 2
+            },
+            {
+              "slug": "minimum-number-of-arrows-to-burst-balloons",
+              "title": "Minimum Number of Arrows to Burst Balloons",
+              "difficulty": "medium",
+              "practises": "sort by end, shoot at the end",
+              "source": "LC 452",
+              "practiceUrl": "https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/",
+              "priority": 2
+            },
+            {
+              "slug": "minimum-interval-to-include-each-query",
+              "title": "Minimum Interval to Include Each Query",
+              "difficulty": "hard",
+              "practises": "sorted queries + min-heap",
+              "source": "LC 1851",
+              "practiceUrl": "https://leetcode.com/problems/minimum-interval-to-include-each-query/",
+              "priority": 1
+            }
+          ]
+        },
+        {
+          "slug": "cyclic-sort",
+          "title": "Cyclic sort & in-place marking",
+          "priority": 2,
+          "summary": "When to use: Values in a known range 1..n (or 0..n): put each value at its own index, or mark seen indexes.",
+          "problems": [
+            {
+              "slug": "missing-number",
+              "title": "Missing Number",
+              "difficulty": "easy",
+              "practises": "sum or XOR of 0..n",
+              "source": "LC 268",
+              "practiceUrl": "https://leetcode.com/problems/missing-number/",
+              "priority": 3
+            },
+            {
+              "slug": "find-all-numbers-disappeared-in-an-array",
+              "title": "Find All Numbers Disappeared in an Array",
+              "difficulty": "easy",
+              "practises": "mark seen indexes negative",
+              "source": "LC 448",
+              "practiceUrl": "https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/",
+              "priority": 2
+            },
+            {
+              "slug": "set-mismatch",
+              "title": "Set Mismatch",
+              "difficulty": "easy",
+              "practises": "cyclic sort, then one scan",
+              "source": "LC 645",
+              "practiceUrl": "https://leetcode.com/problems/set-mismatch/",
+              "priority": 2
+            },
+            {
+              "slug": "find-the-duplicate-number",
+              "title": "Find the Duplicate Number",
+              "difficulty": "medium",
+              "practises": "Floyd's cycle on indexes",
+              "source": "LC 287",
+              "practiceUrl": "https://leetcode.com/problems/find-the-duplicate-number/",
+              "priority": 3
+            },
+            {
+              "slug": "find-all-duplicates-in-an-array",
+              "title": "Find All Duplicates in an Array",
+              "difficulty": "medium",
+              "practises": "marking: a second visit finds it negative",
+              "source": "LC 442",
+              "practiceUrl": "https://leetcode.com/problems/find-all-duplicates-in-an-array/",
+              "priority": 2
+            },
+            {
+              "slug": "find-repeating-and-missing-number",
+              "title": "Find Repeating and Missing Number",
+              "difficulty": "medium",
+              "practises": "cyclic sort, or sum equations",
+              "source": "GFG",
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/find-missing-and-repeating2512/1",
+              "priority": 3
+            },
+            {
+              "slug": "first-missing-positive",
+              "title": "First Missing Positive",
+              "difficulty": "hard",
+              "practises": "place each 1..n value at its index",
+              "source": "LC 41",
+              "practiceUrl": "https://leetcode.com/problems/first-missing-positive/",
+              "priority": 3
+            }
+          ]
+        },
+        {
+          "slug": "binary-search-pattern",
+          "title": "Binary search",
+          "priority": 3,
+          "summary": "When to use: Sorted search spaces, monotonic yes/no conditions, and binary search on the answer.",
+          "problems": [
+            {
+              "slug": "binary-search",
+              "title": "Binary Search",
+              "difficulty": "easy",
+              "practises": "halve the range each step",
+              "source": "LC 704",
+              "practiceUrl": "https://leetcode.com/problems/binary-search/",
+              "priority": 3
+            },
+            {
+              "slug": "find-first-and-last-position-of-element-in-sorted-array",
+              "title": "Find First and Last Position of Element in Sorted Array",
+              "difficulty": "medium",
+              "practises": "lower bound and upper bound",
+              "source": "LC 34",
+              "practiceUrl": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/",
+              "priority": 3
+            },
+            {
+              "slug": "search-in-rotated-sorted-array",
+              "title": "Search in Rotated Sorted Array",
+              "difficulty": "medium",
+              "practises": "one half is always sorted",
+              "source": "LC 33",
+              "practiceUrl": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+              "priority": 3
+            },
+            {
+              "slug": "find-minimum-in-rotated-sorted-array",
+              "title": "Find Minimum in Rotated Sorted Array",
+              "difficulty": "medium",
+              "practises": "compare mid with the right end",
+              "source": "LC 153",
+              "practiceUrl": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
+              "priority": 3
+            },
+            {
+              "slug": "find-peak-element",
+              "title": "Find Peak Element",
+              "difficulty": "medium",
+              "practises": "walk uphill",
+              "source": "LC 162",
+              "practiceUrl": "https://leetcode.com/problems/find-peak-element/",
+              "priority": 2
+            },
+            {
+              "slug": "search-a-2d-matrix",
+              "title": "Search a 2D Matrix",
+              "difficulty": "medium",
+              "practises": "treat the grid as one sorted array",
+              "source": "LC 74",
+              "practiceUrl": "https://leetcode.com/problems/search-a-2d-matrix/",
+              "priority": 2
+            },
+            {
+              "slug": "koko-eating-bananas",
+              "title": "Koko Eating Bananas",
+              "difficulty": "medium",
+              "practises": "binary search on the answer",
+              "source": "LC 875",
+              "practiceUrl": "https://leetcode.com/problems/koko-eating-bananas/",
+              "priority": 3
+            },
+            {
+              "slug": "aggressive-cows",
+              "title": "Aggressive Cows / Magnetic Force",
+              "difficulty": "medium",
+              "practises": "maximise the minimum gap",
+              "source": "GFG · LC 1552",
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/aggressive-cows/1",
+              "priority": 3
+            },
+            {
+              "slug": "split-array-largest-sum",
+              "title": "Allocate Minimum Pages / Split Array Largest Sum",
+              "difficulty": "hard",
+              "practises": "minimise the maximum load",
+              "source": "LC 410 · GFG",
+              "practiceUrl": "https://leetcode.com/problems/split-array-largest-sum/",
+              "priority": 3
+            },
+            {
+              "slug": "median-of-two-sorted-arrays",
+              "title": "Median of Two Sorted Arrays",
+              "difficulty": "hard",
+              "practises": "binary search on the partition",
+              "source": "LC 4",
+              "practiceUrl": "https://leetcode.com/problems/median-of-two-sorted-arrays/",
+              "priority": 2
+            }
+          ]
+        },
+        {
+          "slug": "linked-list",
+          "title": "Linked list & fast-slow pointers",
+          "priority": 3,
+          "summary": "When to use: Pointer rewiring, reversal, finding the middle, cycles, and list-based designs.",
+          "problems": [
+            {
+              "slug": "reverse-linked-list",
+              "title": "Reverse Linked List",
+              "difficulty": "easy",
+              "practises": "prev / cur / next rewiring",
+              "source": "LC 206",
+              "practiceUrl": "https://leetcode.com/problems/reverse-linked-list/",
+              "priority": 3
+            },
+            {
+              "slug": "middle-of-the-linked-list",
+              "title": "Middle of the Linked List",
+              "difficulty": "easy",
+              "practises": "slow moves 1, fast moves 2",
+              "source": "LC 876",
+              "practiceUrl": "https://leetcode.com/problems/middle-of-the-linked-list/",
+              "priority": 3
+            },
+            {
+              "slug": "merge-two-sorted-lists",
+              "title": "Merge Two Sorted Lists",
+              "difficulty": "easy",
+              "practises": "a dummy head and a tail pointer",
+              "source": "LC 21",
+              "practiceUrl": "https://leetcode.com/problems/merge-two-sorted-lists/",
+              "priority": 3
+            },
+            {
+              "slug": "palindrome-linked-list",
+              "title": "Palindrome Linked List",
+              "difficulty": "easy",
+              "practises": "find middle, reverse second half, compare",
+              "source": "LC 234",
+              "practiceUrl": "https://leetcode.com/problems/palindrome-linked-list/",
+              "priority": 2
+            },
+            {
+              "slug": "linked-list-cycle-ii",
+              "title": "Linked List Cycle II",
+              "difficulty": "medium",
+              "practises": "Floyd: meet, then restart one pointer",
+              "source": "LC 142",
+              "practiceUrl": "https://leetcode.com/problems/linked-list-cycle-ii/",
+              "priority": 3
+            },
+            {
+              "slug": "remove-nth-node-from-end-of-list",
+              "title": "Remove Nth Node From End of List",
+              "difficulty": "medium",
+              "practises": "a gap of n between two pointers",
+              "source": "LC 19",
+              "practiceUrl": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
+              "priority": 3
+            },
+            {
+              "slug": "reorder-list",
+              "title": "Reorder List",
+              "difficulty": "medium",
+              "practises": "middle + reverse + weave",
+              "source": "LC 143",
+              "practiceUrl": "https://leetcode.com/problems/reorder-list/",
+              "priority": 2
+            },
+            {
+              "slug": "copy-list-with-random-pointer",
+              "title": "Copy List with Random Pointer",
+              "difficulty": "medium",
+              "practises": "old → new map (or interleaving)",
+              "source": "LC 138",
+              "practiceUrl": "https://leetcode.com/problems/copy-list-with-random-pointer/",
+              "priority": 2
+            },
+            {
+              "slug": "lru-cache",
+              "title": "LRU Cache",
+              "difficulty": "medium",
+              "practises": "hash map + doubly linked list",
+              "source": "LC 146",
+              "practiceUrl": "https://leetcode.com/problems/lru-cache/",
+              "priority": 3
+            },
+            {
+              "slug": "reverse-nodes-in-k-group",
+              "title": "Reverse Nodes in k-Group",
+              "difficulty": "hard",
+              "practises": "reverse k at a time, reconnect",
+              "source": "LC 25",
+              "practiceUrl": "https://leetcode.com/problems/reverse-nodes-in-k-group/",
+              "priority": 2
+            }
+          ]
+        },
+        {
+          "slug": "stack-and-monotonic-stack",
+          "title": "Stack, monotonic stack & deque",
+          "priority": 3,
+          "summary": "When to use: Last-in-first-out processing, next greater or smaller elements, spans and window extremes.",
+          "problems": [
+            {
+              "slug": "valid-parentheses",
+              "title": "Valid Parentheses",
+              "difficulty": "easy",
+              "practises": "push openers, match closers",
+              "source": "LC 20",
+              "practiceUrl": "https://leetcode.com/problems/valid-parentheses/",
+              "priority": 3
+            },
+            {
+              "slug": "min-stack",
+              "title": "Min Stack",
+              "difficulty": "medium",
+              "practises": "store the minimum with each entry",
+              "source": "LC 155",
+              "practiceUrl": "https://leetcode.com/problems/min-stack/",
+              "priority": 3
+            },
+            {
+              "slug": "evaluate-reverse-polish-notation",
+              "title": "Evaluate Reverse Polish Notation",
+              "difficulty": "medium",
+              "practises": "operands on a stack",
+              "source": "LC 150",
+              "practiceUrl": "https://leetcode.com/problems/evaluate-reverse-polish-notation/",
+              "priority": 2
+            },
+            {
+              "slug": "daily-temperatures",
+              "title": "Daily Temperatures / Next Greater Element",
+              "difficulty": "medium",
+              "practises": "monotonic decreasing stack of indexes",
+              "source": "LC 739 · 496",
+              "practiceUrl": "https://leetcode.com/problems/daily-temperatures/",
+              "priority": 3
+            },
+            {
+              "slug": "asteroid-collision",
+              "title": "Asteroid Collision",
+              "difficulty": "medium",
+              "practises": "stack simulation",
+              "source": "LC 735",
+              "practiceUrl": "https://leetcode.com/problems/asteroid-collision/",
+              "priority": 2
+            },
+            {
+              "slug": "online-stock-span",
+              "title": "Online Stock Span",
+              "difficulty": "medium",
+              "practises": "stack of (price, span)",
+              "source": "LC 901",
+              "practiceUrl": "https://leetcode.com/problems/online-stock-span/",
+              "priority": 2
+            },
+            {
+              "slug": "decode-string",
+              "title": "Decode String",
+              "difficulty": "medium",
+              "practises": "stack of (count, partial string)",
+              "source": "LC 394",
+              "practiceUrl": "https://leetcode.com/problems/decode-string/",
+              "priority": 2
+            },
+            {
+              "slug": "remove-k-digits",
+              "title": "Remove K Digits",
+              "difficulty": "medium",
+              "practises": "monotonic increasing stack, greedy",
+              "source": "LC 402",
+              "practiceUrl": "https://leetcode.com/problems/remove-k-digits/",
+              "priority": 2
+            },
+            {
+              "slug": "largest-rectangle-in-histogram",
+              "title": "Largest Rectangle in Histogram",
+              "difficulty": "hard",
+              "practises": "previous and next smaller bar",
+              "source": "LC 84",
+              "practiceUrl": "https://leetcode.com/problems/largest-rectangle-in-histogram/",
+              "priority": 3
+            },
+            {
+              "slug": "sliding-window-maximum",
+              "title": "Sliding Window Maximum",
+              "difficulty": "hard",
+              "practises": "monotonic deque of indexes",
+              "source": "LC 239",
+              "practiceUrl": "https://leetcode.com/problems/sliding-window-maximum/",
+              "priority": 3
+            }
+          ]
+        },
+        {
+          "slug": "tree-dfs-and-bst",
+          "title": "Tree DFS & BST",
+          "priority": 3,
+          "summary": "When to use: Recursive traversal, combining answers from subtrees, paths, and binary search tree order.",
+          "problems": [
+            {
+              "slug": "maximum-depth-of-binary-tree",
+              "title": "Maximum Depth of Binary Tree",
+              "difficulty": "easy",
+              "practises": "1 + max of the children",
+              "source": "LC 104",
+              "practiceUrl": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+              "priority": 3
+            },
+            {
+              "slug": "invert-binary-tree",
+              "title": "Invert Binary Tree",
+              "difficulty": "easy",
+              "practises": "swap children at every node",
+              "source": "LC 226",
+              "practiceUrl": "https://leetcode.com/problems/invert-binary-tree/",
+              "priority": 3
+            },
+            {
+              "slug": "same-tree",
+              "title": "Same Tree",
+              "difficulty": "easy",
+              "practises": "compare node by node",
+              "source": "LC 100",
+              "practiceUrl": "https://leetcode.com/problems/same-tree/",
+              "priority": 2
+            },
+            {
+              "slug": "balanced-binary-tree",
+              "title": "Balanced Binary Tree",
+              "difficulty": "easy",
+              "practises": "height, with −1 for unbalanced",
+              "source": "LC 110",
+              "practiceUrl": "https://leetcode.com/problems/balanced-binary-tree/",
+              "priority": 3
+            },
+            {
+              "slug": "diameter-of-binary-tree",
+              "title": "Diameter of Binary Tree",
+              "difficulty": "easy",
+              "practises": "best left + right height at each node",
+              "source": "LC 543",
+              "practiceUrl": "https://leetcode.com/problems/diameter-of-binary-tree/",
+              "priority": 3
+            },
+            {
+              "slug": "lowest-common-ancestor-of-a-binary-tree",
+              "title": "Lowest Common Ancestor of a Binary Tree",
+              "difficulty": "medium",
+              "practises": "the node where both sides report back",
+              "source": "LC 236",
+              "practiceUrl": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/",
+              "priority": 3
+            },
+            {
+              "slug": "validate-binary-search-tree",
+              "title": "Validate Binary Search Tree",
+              "difficulty": "medium",
+              "practises": "pass down (low, high) bounds",
+              "source": "LC 98",
+              "practiceUrl": "https://leetcode.com/problems/validate-binary-search-tree/",
+              "priority": 3
+            },
+            {
+              "slug": "kth-smallest-element-in-a-bst",
+              "title": "Kth Smallest Element in a BST",
+              "difficulty": "medium",
+              "practises": "inorder walk is sorted",
+              "source": "LC 230",
+              "practiceUrl": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/",
+              "priority": 3
+            },
+            {
+              "slug": "construct-binary-tree-from-preorder-and-inorder-traversal",
+              "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+              "difficulty": "medium",
+              "practises": "preorder gives the root, inorder splits",
+              "source": "LC 105",
+              "practiceUrl": "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/",
+              "priority": 2
+            },
+            {
+              "slug": "binary-tree-maximum-path-sum",
+              "title": "Binary Tree Maximum Path Sum",
+              "difficulty": "hard",
+              "practises": "gain upward vs best path through a node",
+              "source": "LC 124",
+              "practiceUrl": "https://leetcode.com/problems/binary-tree-maximum-path-sum/",
+              "priority": 3
+            }
+          ]
+        },
+        {
+          "slug": "tree-bfs-and-level-order",
+          "title": "Tree BFS & level order",
+          "priority": 3,
+          "summary": "When to use: Queue-based traversal, level-by-level answers, views and distances.",
+          "problems": [
+            {
+              "slug": "minimum-depth-of-binary-tree",
+              "title": "Minimum Depth of Binary Tree",
+              "difficulty": "easy",
+              "practises": "first leaf found by BFS",
+              "source": "LC 111",
+              "practiceUrl": "https://leetcode.com/problems/minimum-depth-of-binary-tree/",
+              "priority": 2
+            },
+            {
+              "slug": "average-of-levels-in-binary-tree",
+              "title": "Average of Levels in Binary Tree",
+              "difficulty": "easy",
+              "practises": "process one level at a time",
+              "source": "LC 637",
+              "practiceUrl": "https://leetcode.com/problems/average-of-levels-in-binary-tree/",
+              "priority": 2
+            },
+            {
+              "slug": "binary-tree-level-order-traversal",
+              "title": "Binary Tree Level Order Traversal",
+              "difficulty": "medium",
+              "practises": "queue, level size",
+              "source": "LC 102",
+              "practiceUrl": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
+              "priority": 3
+            },
+            {
+              "slug": "binary-tree-zigzag-level-order-traversal",
+              "title": "Binary Tree Zigzag Level Order Traversal",
+              "difficulty": "medium",
+              "practises": "alternate the direction per level",
+              "source": "LC 103",
+              "practiceUrl": "https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/",
+              "priority": 2
+            },
+            {
+              "slug": "binary-tree-right-side-view",
+              "title": "Binary Tree Right Side View",
+              "difficulty": "medium",
+              "practises": "last node of each level",
+              "source": "LC 199",
+              "practiceUrl": "https://leetcode.com/problems/binary-tree-right-side-view/",
+              "priority": 3
+            },
+            {
+              "slug": "maximum-width-of-binary-tree",
+              "title": "Maximum Width of Binary Tree",
+              "difficulty": "medium",
+              "practises": "position numbers per level",
+              "source": "LC 662",
+              "practiceUrl": "https://leetcode.com/problems/maximum-width-of-binary-tree/",
+              "priority": 2
+            },
+            {
+              "slug": "all-nodes-distance-k-in-binary-tree",
+              "title": "All Nodes Distance K in Binary Tree",
+              "difficulty": "medium",
+              "practises": "parent links, then BFS from the target",
+              "source": "LC 863",
+              "practiceUrl": "https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/",
+              "priority": 3
+            },
+            {
+              "slug": "serialize-and-deserialize-binary-tree",
+              "title": "Serialize and Deserialize Binary Tree",
+              "difficulty": "hard",
+              "practises": "level order with null markers",
+              "source": "LC 297",
+              "practiceUrl": "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/",
+              "priority": 2
+            },
+            {
+              "slug": "vertical-order-traversal-of-a-binary-tree",
+              "title": "Vertical Order Traversal of a Binary Tree",
+              "difficulty": "hard",
+              "practises": "(column, row, value) sorting",
+              "source": "LC 987",
+              "practiceUrl": "https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/",
+              "priority": 2
+            }
+          ]
+        },
+        {
+          "slug": "heaps-and-priority-queues",
+          "title": "Heaps & priority queues",
+          "priority": 3,
+          "summary": "When to use: Top-K elements, merging sorted streams, scheduling and running medians.",
+          "problems": [
+            {
+              "slug": "last-stone-weight",
+              "title": "Last Stone Weight",
+              "difficulty": "easy",
+              "practises": "max-heap simulation",
+              "source": "LC 1046",
+              "practiceUrl": "https://leetcode.com/problems/last-stone-weight/",
+              "priority": 2
+            },
+            {
+              "slug": "kth-largest-element-in-a-stream",
+              "title": "Kth Largest Element in a Stream",
+              "difficulty": "easy",
+              "practises": "min-heap of size k",
+              "source": "LC 703",
+              "practiceUrl": "https://leetcode.com/problems/kth-largest-element-in-a-stream/",
+              "priority": 2
+            },
+            {
+              "slug": "kth-largest-element-in-an-array",
+              "title": "Kth Largest Element in an Array",
+              "difficulty": "medium",
+              "practises": "min-heap of size k (or quickselect)",
+              "source": "LC 215",
+              "practiceUrl": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+              "priority": 3
+            },
+            {
+              "slug": "top-k-frequent-elements",
+              "title": "Top K Frequent Elements",
+              "difficulty": "medium",
+              "practises": "counts + heap (or buckets)",
+              "source": "LC 347",
+              "practiceUrl": "https://leetcode.com/problems/top-k-frequent-elements/",
+              "priority": 3
+            },
+            {
+              "slug": "k-closest-points-to-origin",
+              "title": "K Closest Points to Origin",
+              "difficulty": "medium",
+              "practises": "max-heap of size k on distance",
+              "source": "LC 973",
+              "practiceUrl": "https://leetcode.com/problems/k-closest-points-to-origin/",
+              "priority": 3
+            },
+            {
+              "slug": "task-scheduler",
+              "title": "Task Scheduler",
+              "difficulty": "medium",
+              "practises": "most frequent task decides the gaps",
+              "source": "LC 621",
+              "practiceUrl": "https://leetcode.com/problems/task-scheduler/",
+              "priority": 2
+            },
+            {
+              "slug": "find-k-pairs-with-smallest-sums",
+              "title": "Find K Pairs with Smallest Sums",
+              "difficulty": "medium",
+              "practises": "heap of candidate pairs",
+              "source": "LC 373",
+              "practiceUrl": "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/",
+              "priority": 2
+            },
+            {
+              "slug": "merge-k-sorted-lists",
+              "title": "Merge K Sorted Lists",
+              "difficulty": "hard",
+              "practises": "min-heap of list heads",
+              "source": "LC 23",
+              "practiceUrl": "https://leetcode.com/problems/merge-k-sorted-lists/",
+              "priority": 3
+            },
+            {
+              "slug": "find-median-from-data-stream",
+              "title": "Find Median from Data Stream",
+              "difficulty": "hard",
+              "practises": "two heaps, balanced",
+              "source": "LC 295",
+              "practiceUrl": "https://leetcode.com/problems/find-median-from-data-stream/",
+              "priority": 3
+            },
+            {
+              "slug": "smallest-range-covering-elements-from-k-lists",
+              "title": "Smallest Range Covering Elements from K Lists",
+              "difficulty": "hard",
+              "practises": "heap of one element per list",
+              "source": "LC 632",
+              "practiceUrl": "https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/",
+              "priority": 1
+            }
+          ]
+        },
+        {
+          "slug": "tries",
+          "title": "Tries",
+          "priority": 2,
+          "summary": "When to use: Prefix searching, dictionary matching and bitwise tries.",
+          "problems": [
+            {
+              "slug": "longest-common-prefix",
+              "title": "Longest Common Prefix (Trie approach)",
+              "difficulty": "easy",
+              "practises": "walk while there's exactly one child",
+              "source": "LC 14",
+              "practiceUrl": "https://leetcode.com/problems/longest-common-prefix/",
+              "priority": 2
+            },
+            {
+              "slug": "implement-trie-prefix-tree",
+              "title": "Implement Trie",
+              "difficulty": "medium",
+              "practises": "children + end-of-word flag",
+              "source": "LC 208",
+              "practiceUrl": "https://leetcode.com/problems/implement-trie-prefix-tree/",
+              "priority": 3
+            },
+            {
+              "slug": "design-add-and-search-words-data-structure",
+              "title": "Design Add and Search Words Data Structure",
+              "difficulty": "medium",
+              "practises": "trie + DFS for '.'",
+              "source": "LC 211",
+              "practiceUrl": "https://leetcode.com/problems/design-add-and-search-words-data-structure/",
+              "priority": 2
+            },
+            {
+              "slug": "replace-words",
+              "title": "Replace Words",
+              "difficulty": "medium",
+              "practises": "shortest root on the trie path",
+              "source": "LC 648",
+              "practiceUrl": "https://leetcode.com/problems/replace-words/",
+              "priority": 2
+            },
+            {
+              "slug": "search-suggestions-system",
+              "title": "Search Suggestions System",
+              "difficulty": "medium",
+              "practises": "walk the prefix, collect 3 words",
+              "source": "LC 1268",
+              "practiceUrl": "https://leetcode.com/problems/search-suggestions-system/",
+              "priority": 2
+            },
+            {
+              "slug": "map-sum-pairs",
+              "title": "Map Sum Pairs",
+              "difficulty": "medium",
+              "practises": "prefix sums stored in trie nodes",
+              "source": "LC 677",
+              "practiceUrl": "https://leetcode.com/problems/map-sum-pairs/",
+              "priority": 1
+            },
+            {
+              "slug": "maximum-xor-of-two-numbers-in-an-array",
+              "title": "Maximum XOR of Two Numbers in an Array",
+              "difficulty": "medium",
+              "practises": "bit trie, take the opposite bit",
+              "source": "LC 421",
+              "practiceUrl": "https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/",
+              "priority": 2
+            },
+            {
+              "slug": "word-search-ii",
+              "title": "Word Search II",
+              "difficulty": "hard",
+              "practises": "trie + grid DFS",
+              "source": "LC 212",
+              "practiceUrl": "https://leetcode.com/problems/word-search-ii/",
+              "priority": 2
+            }
+          ]
+        },
+        {
+          "slug": "backtracking",
+          "title": "Backtracking",
+          "priority": 3,
+          "summary": "When to use: Generating subsets, permutations and combinations, and searching configurations under rules.",
+          "problems": [
+            {
+              "slug": "subsets",
+              "title": "Subsets & Subsets II",
+              "difficulty": "medium",
+              "practises": "take it or leave it; skip equal choices",
+              "source": "LC 78 · 90",
+              "practiceUrl": "https://leetcode.com/problems/subsets/",
+              "priority": 3
+            },
+            {
+              "slug": "permutations",
+              "title": "Permutations",
+              "difficulty": "medium",
+              "practises": "choose an unused value at each position",
+              "source": "LC 46",
+              "practiceUrl": "https://leetcode.com/problems/permutations/",
+              "priority": 3
+            },
+            {
+              "slug": "permutations-ii",
+              "title": "Permutations II",
+              "difficulty": "medium",
+              "practises": "sort + skip duplicate choices",
+              "source": "LC 47",
+              "practiceUrl": "https://leetcode.com/problems/permutations-ii/",
+              "priority": 2
+            },
+            {
+              "slug": "combination-sum",
+              "title": "Combination Sum & Combination Sum II",
+              "difficulty": "medium",
+              "practises": "reuse vs use once, prune by sum",
+              "source": "LC 39 · 40",
+              "practiceUrl": "https://leetcode.com/problems/combination-sum/",
+              "priority": 3
+            },
+            {
+              "slug": "generate-parentheses",
+              "title": "Generate Parentheses",
+              "difficulty": "medium",
+              "practises": "open count and close count",
+              "source": "LC 22",
+              "practiceUrl": "https://leetcode.com/problems/generate-parentheses/",
+              "priority": 3
+            },
+            {
+              "slug": "letter-combinations-of-a-phone-number",
+              "title": "Letter Combinations of a Phone Number",
+              "difficulty": "medium",
+              "practises": "one digit per level",
+              "source": "LC 17",
+              "practiceUrl": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
+              "priority": 2
+            },
+            {
+              "slug": "palindrome-partitioning",
+              "title": "Palindrome Partitioning",
+              "difficulty": "medium",
+              "practises": "cut only where the piece is a palindrome",
+              "source": "LC 131",
+              "practiceUrl": "https://leetcode.com/problems/palindrome-partitioning/",
+              "priority": 2
+            },
+            {
+              "slug": "word-search",
+              "title": "Word Search",
+              "difficulty": "medium",
+              "practises": "grid DFS, mark and unmark",
+              "source": "LC 79",
+              "practiceUrl": "https://leetcode.com/problems/word-search/",
+              "priority": 3
+            },
+            {
+              "slug": "n-queens",
+              "title": "N-Queens",
+              "difficulty": "hard",
+              "practises": "columns and diagonals in sets",
+              "source": "LC 51",
+              "practiceUrl": "https://leetcode.com/problems/n-queens/",
+              "priority": 3
+            },
+            {
+              "slug": "sudoku-solver",
+              "title": "Sudoku Solver",
+              "difficulty": "hard",
+              "practises": "try 1–9, undo on failure",
+              "source": "LC 37",
+              "practiceUrl": "https://leetcode.com/problems/sudoku-solver/",
+              "priority": 2
+            }
+          ]
+        },
+        {
+          "slug": "graph-traversal",
+          "title": "Graph traversal & multi-source BFS",
+          "priority": 3,
+          "summary": "When to use: Connected components, exploring grids and graphs, flood fill and spreading from many sources at once.",
+          "problems": [
+            {
+              "slug": "flood-fill",
+              "title": "Flood Fill",
+              "difficulty": "easy",
+              "practises": "DFS from one cell",
+              "source": "LC 733",
+              "practiceUrl": "https://leetcode.com/problems/flood-fill/",
+              "priority": 2
+            },
+            {
+              "slug": "find-if-path-exists-in-graph",
+              "title": "Find if Path Exists in Graph",
+              "difficulty": "easy",
+              "practises": "adjacency list + BFS/DFS",
+              "source": "LC 1971",
+              "practiceUrl": "https://leetcode.com/problems/find-if-path-exists-in-graph/",
+              "priority": 2
+            },
+            {
+              "slug": "number-of-islands",
+              "title": "Number of Islands",
+              "difficulty": "medium",
+              "practises": "count DFS starts",
+              "source": "LC 200",
+              "practiceUrl": "https://leetcode.com/problems/number-of-islands/",
+              "priority": 3
+            },
+            {
+              "slug": "max-area-of-island",
+              "title": "Max Area of Island",
+              "difficulty": "medium",
+              "practises": "DFS returns a size",
+              "source": "LC 695",
+              "practiceUrl": "https://leetcode.com/problems/max-area-of-island/",
+              "priority": 2
+            },
+            {
+              "slug": "rotting-oranges",
+              "title": "Rotting Oranges",
+              "difficulty": "medium",
+              "practises": "multi-source BFS, minutes = levels",
+              "source": "LC 994",
+              "practiceUrl": "https://leetcode.com/problems/rotting-oranges/",
+              "priority": 3
+            },
+            {
+              "slug": "clone-graph",
+              "title": "Clone Graph",
+              "difficulty": "medium",
+              "practises": "old → new map during traversal",
+              "source": "LC 133",
+              "practiceUrl": "https://leetcode.com/problems/clone-graph/",
+              "priority": 2
+            },
+            {
+              "slug": "pacific-atlantic-water-flow",
+              "title": "Pacific Atlantic Water Flow",
+              "difficulty": "medium",
+              "practises": "search backwards from each ocean",
+              "source": "LC 417",
+              "practiceUrl": "https://leetcode.com/problems/pacific-atlantic-water-flow/",
+              "priority": 2
+            },
+            {
+              "slug": "01-matrix",
+              "title": "01 Matrix",
+              "difficulty": "medium",
+              "practises": "multi-source BFS from every 0",
+              "source": "LC 542",
+              "practiceUrl": "https://leetcode.com/problems/01-matrix/",
+              "priority": 3
+            },
+            {
+              "slug": "is-graph-bipartite",
+              "title": "Is Graph Bipartite?",
+              "difficulty": "medium",
+              "practises": "two-colouring with BFS",
+              "source": "LC 785",
+              "practiceUrl": "https://leetcode.com/problems/is-graph-bipartite/",
+              "priority": 3
+            },
+            {
+              "slug": "word-ladder",
+              "title": "Word Ladder",
+              "difficulty": "hard",
+              "practises": "BFS over one-letter changes",
+              "source": "LC 127",
+              "practiceUrl": "https://leetcode.com/problems/word-ladder/",
+              "priority": 3
+            }
+          ]
+        },
+        {
+          "slug": "topological-sort",
+          "title": "Topological sort",
+          "priority": 3,
+          "summary": "When to use: Ordering with dependencies, detecting directed cycles, and processing a DAG.",
+          "problems": [
+            {
+              "slug": "course-schedule",
+              "title": "Course Schedule",
+              "difficulty": "medium",
+              "practises": "Kahn's algorithm: can everything be taken?",
+              "source": "LC 207",
+              "practiceUrl": "https://leetcode.com/problems/course-schedule/",
+              "priority": 3
+            },
+            {
+              "slug": "course-schedule-ii",
+              "title": "Course Schedule II",
+              "difficulty": "medium",
+              "practises": "Kahn's algorithm: the order itself",
+              "source": "LC 210",
+              "practiceUrl": "https://leetcode.com/problems/course-schedule-ii/",
+              "priority": 3
+            },
+            {
+              "slug": "find-eventual-safe-states",
+              "title": "Find Eventual Safe States",
+              "difficulty": "medium",
+              "practises": "reverse graph + Kahn",
+              "source": "LC 802",
+              "practiceUrl": "https://leetcode.com/problems/find-eventual-safe-states/",
+              "priority": 2
+            },
+            {
+              "slug": "course-schedule-iv",
+              "title": "Course Schedule IV",
+              "difficulty": "medium",
+              "practises": "prerequisite sets in topological order",
+              "source": "LC 1462",
+              "practiceUrl": "https://leetcode.com/problems/course-schedule-iv/",
+              "priority": 2
+            },
+            {
+              "slug": "alien-dictionary",
+              "title": "Alien Dictionary",
+              "difficulty": "hard",
+              "practises": "edges from adjacent words",
+              "source": "GFG · LC 269",
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/alien-dictionary/1",
+              "priority": 3
+            },
+            {
+              "slug": "parallel-courses-iii",
+              "title": "Parallel Courses III",
+              "difficulty": "hard",
+              "practises": "longest path in a DAG",
+              "source": "LC 2050",
+              "practiceUrl": "https://leetcode.com/problems/parallel-courses-iii/",
+              "priority": 2
+            },
+            {
+              "slug": "sort-items-by-groups-respecting-dependencies",
+              "title": "Sort Items by Groups Respecting Dependencies",
+              "difficulty": "hard",
+              "practises": "two levels of topological sort",
+              "source": "LC 1203",
+              "practiceUrl": "https://leetcode.com/problems/sort-items-by-groups-respecting-dependencies/",
+              "priority": 1
+            },
+            {
+              "slug": "largest-color-value-in-a-directed-graph",
+              "title": "Largest Color Value in a Directed Graph",
+              "difficulty": "hard",
+              "practises": "DP over topological order",
+              "source": "LC 1857",
+              "practiceUrl": "https://leetcode.com/problems/largest-color-value-in-a-directed-graph/",
+              "priority": 1
+            }
+          ]
+        },
+        {
+          "slug": "union-find",
+          "title": "Union-Find (DSU)",
+          "priority": 2,
+          "summary": "When to use: Connectivity that changes over time, merging components and detecting cycles.",
+          "problems": [
+            {
+              "slug": "number-of-provinces",
+              "title": "Number of Provinces",
+              "difficulty": "medium",
+              "practises": "count successful unions",
+              "source": "LC 547",
+              "practiceUrl": "https://leetcode.com/problems/number-of-provinces/",
+              "priority": 3
+            },
+            {
+              "slug": "redundant-connection",
+              "title": "Redundant Connection",
+              "difficulty": "medium",
+              "practises": "the edge whose ends are already joined",
+              "source": "LC 684",
+              "practiceUrl": "https://leetcode.com/problems/redundant-connection/",
+              "priority": 3
+            },
+            {
+              "slug": "accounts-merge",
+              "title": "Accounts Merge",
+              "difficulty": "medium",
+              "practises": "union emails, group by root",
+              "source": "LC 721",
+              "practiceUrl": "https://leetcode.com/problems/accounts-merge/",
+              "priority": 2
+            },
+            {
+              "slug": "satisfiability-of-equality-equations",
+              "title": "Satisfiability of Equality Equations",
+              "difficulty": "medium",
+              "practises": "union all ==, then check !=",
+              "source": "LC 990",
+              "practiceUrl": "https://leetcode.com/problems/satisfiability-of-equality-equations/",
+              "priority": 2
+            },
+            {
+              "slug": "number-of-operations-to-make-network-connected",
+              "title": "Number of Operations to Make Network Connected",
+              "difficulty": "medium",
+              "practises": "components − 1, if cables suffice",
+              "source": "LC 1319",
+              "practiceUrl": "https://leetcode.com/problems/number-of-operations-to-make-network-connected/",
+              "priority": 2
+            },
+            {
+              "slug": "most-stones-removed-with-same-row-or-column",
+              "title": "Most Stones Removed with Same Row or Column",
+              "difficulty": "medium",
+              "practises": "stones − components",
+              "source": "LC 947",
+              "practiceUrl": "https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/",
+              "priority": 2
+            },
+            {
+              "slug": "number-of-islands-ii",
+              "title": "Number of Islands II",
+              "difficulty": "hard",
+              "practises": "add land, union with neighbours",
+              "source": "GFG · LC 305",
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/number-of-islands/1",
+              "priority": 2
+            },
+            {
+              "slug": "making-a-large-island",
+              "title": "Making A Large Island",
+              "difficulty": "hard",
+              "practises": "component sizes + try each 0",
+              "source": "LC 827",
+              "practiceUrl": "https://leetcode.com/problems/making-a-large-island/",
+              "priority": 2
+            }
+          ]
+        },
+        {
+          "slug": "shortest-path",
+          "title": "Shortest path algorithms",
+          "priority": 3,
+          "summary": "When to use: BFS on unweighted graphs, Dijkstra, Bellman-Ford and Floyd-Warshall.",
+          "problems": [
+            {
+              "slug": "shortest-path-in-binary-matrix",
+              "title": "Shortest Path in Binary Matrix",
+              "difficulty": "medium",
+              "practises": "BFS in 8 directions",
+              "source": "LC 1091",
+              "practiceUrl": "https://leetcode.com/problems/shortest-path-in-binary-matrix/",
+              "priority": 3
+            },
+            {
+              "slug": "network-delay-time",
+              "title": "Network Delay Time",
+              "difficulty": "medium",
+              "practises": "Dijkstra from one source",
+              "source": "LC 743",
+              "practiceUrl": "https://leetcode.com/problems/network-delay-time/",
+              "priority": 3
+            },
+            {
+              "slug": "path-with-minimum-effort",
+              "title": "Path With Minimum Effort",
+              "difficulty": "medium",
+              "practises": "Dijkstra on the max step",
+              "source": "LC 1631",
+              "practiceUrl": "https://leetcode.com/problems/path-with-minimum-effort/",
+              "priority": 2
+            },
+            {
+              "slug": "cheapest-flights-within-k-stops",
+              "title": "Cheapest Flights Within K Stops",
+              "difficulty": "medium",
+              "practises": "Bellman-Ford limited to k + 1 rounds",
+              "source": "LC 787",
+              "practiceUrl": "https://leetcode.com/problems/cheapest-flights-within-k-stops/",
+              "priority": 3
+            },
+            {
+              "slug": "path-with-maximum-probability",
+              "title": "Path with Maximum Probability",
+              "difficulty": "medium",
+              "practises": "Dijkstra with a max-heap of products",
+              "source": "LC 1514",
+              "practiceUrl": "https://leetcode.com/problems/path-with-maximum-probability/",
+              "priority": 2
+            },
+            {
+              "slug": "find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance",
+              "title": "Find the City With the Smallest Number of Neighbors at a Threshold Distance",
+              "difficulty": "medium",
+              "practises": "Floyd-Warshall",
+              "source": "LC 1334",
+              "practiceUrl": "https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/",
+              "priority": 2
+            },
+            {
+              "slug": "number-of-ways-to-arrive-at-destination",
+              "title": "Number of Ways to Arrive at Destination",
+              "difficulty": "medium",
+              "practises": "Dijkstra + counting ways",
+              "source": "LC 1976",
+              "practiceUrl": "https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/",
+              "priority": 2
+            },
+            {
+              "slug": "minimum-cost-to-make-at-least-one-valid-path-in-a-grid",
+              "title": "Minimum Cost to Make at Least One Valid Path in a Grid",
+              "difficulty": "hard",
+              "practises": "0-1 BFS with a deque",
+              "source": "LC 1368",
+              "practiceUrl": "https://leetcode.com/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/",
+              "priority": 1
+            }
+          ]
+        },
+        {
+          "slug": "minimum-spanning-tree",
+          "title": "Minimum spanning tree",
+          "priority": 2,
+          "summary": "When to use: Prim's and Kruskal's algorithms: connecting everything at the least total cost.",
+          "problems": [
+            {
+              "slug": "mst-prims-algorithm",
+              "title": "Minimum Spanning Tree using Prim's Algorithm",
+              "difficulty": "medium",
+              "practises": "grow from one node with a min-heap",
+              "source": "GFG",
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/minimum-spanning-tree/1",
+              "priority": 3
+            },
+            {
+              "slug": "mst-kruskals-algorithm",
+              "title": "Minimum Spanning Tree using Kruskal's Algorithm",
+              "difficulty": "medium",
+              "practises": "sorted edges + union-find",
+              "source": "GFG",
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/minimum-spanning-tree/1",
+              "priority": 3
+            },
+            {
+              "slug": "min-cost-to-connect-all-points",
+              "title": "Min Cost to Connect All Points",
+              "difficulty": "medium",
+              "practises": "Prim's on a complete graph",
+              "source": "LC 1584",
+              "practiceUrl": "https://leetcode.com/problems/min-cost-to-connect-all-points/",
+              "priority": 3
+            },
+            {
+              "slug": "connecting-cities-with-minimum-cost",
+              "title": "Connecting Cities With Minimum Cost",
+              "difficulty": "medium",
+              "practises": "Kruskal, check it's connected",
+              "source": "LC 1135",
+              "practiceUrl": "https://leetcode.com/problems/connecting-cities-with-minimum-cost/",
+              "priority": 2
+            },
+            {
+              "slug": "optimize-water-distribution-in-a-village",
+              "title": "Optimize Water Distribution in a Village",
+              "difficulty": "hard",
+              "practises": "a virtual well node",
+              "source": "LC 1168",
+              "practiceUrl": "https://leetcode.com/problems/optimize-water-distribution-in-a-village/",
+              "priority": 1
+            },
+            {
+              "slug": "find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree",
+              "title": "Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree",
+              "difficulty": "hard",
+              "practises": "rebuild the MST without / with each edge",
+              "source": "LC 1489",
+              "practiceUrl": "https://leetcode.com/problems/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree/",
+              "priority": 1
+            }
+          ]
+        },
+        {
+          "slug": "dynamic-programming",
+          "title": "Dynamic programming",
+          "priority": 3,
+          "summary": "When to use: Memoization and tabulation: 1D, knapsack, grid, sequence and interval DP.",
+          "problems": [
+            {
+              "slug": "climbing-stairs",
+              "title": "Climbing Stairs",
+              "difficulty": "easy",
+              "practises": "ways(n) = ways(n − 1) + ways(n − 2)",
+              "source": "LC 70",
+              "practiceUrl": "https://leetcode.com/problems/climbing-stairs/",
+              "priority": 3
+            },
+            {
+              "slug": "house-robber",
+              "title": "House Robber & House Robber II",
+              "difficulty": "medium",
+              "practises": "take or skip; circle = two runs",
+              "source": "LC 198 · 213",
+              "practiceUrl": "https://leetcode.com/problems/house-robber/",
+              "priority": 3
+            },
+            {
+              "slug": "coin-change",
+              "title": "Coin Change",
+              "difficulty": "medium",
+              "practises": "unbounded knapsack, fewest coins",
+              "source": "LC 322",
+              "practiceUrl": "https://leetcode.com/problems/coin-change/",
+              "priority": 3
+            },
+            {
+              "slug": "partition-equal-subset-sum",
+              "title": "Partition Equal Subset Sum",
+              "difficulty": "medium",
+              "practises": "0/1 knapsack on half the sum",
+              "source": "LC 416",
+              "practiceUrl": "https://leetcode.com/problems/partition-equal-subset-sum/",
+              "priority": 3
+            },
+            {
+              "slug": "word-break",
+              "title": "Word Break",
+              "difficulty": "medium",
+              "practises": "dp[i]: can the prefix be split?",
+              "source": "LC 139",
+              "practiceUrl": "https://leetcode.com/problems/word-break/",
+              "priority": 3
+            },
+            {
+              "slug": "unique-paths",
+              "title": "Unique Paths & Minimum Path Sum",
+              "difficulty": "medium",
+              "practises": "grid DP from top and left",
+              "source": "LC 62 · 64",
+              "practiceUrl": "https://leetcode.com/problems/unique-paths/",
+              "priority": 3
+            },
+            {
+              "slug": "longest-increasing-subsequence",
+              "title": "Longest Increasing Subsequence",
+              "difficulty": "medium",
+              "practises": "O(n²) DP, then patience sorting",
+              "source": "LC 300",
+              "practiceUrl": "https://leetcode.com/problems/longest-increasing-subsequence/",
+              "priority": 3
+            },
+            {
+              "slug": "longest-common-subsequence",
+              "title": "Longest Common Subsequence",
+              "difficulty": "medium",
+              "practises": "2D DP on two prefixes",
+              "source": "LC 1143",
+              "practiceUrl": "https://leetcode.com/problems/longest-common-subsequence/",
+              "priority": 3
+            },
+            {
+              "slug": "edit-distance",
+              "title": "Edit Distance",
+              "difficulty": "medium",
+              "practises": "insert, delete, replace",
+              "source": "LC 72",
+              "practiceUrl": "https://leetcode.com/problems/edit-distance/",
+              "priority": 3
+            },
+            {
+              "slug": "burst-balloons",
+              "title": "Burst Balloons",
+              "difficulty": "hard",
+              "practises": "interval DP: which balloon goes last",
+              "source": "LC 312",
+              "practiceUrl": "https://leetcode.com/problems/burst-balloons/",
+              "priority": 2
+            }
+          ]
+        },
+        {
+          "slug": "greedy",
+          "title": "Greedy algorithms",
+          "priority": 2,
+          "summary": "When to use: Making the locally best choice: scheduling, reachability and resource allocation.",
+          "problems": [
+            {
+              "slug": "assign-cookies",
+              "title": "Assign Cookies",
+              "difficulty": "easy",
+              "practises": "smallest cookie that satisfies",
+              "source": "LC 455",
+              "practiceUrl": "https://leetcode.com/problems/assign-cookies/",
+              "priority": 2
+            },
+            {
+              "slug": "lemonade-change",
+              "title": "Lemonade Change",
+              "difficulty": "easy",
+              "practises": "give back the biggest bill first",
+              "source": "LC 860",
+              "practiceUrl": "https://leetcode.com/problems/lemonade-change/",
+              "priority": 2
+            },
+            {
+              "slug": "activity-selection",
+              "title": "Activity Selection",
+              "difficulty": "medium",
+              "practises": "sort by finish time",
+              "source": "GFG",
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/activity-selection-1587115620/1",
+              "priority": 3
+            },
+            {
+              "slug": "jump-game",
+              "title": "Jump Game & Jump Game II",
+              "difficulty": "medium",
+              "practises": "farthest reach; jumps as BFS levels",
+              "source": "LC 55 · 45",
+              "practiceUrl": "https://leetcode.com/problems/jump-game/",
+              "priority": 3
+            },
+            {
+              "slug": "gas-station",
+              "title": "Gas Station",
+              "difficulty": "medium",
+              "practises": "restart after a negative tank",
+              "source": "LC 134",
+              "practiceUrl": "https://leetcode.com/problems/gas-station/",
+              "priority": 3
+            },
+            {
+              "slug": "partition-labels",
+              "title": "Partition Labels",
+              "difficulty": "medium",
+              "practises": "last occurrence of each letter",
+              "source": "LC 763",
+              "practiceUrl": "https://leetcode.com/problems/partition-labels/",
+              "priority": 2
+            },
+            {
+              "slug": "hand-of-straights",
+              "title": "Hand of Straights",
+              "difficulty": "medium",
+              "practises": "always start from the smallest card",
+              "source": "LC 846",
+              "practiceUrl": "https://leetcode.com/problems/hand-of-straights/",
+              "priority": 2
+            },
+            {
+              "slug": "valid-parenthesis-string",
+              "title": "Valid Parenthesis String",
+              "difficulty": "medium",
+              "practises": "range of possible open counts",
+              "source": "LC 678",
+              "practiceUrl": "https://leetcode.com/problems/valid-parenthesis-string/",
+              "priority": 2
+            },
+            {
+              "slug": "candy",
+              "title": "Candy",
+              "difficulty": "hard",
+              "practises": "left pass, right pass",
+              "source": "LC 135",
+              "practiceUrl": "https://leetcode.com/problems/candy/",
+              "priority": 2
+            }
+          ]
+        },
+        {
+          "slug": "bit-manipulation",
+          "title": "Bit manipulation",
+          "priority": 2,
+          "summary": "When to use: XOR tricks, bit masks, counting bits and binary arithmetic.",
+          "problems": [
+            {
+              "slug": "single-number",
+              "title": "Single Number",
+              "difficulty": "easy",
+              "practises": "x ^ x = 0",
+              "source": "LC 136",
+              "practiceUrl": "https://leetcode.com/problems/single-number/",
+              "priority": 3
+            },
+            {
+              "slug": "counting-bits",
+              "title": "Counting Bits",
+              "difficulty": "easy",
+              "practises": "bits(i) = bits(i >> 1) + (i & 1)",
+              "source": "LC 338",
+              "practiceUrl": "https://leetcode.com/problems/counting-bits/",
+              "priority": 2
+            },
+            {
+              "slug": "number-of-1-bits",
+              "title": "Number of 1 Bits",
+              "difficulty": "easy",
+              "practises": "n & (n − 1) drops the lowest 1",
+              "source": "LC 191",
+              "practiceUrl": "https://leetcode.com/problems/number-of-1-bits/",
+              "priority": 3
+            },
+            {
+              "slug": "power-of-two",
+              "title": "Power of Two",
+              "difficulty": "easy",
+              "practises": "exactly one bit set",
+              "source": "LC 231",
+              "practiceUrl": "https://leetcode.com/problems/power-of-two/",
+              "priority": 3
+            },
+            {
+              "slug": "reverse-bits",
+              "title": "Reverse Bits",
+              "difficulty": "easy",
+              "practises": "shift out, shift in",
+              "source": "LC 190",
+              "practiceUrl": "https://leetcode.com/problems/reverse-bits/",
+              "priority": 2
+            },
+            {
+              "slug": "single-number-ii",
+              "title": "Single Number II",
+              "difficulty": "medium",
+              "practises": "count each bit modulo 3",
+              "source": "LC 137",
+              "practiceUrl": "https://leetcode.com/problems/single-number-ii/",
+              "priority": 2
+            },
+            {
+              "slug": "single-number-iii",
+              "title": "Single Number III",
+              "difficulty": "medium",
+              "practises": "split by the lowest differing bit",
+              "source": "LC 260",
+              "practiceUrl": "https://leetcode.com/problems/single-number-iii/",
+              "priority": 2
+            },
+            {
+              "slug": "bitwise-and-of-numbers-range",
+              "title": "Bitwise AND of Numbers Range",
+              "difficulty": "medium",
+              "practises": "common binary prefix",
+              "source": "LC 201",
+              "practiceUrl": "https://leetcode.com/problems/bitwise-and-of-numbers-range/",
+              "priority": 2
+            },
+            {
+              "slug": "sum-of-two-integers",
+              "title": "Sum of Two Integers",
+              "difficulty": "medium",
+              "practises": "XOR adds, AND finds carries",
+              "source": "LC 371",
+              "practiceUrl": "https://leetcode.com/problems/sum-of-two-integers/",
+              "priority": 1
+            }
+          ]
+        },
+        {
+          "slug": "string-matching-and-palindromes",
+          "title": "String matching & palindromes",
+          "priority": 2,
+          "summary": "When to use: KMP, the Z algorithm, rolling hashes and palindrome checks.",
+          "problems": [
+            {
+              "slug": "find-the-index-of-the-first-occurrence-in-a-string",
+              "title": "Find the Index of the First Occurrence in a String",
+              "difficulty": "easy",
+              "practises": "brute force, then KMP",
+              "source": "LC 28",
+              "practiceUrl": "https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/",
+              "priority": 3
+            },
+            {
+              "slug": "repeated-substring-pattern",
+              "title": "Repeated Substring Pattern",
+              "difficulty": "easy",
+              "practises": "s inside (s + s) without the ends",
+              "source": "LC 459",
+              "practiceUrl": "https://leetcode.com/problems/repeated-substring-pattern/",
+              "priority": 2
+            },
+            {
+              "slug": "longest-palindromic-substring",
+              "title": "Longest Palindromic Substring",
+              "difficulty": "medium",
+              "practises": "expand around each centre",
+              "source": "LC 5",
+              "practiceUrl": "https://leetcode.com/problems/longest-palindromic-substring/",
+              "priority": 3
+            },
+            {
+              "slug": "palindromic-substrings",
+              "title": "Palindromic Substrings",
+              "difficulty": "medium",
+              "practises": "count while expanding centres",
+              "source": "LC 647",
+              "practiceUrl": "https://leetcode.com/problems/palindromic-substrings/",
+              "priority": 3
+            },
+            {
+              "slug": "z-algorithm",
+              "title": "Implement Z Algorithm for Pattern Matching",
+              "difficulty": "medium",
+              "practises": "the Z array",
+              "source": "GFG",
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/search-pattern-z-algorithm--141631/1",
+              "priority": 2
+            },
+            {
+              "slug": "repeated-dna-sequences",
+              "title": "Repeated DNA Sequences",
+              "difficulty": "medium",
+              "practises": "fixed window + set (or rolling hash)",
+              "source": "LC 187",
+              "practiceUrl": "https://leetcode.com/problems/repeated-dna-sequences/",
+              "priority": 2
+            },
+            {
+              "slug": "longest-happy-prefix",
+              "title": "Longest Happy Prefix",
+              "difficulty": "hard",
+              "practises": "the KMP prefix function",
+              "source": "LC 1392",
+              "practiceUrl": "https://leetcode.com/problems/longest-happy-prefix/",
+              "priority": 2
+            },
+            {
+              "slug": "shortest-palindrome",
+              "title": "Shortest Palindrome",
+              "difficulty": "hard",
+              "practises": "KMP on s + '#' + reverse(s)",
+              "source": "LC 214",
+              "practiceUrl": "https://leetcode.com/problems/shortest-palindrome/",
+              "priority": 1
+            }
+          ]
+        },
+        {
+          "slug": "math-and-number-theory",
+          "title": "Mathematics & number theory",
+          "priority": 2,
+          "summary": "When to use: Divisibility, primes, modular arithmetic and fast exponentiation.",
+          "problems": [
+            {
+              "slug": "gcd-and-lcm",
+              "title": "GCD and LCM",
+              "difficulty": "easy",
+              "practises": "Euclid's algorithm",
+              "source": "GFG",
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/lcm-and-gcd4516/1",
+              "priority": 3
+            },
+            {
+              "slug": "palindrome-number",
+              "title": "Palindrome Number",
+              "difficulty": "easy",
+              "practises": "reverse half the digits",
+              "source": "LC 9",
+              "practiceUrl": "https://leetcode.com/problems/palindrome-number/",
+              "priority": 2
+            },
+            {
+              "slug": "happy-number",
+              "title": "Happy Number",
+              "difficulty": "easy",
+              "practises": "cycle detection on digit squares",
+              "source": "LC 202",
+              "practiceUrl": "https://leetcode.com/problems/happy-number/",
+              "priority": 2
+            },
+            {
+              "slug": "excel-sheet-column-number",
+              "title": "Excel Sheet Column Number",
+              "difficulty": "easy",
+              "practises": "base 26 without a zero",
+              "source": "LC 171",
+              "practiceUrl": "https://leetcode.com/problems/excel-sheet-column-number/",
+              "priority": 2
+            },
+            {
+              "slug": "count-primes",
+              "title": "Count Primes",
+              "difficulty": "medium",
+              "practises": "sieve of Eratosthenes",
+              "source": "LC 204",
+              "practiceUrl": "https://leetcode.com/problems/count-primes/",
+              "priority": 3
+            },
+            {
+              "slug": "powx-n",
+              "title": "Pow(x, n)",
+              "difficulty": "medium",
+              "practises": "fast exponentiation by squaring",
+              "source": "LC 50",
+              "practiceUrl": "https://leetcode.com/problems/powx-n/",
+              "priority": 3
+            },
+            {
+              "slug": "factorial-trailing-zeroes",
+              "title": "Factorial Trailing Zeroes",
+              "difficulty": "medium",
+              "practises": "count the factors of 5",
+              "source": "LC 172",
+              "practiceUrl": "https://leetcode.com/problems/factorial-trailing-zeroes/",
+              "priority": 2
+            },
+            {
+              "slug": "super-pow",
+              "title": "Super Pow",
+              "difficulty": "medium",
+              "practises": "modular power digit by digit",
+              "source": "LC 372",
+              "practiceUrl": "https://leetcode.com/problems/super-pow/",
+              "priority": 1
+            },
+            {
+              "slug": "integer-break",
+              "title": "Integer Break",
+              "difficulty": "medium",
+              "practises": "as many 3s as possible",
+              "source": "LC 343",
+              "practiceUrl": "https://leetcode.com/problems/integer-break/",
+              "priority": 2
+            },
+            {
+              "slug": "modular-multiplicative-inverse",
+              "title": "Modular Multiplicative Inverse",
+              "difficulty": "medium",
+              "practises": "Fermat's little theorem or extended Euclid",
+              "source": "GFG",
+              "practiceUrl": "https://www.geeksforgeeks.org/problems/modular-multiplicative-inverse-1587115620/1",
+              "priority": 2
             }
           ]
         }
