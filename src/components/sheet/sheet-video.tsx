@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Lock, PlayCircle, Video } from "lucide-react";
+import { Lock, PlayCircle } from "lucide-react";
 import { formatClock } from "@/lib/utils";
 
-/** The video of a topic or problem: player, a sign-in prompt, or "coming soon". */
+/** The video of a topic or problem: the player, a sign-in prompt, or nothing when there is no video yet. */
 export function SheetVideo({
   itemId,
   hasVideo,
@@ -18,19 +18,8 @@ export function SheetVideo({
   returnTo: string;
   title: string;
 }) {
-  if (!hasVideo) {
-    return (
-      <div id="video" className="flex scroll-mt-24 items-center gap-3 rounded-card border border-dashed border-line-strong bg-white/70 px-4 py-3.5 text-sm text-ink-soft">
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-paper-deep text-ink-faint">
-          <Video className="size-4" />
-        </span>
-        <span>
-          <b className="font-semibold text-ink">Video lesson coming soon.</b> The notes below cover
-          everything you need for now.
-        </span>
-      </div>
-    );
-  }
+  // No empty "coming soon" box: the page header already says videos are on the way.
+  if (!hasVideo) return null;
 
   if (!signedIn) {
     return (

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Check, FileText, PlayCircle } from "lucide-react";
+import { Check, FileText } from "lucide-react";
+import { LanguageNote } from "@/components/sheet/language-note";
 import { NotesShell } from "@/components/sheet/notes-shell";
 import { PriorityChip } from "@/components/sheet/priority-chip";
 import { SheetVideo } from "@/components/sheet/sheet-video";
@@ -21,8 +22,8 @@ export async function generateMetadata({ params }: PageProps<"/courses/[slug]/[t
   return { title: `${page.topic.title} · DSA`, description: page.topic.summary };
 }
 
-export default async function TopicNotesPage({ params }: PageProps<"/courses/[slug]/[topic]">) {
-  const { slug, topic: topicSlug } = await params;
+export default async function TopicNotesPage({ params, searchParams }: PageProps<"/courses/[slug]/[topic]">) {
+  const [{ slug, topic: topicSlug }, { tab }] = await Promise.all([params, searchParams]);
   const user = await getCurrentUser();
   const course = await getSheetCourse(slug, user?.role === "admin");
   if (!course) notFound();
@@ -80,8 +81,8 @@ export default async function TopicNotesPage({ params }: PageProps<"/courses/[sl
           <div className="space-y-3">
             <p className="max-w-2xl text-base leading-relaxed text-ink-soft">{topic.summary}</p>
             <p className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-faint">
-              <span className="inline-flex items-center gap-1"><FileText className="size-3.5" />{topic.problems.length} practice problems</span>
-              {topic.hasVideo ? <span className="inline-flex items-center gap-1"><PlayCircle className="size-3.5" />Video lesson</span> : null}
+              <span className="inline-flex items-center gap-1.5"><FileText aria-hidden className="size-3.5" />{topic.problems.length} practice problems</span>
+              <LanguageNote hasVideo={topic.hasVideo} />
               {notesUpdatedAt ? <span>Updated {formatDate(notesUpdatedAt)}</span> : null}
             </p>
           </div>
@@ -107,6 +108,10 @@ export default async function TopicNotesPage({ params }: PageProps<"/courses/[sl
           />
         }
         notes={notes}
+        tab={tab}
+        emptyNotes={
+          first ? <p>Meanwhile, the practice problems for this topic are ready: start with {first.title}.</p> : null
+        }
         aside={problemList}
         prev={prev ? { href: sheetItemHref(prev.slug), label: prev.title, hint: "Previous topic" } : null}
         next={
@@ -117,7 +122,7 @@ export default async function TopicNotesPage({ params }: PageProps<"/courses/[sl
               : null
         }
       />
-      <div className="container-page -mt-2 pb-10 lg:hidden">
+      <div className="container-page pb-10 lg:hidden">
         <div className="rounded-card border border-line bg-white p-4">{problemList}</div>
       </div>
       <SiteFooter />

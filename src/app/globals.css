@@ -6,7 +6,8 @@
   --color-paper-deep: #eceef2;
   --color-ink: #101828;
   --color-ink-soft: #475467;
-  --color-ink-faint: #8a93a3;
+  /* Muted text. #5f6878 keeps small text at WCAG AA (4.5:1+) on white, paper and paper-deep. */
+  --color-ink-faint: #5f6878;
   --color-line: #e4e7ec;
   --color-line-strong: #d0d5dd;
   /* Deep navy: actions, links, progress */
@@ -106,6 +107,11 @@ details[open] .chevron {
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+/* Elements focused by script to keep the reader's place (not by Tab). */
+.focus-quiet:focus-visible {
+  outline: none;
 }
 
 /* Hide number input spinners in admin forms */
@@ -279,6 +285,9 @@ input[type="number"]::-webkit-inner-spin-button {
 .notes-wide { max-width: none; }
 .notes-prose h2 { scroll-margin-top: 5.5rem; }
 .notes-prose h3 { scroll-margin-top: 5.5rem; }
+/* Pages with a Notes | Quiz tab bar stuck under the header need more room. */
+.notes-has-tabs .notes-prose h2,
+.notes-has-tabs .notes-prose h3 { scroll-margin-top: 8.5rem; }
 .notes-prose > .nv-card,
 .notes-prose > .nv-codebox,
 .notes-prose > .callout { margin-top: 1.2rem; margin-bottom: 1.2rem; }

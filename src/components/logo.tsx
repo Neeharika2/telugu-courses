@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 export function LogoMark({ className, inverted = false }: { className?: string; inverted?: boolean }) {
   return (
     <span
+      lang="te"
       className={cn(
         "relative grid size-9 shrink-0 place-items-center rounded-[10px] font-telugu text-[1.05rem] leading-none",
         inverted ? "bg-white text-brand" : "bg-brand text-white",

@@ -102,7 +102,7 @@ export function AdminSidebar({ userName }: { userName: string }) {
       <div className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <Link href="/admin" className="flex items-center gap-2">
-            <span className="grid size-8 place-items-center rounded-lg bg-brand font-telugu text-base leading-none text-paper">
+            <span lang="te" className="grid size-8 place-items-center rounded-lg bg-brand font-telugu text-base leading-none text-paper">
               తె
             </span>
             <span className="font-display text-sm">Admin</span>

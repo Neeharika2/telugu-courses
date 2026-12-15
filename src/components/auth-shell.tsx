@@ -23,7 +23,7 @@ export function AuthAside({ title, points }: { title: string; points: string[] }
       <Logo inverted className="relative" />
 
       <div className="relative max-w-md">
-        <p className="font-telugu text-lg text-white/60">తెలుగులో నేర్చుకోండి</p>
+        <p lang="te" className="font-telugu text-lg text-white/60">తెలుగులో నేర్చుకోండి</p>
         <h2 className="mt-4 text-4xl font-extrabold leading-[1.1] tracking-tight">{title}</h2>
         <ul className="mt-8 space-y-3.5 text-sm text-white/75">
           {points.map((item) => (

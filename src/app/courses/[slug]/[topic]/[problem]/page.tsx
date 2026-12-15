@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { BookOpen } from "lucide-react";
+import { LanguageNote } from "@/components/sheet/language-note";
 import { NotesShell } from "@/components/sheet/notes-shell";
 import { DifficultyChip, PriorityChip } from "@/components/sheet/priority-chip";
 import { ProblemActions } from "@/components/sheet/problem-actions";
@@ -28,8 +29,11 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProblemNotesPage({ params }: PageProps<"/courses/[slug]/[topic]/[problem]">) {
-  const { slug, topic: topicSlug, problem: problemSlug } = await params;
+export default async function ProblemNotesPage({
+  params,
+  searchParams,
+}: PageProps<"/courses/[slug]/[topic]/[problem]">) {
+  const [{ slug, topic: topicSlug, problem: problemSlug }, { tab }] = await Promise.all([params, searchParams]);
   const user = await getCurrentUser();
   const course = await getSheetCourse(slug, user?.role === "admin");
   if (!course) notFound();
@@ -62,12 +66,15 @@ export default async function ProblemNotesPage({ params }: PageProps<"/courses/[
         }
         title={problem.title}
         meta={
-          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
-            <span>
+          <div className="space-y-2">
+            <p className="text-sm text-ink-soft">
               Practises: <b className="font-semibold text-ink">{problem.practises}</b>
-            </span>
-            {notesUpdatedAt ? <span className="text-xs text-ink-faint">Updated {formatDate(notesUpdatedAt)}</span> : null}
-          </p>
+            </p>
+            <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-faint">
+              <LanguageNote hasVideo={problem.hasVideo} />
+              {notesUpdatedAt ? <span>Updated {formatDate(notesUpdatedAt)}</span> : null}
+            </p>
+          </div>
         }
         actions={
           <ProblemActions
@@ -90,6 +97,31 @@ export default async function ProblemNotesPage({ params }: PageProps<"/courses/[
           />
         }
         notes={notes}
+        tab={tab}
+        emptyNotes={
+          <p>
+            Meanwhile,{" "}
+            {problem.practiceUrl ? (
+              <>
+                try it on{" "}
+                <a
+                  href={problem.practiceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="font-semibold text-brand underline underline-offset-2"
+                >
+                  {problem.source || "the practice site"}
+                </a>{" "}
+                and{" "}
+              </>
+            ) : null}
+            revisit the concept notes for{" "}
+            <Link href={sheetItemHref(topic.slug)} className="font-semibold text-brand underline underline-offset-2">
+              {topic.title}
+            </Link>
+            .
+          </p>
+        }
         aside={
           <Link
             href={sheetItemHref(topic.slug)}
