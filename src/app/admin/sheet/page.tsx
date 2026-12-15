@@ -12,6 +12,7 @@ import {
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getSheet, SHEET_COURSE_SLUG, SHEET_HOME, sheetItemHref } from "@/lib/sheet";
+import { topicNumber } from "@/lib/sheet-paths";
 
 export const dynamic = "force-dynamic";
 
@@ -81,7 +82,7 @@ export default async function AdminSheetPage({ searchParams }: PageProps<"/admin
               <div key={topic.id} className="border-b border-line last:border-b-0">
                 <SheetItemRow
                   id={topic.id}
-                  label={`${step.position}.${topic.position}`}
+                  label={topicNumber(step.position, topic.position, step.topics.length)}
                   title={topic.title}
                   sub="Concept notes for the topic"
                   priority={topic.priority}

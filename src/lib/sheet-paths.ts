@@ -15,3 +15,11 @@ export const SHEET_HOME = `/courses/${SHEET_COURSE_SLUG}`;
 export function sheetItemHref(topicSlug: string, problemSlug?: string | null) {
   return problemSlug ? `${SHEET_HOME}/${topicSlug}/${problemSlug}` : `${SHEET_HOME}/${topicSlug}`;
 }
+
+/**
+ * A topic's number on the sheet: "1.3" inside a phase with several topics,
+ * just "4" when the phase is a single pattern (its one topic is the phase).
+ */
+export function topicNumber(stepPosition: number, topicPosition: number, topicsInStep: number) {
+  return topicsInStep === 1 ? String(stepPosition) : `${stepPosition}.${topicPosition}`;
+}

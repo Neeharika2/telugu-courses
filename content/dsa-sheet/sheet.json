@@ -864,9 +864,9 @@
       ]
     },
     {
-      "slug": "patterns",
-      "title": "DSA patterns",
-      "subtitle": "25 interview patterns, each with a clear idea and the questions that use it.",
+      "slug": "hashing-and-prefix-sums",
+      "title": "Hashing & prefix sums",
+      "subtitle": "When to use: Complement lookup, frequency counting, prefix sums and prefix XOR.",
       "topics": [
         {
           "slug": "hashing-and-prefix-sums",
@@ -965,7 +965,14 @@
               "priority": 2
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "two-pointers",
+      "title": "Two pointers",
+      "subtitle": "When to use: Sorted arrays, in-place partitioning and moving two boundaries towards each other.",
+      "topics": [
         {
           "slug": "two-pointers",
           "title": "Two pointers",
@@ -1063,7 +1070,14 @@
               "priority": 3
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "sliding-window",
+      "title": "Sliding window",
+      "subtitle": "When to use: Fixed and variable windows over contiguous subarrays or substrings with a frequency constraint.",
+      "topics": [
         {
           "slug": "sliding-window",
           "title": "Sliding window",
@@ -1161,7 +1175,14 @@
               "priority": 3
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "kadane-and-running-state",
+      "title": "Kadane's algorithm & running state",
+      "subtitle": "When to use: Best contiguous sum or product, and keeping a running best while scanning once.",
+      "topics": [
         {
           "slug": "kadane-and-running-state",
           "title": "Kadane's algorithm & running state",
@@ -1241,7 +1262,14 @@
               "priority": 1
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "matrix-manipulation",
+      "title": "Matrix manipulation",
+      "subtitle": "When to use: Walking a grid, rotating and transforming it in place, and simulating boundaries.",
+      "topics": [
         {
           "slug": "matrix-manipulation",
           "title": "Matrix manipulation",
@@ -1330,7 +1358,14 @@
               "priority": 2
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "merge-intervals",
+      "title": "Merge intervals",
+      "subtitle": "When to use: Overlapping ranges, scheduling, and choosing among intervals.",
+      "topics": [
         {
           "slug": "merge-intervals",
           "title": "Merge intervals",
@@ -1419,7 +1454,14 @@
               "priority": 1
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "cyclic-sort",
+      "title": "Cyclic sort & in-place marking",
+      "subtitle": "When to use: Values in a known range 1..n (or 0..n): put each value at its own index, or mark seen indexes.",
+      "topics": [
         {
           "slug": "cyclic-sort",
           "title": "Cyclic sort & in-place marking",
@@ -1490,7 +1532,14 @@
               "priority": 3
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "binary-search-pattern",
+      "title": "Binary search",
+      "subtitle": "When to use: Sorted search spaces, monotonic yes/no conditions, and binary search on the answer.",
+      "topics": [
         {
           "slug": "binary-search-pattern",
           "title": "Binary search",
@@ -1588,7 +1637,14 @@
               "priority": 2
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "linked-list",
+      "title": "Linked list & fast-slow pointers",
+      "subtitle": "When to use: Pointer rewiring, reversal, finding the middle, cycles, and list-based designs.",
+      "topics": [
         {
           "slug": "linked-list",
           "title": "Linked list & fast-slow pointers",
@@ -1686,7 +1742,14 @@
               "priority": 2
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "stack-and-monotonic-stack",
+      "title": "Stack, monotonic stack & deque",
+      "subtitle": "When to use: Last-in-first-out processing, next greater or smaller elements, spans and window extremes.",
+      "topics": [
         {
           "slug": "stack-and-monotonic-stack",
           "title": "Stack, monotonic stack & deque",
@@ -1784,7 +1847,14 @@
               "priority": 3
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "tree-dfs-and-bst",
+      "title": "Tree DFS & BST",
+      "subtitle": "When to use: Recursive traversal, combining answers from subtrees, paths, and binary search tree order.",
+      "topics": [
         {
           "slug": "tree-dfs-and-bst",
           "title": "Tree DFS & BST",
@@ -1882,7 +1952,14 @@
               "priority": 3
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "tree-bfs-and-level-order",
+      "title": "Tree BFS & level order",
+      "subtitle": "When to use: Queue-based traversal, level-by-level answers, views and distances.",
+      "topics": [
         {
           "slug": "tree-bfs-and-level-order",
           "title": "Tree BFS & level order",
@@ -1971,7 +2048,14 @@
               "priority": 2
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "heaps-and-priority-queues",
+      "title": "Heaps & priority queues",
+      "subtitle": "When to use: Top-K elements, merging sorted streams, scheduling and running medians.",
+      "topics": [
         {
           "slug": "heaps-and-priority-queues",
           "title": "Heaps & priority queues",
@@ -2069,7 +2153,14 @@
               "priority": 1
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "tries",
+      "title": "Tries",
+      "subtitle": "When to use: Prefix searching, dictionary matching and bitwise tries.",
+      "topics": [
         {
           "slug": "tries",
           "title": "Tries",
@@ -2149,7 +2240,14 @@
               "priority": 2
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "backtracking",
+      "title": "Backtracking",
+      "subtitle": "When to use: Generating subsets, permutations and combinations, and searching configurations under rules.",
+      "topics": [
         {
           "slug": "backtracking",
           "title": "Backtracking",
@@ -2247,7 +2345,14 @@
               "priority": 2
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "graph-traversal",
+      "title": "Graph traversal & multi-source BFS",
+      "subtitle": "When to use: Connected components, exploring grids and graphs, flood fill and spreading from many sources at once.",
+      "topics": [
         {
           "slug": "graph-traversal",
           "title": "Graph traversal & multi-source BFS",
@@ -2345,7 +2450,14 @@
               "priority": 3
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "topological-sort",
+      "title": "Topological sort",
+      "subtitle": "When to use: Ordering with dependencies, detecting directed cycles, and processing a DAG.",
+      "topics": [
         {
           "slug": "topological-sort",
           "title": "Topological sort",
@@ -2425,7 +2537,14 @@
               "priority": 1
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "union-find",
+      "title": "Union-Find (DSU)",
+      "subtitle": "When to use: Connectivity that changes over time, merging components and detecting cycles.",
+      "topics": [
         {
           "slug": "union-find",
           "title": "Union-Find (DSU)",
@@ -2505,7 +2624,14 @@
               "priority": 2
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "shortest-path",
+      "title": "Shortest path algorithms",
+      "subtitle": "When to use: BFS on unweighted graphs, Dijkstra, Bellman-Ford and Floyd-Warshall.",
+      "topics": [
         {
           "slug": "shortest-path",
           "title": "Shortest path algorithms",
@@ -2585,7 +2711,14 @@
               "priority": 1
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "minimum-spanning-tree",
+      "title": "Minimum spanning tree",
+      "subtitle": "When to use: Prim's and Kruskal's algorithms: connecting everything at the least total cost.",
+      "topics": [
         {
           "slug": "minimum-spanning-tree",
           "title": "Minimum spanning tree",
@@ -2647,7 +2780,14 @@
               "priority": 1
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "dynamic-programming",
+      "title": "Dynamic programming",
+      "subtitle": "When to use: Memoization and tabulation: 1D, knapsack, grid, sequence and interval DP.",
+      "topics": [
         {
           "slug": "dynamic-programming",
           "title": "Dynamic programming",
@@ -2745,7 +2885,14 @@
               "priority": 2
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "greedy",
+      "title": "Greedy algorithms",
+      "subtitle": "When to use: Making the locally best choice: scheduling, reachability and resource allocation.",
+      "topics": [
         {
           "slug": "greedy",
           "title": "Greedy algorithms",
@@ -2834,7 +2981,14 @@
               "priority": 2
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "bit-manipulation",
+      "title": "Bit manipulation",
+      "subtitle": "When to use: XOR tricks, bit masks, counting bits and binary arithmetic.",
+      "topics": [
         {
           "slug": "bit-manipulation",
           "title": "Bit manipulation",
@@ -2923,7 +3077,14 @@
               "priority": 1
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "string-matching-and-palindromes",
+      "title": "String matching & palindromes",
+      "subtitle": "When to use: KMP, the Z algorithm, rolling hashes and palindrome checks.",
+      "topics": [
         {
           "slug": "string-matching-and-palindromes",
           "title": "String matching & palindromes",
@@ -3003,7 +3164,14 @@
               "priority": 1
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "slug": "math-and-number-theory",
+      "title": "Mathematics & number theory",
+      "subtitle": "When to use: Divisibility, primes, modular arithmetic and fast exponentiation.",
+      "topics": [
         {
           "slug": "math-and-number-theory",
           "title": "Mathematics & number theory",

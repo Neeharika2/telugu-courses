@@ -2,12 +2,13 @@
 //
 //   npm run sheet:seed                     add missing phases/topics/problems,
 //                                          and fill notes that are still empty
-//   npm run sheet:seed -- --overwrite      also replace titles, order, priority,
+//   npm run sheet:seed -- --overwrite      also replace titles, priority,
 //                                          difficulty, links and notes with the files' copy
 //   npm run sheet:seed -- --prune          also delete phases, topics and problems
 //                                          that are no longer in sheet.json
 //
-// Safe to re-run. Without --prune it never deletes anything, and it never
+// The structure always follows sheet.json: which phase a topic sits in, and
+// the order of phases, topics and problems. Safe to re-run. Without --prune it never deletes anything, and it never
 // touches videos or students' progress. --prune refuses (and changes nothing)
 // if a row it would delete has a video or any student progress. Notes live in content/dsa-sheet/notes/<topic-slug>/:
 // _topic.md for the topic's concept notes, <problem-slug>.md for each problem.
@@ -78,6 +79,8 @@ try {
         await tx`update sheet_steps set title = ${step.title}, subtitle = ${step.subtitle ?? ""},
           position = ${stepIndex + 1} where id = ${stepRow.id}`;
         counts.updated++;
+      } else {
+        await tx`update sheet_steps set position = ${stepIndex + 1} where id = ${stepRow.id}`;
       }
 
       for (const [topicIndex, topic] of step.topics.entries()) {
@@ -97,6 +100,9 @@ try {
               summary = ${topic.summary ?? ""}, priority = ${topic.priority ?? 2}, position = ${topicIndex + 1}
               where id = ${topicRow.id}`;
             counts.updated++;
+          } else {
+            await tx`update sheet_topics set step_id = ${stepRow.id}, position = ${topicIndex + 1}
+              where id = ${topicRow.id}`;
           }
           if (topicNotes && (overwrite || !topicRow.notes) && topicRow.notes !== topicNotes) {
             await tx`update sheet_topics set notes = ${topicNotes}, notes_updated_at = now() where id = ${topicRow.id}`;
@@ -126,6 +132,8 @@ try {
               difficulty = ${problem.difficulty ?? ""}, practice_url = ${problem.practiceUrl ?? ""}, position = ${problemIndex + 1}
               where id = ${row.id}`;
             counts.updated++;
+          } else {
+            await tx`update sheet_problems set position = ${problemIndex + 1} where id = ${row.id}`;
           }
           if (notes && (overwrite || !row.notes) && row.notes !== notes) {
             await tx`update sheet_problems set notes = ${notes}, notes_updated_at = now() where id = ${row.id}`;

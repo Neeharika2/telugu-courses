@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "./db";
-import { SHEET_COURSE_SLUG } from "./sheet-paths";
+import { SHEET_COURSE_SLUG, topicNumber } from "./sheet-paths";
 
 /**
  * The DSA sheet: steps (phases) -> topics -> problems. Topics and problems
@@ -156,7 +156,7 @@ export async function getTopicPage(topicSlug: string) {
     step: topic.step,
     notes: row?.notes ?? "",
     notesUpdatedAt: row?.notesUpdatedAt ?? null,
-    topicNumber: `${topic.step.position}.${topic.position}`,
+    topicNumber: topicNumber(topic.step.position, topic.position, topic.step.topics.length),
     prev: topics[index - 1] ?? null,
     next: topics[index + 1] ?? null,
   };

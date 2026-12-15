@@ -18,7 +18,7 @@ import type { BadgeId } from "@/lib/badges";
 import type { SheetProgressMap, SheetStep } from "@/lib/sheet";
 import type { StreakSummary } from "@/lib/streak";
 import { setSheetProgressAction } from "@/lib/actions/sheet";
-import { SHEET_HOME, sheetItemHref } from "@/lib/sheet-paths";
+import { SHEET_HOME, sheetItemHref, topicNumber } from "@/lib/sheet-paths";
 import { cn } from "@/lib/utils";
 import { DifficultyChip, PriorityChip } from "./priority-chip";
 import { ProgressRing } from "./progress-ring";
@@ -213,6 +213,8 @@ export function SheetBoard({
         const stepDone = stepProblems.filter((p) => progress[p.id]?.done).length;
         const stepOpen = searching || openSteps.has(step.id);
         const visibleTopics = step.topics.filter((t) => !searching || t.problems.some(matches));
+        // A pattern phase has one topic: its problems show straight under the phase.
+        const single = step.topics.length === 1;
         if (searching && visibleTopics.length === 0) return null;
         return (
           <section key={step.id} className="overflow-hidden rounded-card border border-line bg-white">
@@ -226,7 +228,10 @@ export function SheetBoard({
                 {String(step.position || stepIndex + 1).padStart(2, "0")}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-lg font-extrabold tracking-tight text-ink sm:text-xl">{step.title}</span>
+                <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <span className="text-lg font-extrabold tracking-tight text-ink sm:text-xl">{step.title}</span>
+                  {single ? <PriorityChip priority={step.topics[0].priority} /> : null}
+                </span>
                 {step.subtitle ? <span className="mt-0.5 block text-sm text-ink-soft">{step.subtitle}</span> : null}
                 <span className="mt-2.5 flex items-center gap-3">
                   <span className="h-1.5 max-w-64 flex-1 overflow-hidden rounded-full bg-paper-deep">
@@ -236,7 +241,8 @@ export function SheetBoard({
                     />
                   </span>
                   <span className="text-xs font-semibold tabular-nums text-ink-soft">
-                    {stepDone}/{stepProblems.length} · {step.topics.length} topics
+                    {stepDone}/{stepProblems.length}
+                    {single ? " problems" : ` · ${step.topics.length} topics`}
                   </span>
                 </span>
               </span>
@@ -247,43 +253,47 @@ export function SheetBoard({
               <div className="border-t border-line">
                 {visibleTopics.map((topic) => {
                   const topicDone = topic.problems.filter((p) => progress[p.id]?.done).length;
-                  const topicOpen = searching || openTopics.has(topic.id);
+                  const topicOpen = single || searching || openTopics.has(topic.id);
                   const problems = searching ? topic.problems.filter(matches) : topic.problems;
                   const complete = topic.problems.length > 0 && topicDone === topic.problems.length;
                   return (
-                    <div key={topic.id} className="border-b border-line last:border-b-0">
-                      <div className="flex items-center gap-3 px-4 py-3.5 sm:px-6">
-                        <button
-                          type="button"
-                          onClick={() => setOpenTopics((set) => toggle(set, topic.id))}
-                          className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                          aria-expanded={topicOpen}
-                        >
-                          <span
-                            className={cn(
-                              "grid h-7 min-w-11 shrink-0 place-items-center rounded-lg px-1.5 font-mono text-xs font-bold",
-                              complete ? "bg-emerald-50 text-emerald-700" : "bg-paper-deep text-ink-soft",
-                            )}
+                    <div key={topic.id} className={cn("border-b border-line last:border-b-0", single && "pt-4")}>
+                      {single ? null : (
+                        <div className="flex items-center gap-3 px-4 py-3.5 sm:px-6">
+                          <button
+                            type="button"
+                            onClick={() => setOpenTopics((set) => toggle(set, topic.id))}
+                            className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                            aria-expanded={topicOpen}
                           >
-                            {complete ? <Check className="size-3.5" /> : `${step.position}.${topic.position}`}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                              <span className="font-semibold text-ink">{topic.title}</span>
-                              <PriorityChip priority={topic.priority} />
+                            <span
+                              className={cn(
+                                "grid h-7 min-w-11 shrink-0 place-items-center rounded-lg px-1.5 font-mono text-xs font-bold",
+                                complete ? "bg-emerald-50 text-emerald-700" : "bg-paper-deep text-ink-soft",
+                              )}
+                            >
+                              {complete ? <Check className="size-3.5" /> : topicNumber(step.position, topic.position, step.topics.length)}
                             </span>
-                          </span>
-                          <span className="hidden text-xs font-semibold tabular-nums text-ink-faint sm:block">
-                            {topicDone}/{topic.problems.length}
-                          </span>
-                          <ChevronDown className={cn("size-4 shrink-0 text-ink-faint transition-transform", topicOpen && "rotate-180")} />
-                        </button>
-                      </div>
+                            <span className="min-w-0 flex-1">
+                              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <span className="font-semibold text-ink">{topic.title}</span>
+                                <PriorityChip priority={topic.priority} />
+                              </span>
+                            </span>
+                            <span className="hidden text-xs font-semibold tabular-nums text-ink-faint sm:block">
+                              {topicDone}/{topic.problems.length}
+                            </span>
+                            <ChevronDown className={cn("size-4 shrink-0 text-ink-faint transition-transform", topicOpen && "rotate-180")} />
+                          </button>
+                        </div>
+                      )}
 
                       {topicOpen ? (
                         <div className="px-3 pb-4 sm:px-6">
                           <div className="mb-3 flex flex-col gap-3 rounded-xl bg-paper/70 p-3.5 sm:flex-row sm:items-center">
-                            <p className="flex-1 text-sm leading-relaxed text-ink-soft">{topic.summary}</p>
+                            <p className="flex-1 text-sm leading-relaxed text-ink-soft">
+                              {single ? "New to this pattern? Read the idea first, then solve the problems in order." : topic.summary}
+                            </p>
                             <Link
                               href={sheetItemHref(topic.slug)}
                               className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-dark sm:self-auto"

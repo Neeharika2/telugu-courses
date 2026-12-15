@@ -10,7 +10,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentUser } from "@/lib/auth";
 import { getRewards } from "@/lib/rewards";
-import { SHEET_COURSE_SLUG } from "@/lib/sheet-paths";
+import { SHEET_COURSE_SLUG, topicNumber } from "@/lib/sheet-paths";
 import { getProblemPage, getSheetCourse, getSheetProgress, SHEET_HOME, sheetItemHref } from "@/lib/sheet";
 import { formatDate } from "@/lib/utils";
 
@@ -53,7 +53,7 @@ export default async function ProblemNotesPage({ params }: PageProps<"/courses/[
         eyebrow={
           <span className="inline-flex flex-wrap items-center gap-2">
             <span className="rounded-md bg-night px-2 py-0.5 font-mono text-xs font-bold text-white">
-              {step.position}.{topic.position} · Q{number}
+              {topicNumber(step.position, topic.position, step.topics.length)} · Q{number}
             </span>
             <DifficultyChip difficulty={problem.difficulty} />
             <PriorityChip priority={problem.priority} />
