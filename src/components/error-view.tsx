@@ -20,7 +20,7 @@ export function ErrorView({
   return (
     <div className="flex min-h-screen flex-col px-6 py-8 sm:px-10">
       <Link href="/" className="flex items-center gap-2">
-        <span className="grid size-8 place-items-center rounded-lg bg-brand font-telugu text-base leading-none text-paper">
+        <span lang="te" className="grid size-8 place-items-center rounded-lg bg-brand font-telugu text-base leading-none text-paper">
           తె
         </span>
         <span className="font-display">TeluguCourses</span>

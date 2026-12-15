@@ -39,7 +39,7 @@ export function SiteFooter() {
               Practical video courses taught in Telugu, with notes for every
               lesson. Learn at your own pace.
             </p>
-            <p className="mt-5 font-telugu text-sm text-white/50">తెలుగులో నేర్చుకోండి</p>
+            <p lang="te" className="mt-5 font-telugu text-sm text-white/50">తెలుగులో నేర్చుకోండి</p>
             <a
               href="mailto:support@telugucourses.in"
               className="mt-6 inline-block text-sm font-medium text-white hover:underline"

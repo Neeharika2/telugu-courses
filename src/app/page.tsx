@@ -171,7 +171,7 @@ export default async function HomePage() {
                 <span className="text-brand">one calm lesson at a time.</span>
               </h1>
 
-              <p className="mt-4 font-telugu text-lg text-ink-soft">
+              <p lang="te" className="mt-4 font-telugu text-lg text-ink-soft">
                 తెలుగులో నేర్చుకోండి, మీ వేగంతో.
               </p>
 
@@ -214,7 +214,7 @@ export default async function HomePage() {
                 { label: courses.length === 1 ? "Course" : "Courses", value: `${courses.length}` },
                 { label: totalLessons === 1 ? "Lesson" : "Lessons", value: `${totalLessons}` },
                 { label: "Of video", value: totalSeconds > 0 ? formatDuration(totalSeconds) : "—" },
-                { label: "Language", value: "తెలుగు" },
+                { label: "Language", value: <span lang="te" className="font-telugu">తెలుగు</span> },
               ].map((stat) => (
                 <div key={stat.label} className="px-2 py-6 sm:px-8">
                   <dd className="text-2xl font-extrabold tracking-tight">{stat.value}</dd>
@@ -298,7 +298,7 @@ export default async function HomePage() {
             </div>
 
             <div className="relative overflow-hidden rounded-card bg-brand p-7 text-white">
-              <span className="pointer-events-none absolute -bottom-10 -right-4 select-none font-telugu text-[9rem] leading-none text-white/10">
+              <span lang="te" className="pointer-events-none absolute -bottom-10 -right-4 select-none font-telugu text-[9rem] leading-none text-white/10">
                 తె
               </span>
               <span className="grid size-10 place-items-center rounded-xl bg-white/15">
@@ -409,7 +409,7 @@ export default async function HomePage() {
               ))}
             </svg>
             <div className="relative max-w-2xl">
-              <p className="font-telugu text-sm text-white/70">ఈరోజే మొదలుపెట్టండి</p>
+              <p lang="te" className="font-telugu text-sm text-white/70">ఈరోజే మొదలుపెట్టండి</p>
               <h2 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
                 Your first lesson is ten minutes away.
               </h2>

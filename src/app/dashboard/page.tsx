@@ -37,7 +37,7 @@ export default async function DashboardPage() {
     <div className="container-page py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-telugu text-sm font-medium text-marigold-ink">నమస్కారం, {firstName}</p>
+          <p lang="te" className="font-telugu text-sm font-medium text-marigold-ink">నమస్కారం, {firstName}</p>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">My learning</h1>
         </div>
         <div className="flex gap-2">
