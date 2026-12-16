@@ -7,9 +7,87 @@ Return all elements of the m × n `matrix` in **spiral order**: along the top ro
 >
 > **Output:** [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]
 
-## How to think about it
+## 1. Brute force: walk and turn, with a "visited" grid
 
-Keep four **boundaries** for the part of the matrix not read yet: `top`, `bottom`, `left`, `right`. Each side you read **shrinks** one boundary, like peeling a layer:
+**Idea.** Walk like a robot: start at (0, 0) facing **right**. Keep going straight; when the next cell is outside the matrix **or already visited**, turn **clockwise** (right → down → left → up → right). A second grid remembers which cells were visited.
+
+1. `seen` = an m × n grid of `false`. Directions in clockwise order: right, down, left, up.
+2. Repeat m · n times: take the current cell, mark it seen.
+3. Look at the next cell straight ahead. If it's out of bounds or seen, turn clockwise.
+4. Step forward.
+
+**On the example** (3 × 4): right along 1, 2, 3, 4 → the next cell is off the edge, turn down: 8, 12 → turn left: 11, 10, 9 → turn up: 5 (1 above it is seen) → turn right: 6, 7. Result [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7].
+
+```code
+--- C++
+vector<int> spiralOrder(vector<vector<int>>& matrix) {
+    int m = matrix.size(), n = matrix[0].size();
+    vector<vector<bool>> seen(m, vector<bool>(n, false));
+    int dr[] = {0, 1, 0, -1}, dc[] = {1, 0, -1, 0};
+    vector<int> result;
+    int r = 0, c = 0, d = 0;
+    for (int k = 0; k < m * n; k++) {
+        result.push_back(matrix[r][c]);
+        seen[r][c] = true;
+        int nr = r + dr[d], nc = c + dc[d];
+        if (nr < 0 || nr >= m || nc < 0 || nc >= n || seen[nr][nc]) {
+            d = (d + 1) % 4;
+            nr = r + dr[d];
+            nc = c + dc[d];
+        }
+        r = nr;
+        c = nc;
+    }
+    return result;
+}
+--- Java
+static List<Integer> spiralOrder(int[][] matrix) {
+    int m = matrix.length, n = matrix[0].length;
+    boolean[][] seen = new boolean[m][n];
+    int[] dr = {0, 1, 0, -1}, dc = {1, 0, -1, 0};
+    List<Integer> result = new ArrayList<>();
+    int r = 0, c = 0, d = 0;
+    for (int k = 0; k < m * n; k++) {
+        result.add(matrix[r][c]);
+        seen[r][c] = true;
+        int nr = r + dr[d], nc = c + dc[d];
+        if (nr < 0 || nr >= m || nc < 0 || nc >= n || seen[nr][nc]) {
+            d = (d + 1) % 4;
+            nr = r + dr[d];
+            nc = c + dc[d];
+        }
+        r = nr;
+        c = nc;
+    }
+    return result;
+}
+--- Python
+def spiral_order(matrix: list[list[int]]) -> list[int]:
+    m, n = len(matrix), len(matrix[0])
+    seen = [[False] * n for _ in range(m)]
+    dr, dc = [0, 1, 0, -1], [1, 0, -1, 0]
+    result, r, c, d = [], 0, 0, 0
+    for _ in range(m * n):
+        result.append(matrix[r][c])
+        seen[r][c] = True
+        nr, nc = r + dr[d], c + dc[d]
+        if not (0 <= nr < m and 0 <= nc < n) or seen[nr][nc]:
+            d = (d + 1) % 4
+            nr, nc = r + dr[d], c + dc[d]
+        r, c = nr, nc
+    return result
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(m · n)** | Each cell is visited once. |
+| Space | **O(m · n)** | The `seen` grid. |
+
+**What slows it down:** the time is already the best possible, but the `seen` grid is as big as the matrix. The cells already read always form **outer rings**, so four numbers can describe what's left.
+
+## 2. Optimal: four shrinking boundaries
+
+**Idea.** Keep four **boundaries** for the part of the matrix not read yet: `top`, `bottom`, `left`, `right`. Each side you read **shrinks** one boundary, like peeling a layer:
 
 1. **Top row**, left → right, from `left` to `right`. Then `top++`.
 2. **Right column**, top → bottom, from `top` to `bottom`. Then `right--`.
@@ -29,7 +107,7 @@ what is left = 6 7 : the inner ring: one row
 > [!IMPORTANT]
 > The checks in steps 3 and 4 matter when the last ring is a **single row or a single column**. Without them, that row is read twice: once left → right, then again right → left.
 
-## Dry run
+### Dry run
 
 ```trace
 title: matrix = [[1,2,3,4],[5,6,7,8],[9,10,11,12]]
@@ -72,8 +150,6 @@ while (top <= bottom && left <= right) {
 2 | | top > bottom: everything is read.
 ```
 
-## Code
-
 ```code
 --- C++
 vector<int> spiralOrder(vector<vector<int>>& matrix) {
@@ -86,11 +162,13 @@ vector<int> spiralOrder(vector<vector<int>>& matrix) {
         for (int r = top; r <= bottom; r++) result.push_back(matrix[r][right]);
         right--;
         if (top <= bottom) {
-            for (int c = right; c >= left; c--) result.push_back(matrix[bottom][c]);
+            for (int c = right; c >= left; c--)
+                result.push_back(matrix[bottom][c]);
             bottom--;
         }
         if (left <= right) {
-            for (int r = bottom; r >= top; r--) result.push_back(matrix[r][left]);
+            for (int r = bottom; r >= top; r--)
+                result.push_back(matrix[r][left]);
             left++;
         }
     }
@@ -140,12 +218,17 @@ def spiral_order(matrix: list[list[int]]) -> list[int]:
     return result
 ```
 
-## Complexity
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(m · n)** | Each cell is read once. |
+| Space | **O(1)** extra | Four boundaries (plus the output). |
 
-| Measure | Cost |
-| --- | --- |
-| Time | **O(m × n)**: every cell is read once |
-| Space | **O(1)** extra, apart from the result |
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Walk and turn + visited grid | O(m · n) | O(m · n) | Natural to think of; easy to get right. |
+| **Four boundaries** | **O(m · n)** | **O(1)** | The expected answer. |
 
 ## Important points
 

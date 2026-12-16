@@ -9,17 +9,125 @@
 >
 > Two units sit above each of the two zero-height bars, one on each side of the tall middle bar.
 
-## How to think about it
+## 1. Brute force: find both walls for every bar
 
-Water above bar `i` is decided by the **tallest wall on its left** and the **tallest wall on its right**:
+**Idea.** Water above bar `i` is decided by the **tallest wall on its left** and the **tallest wall on its right**:
 
 ```
-water[i] = max(0, min(leftMax, rightMax) - height[i])
+water[i] = min(leftMax, rightMax) − height[i]
 ```
 
-The straightforward version builds a `leftMax` array and a `rightMax` array, then adds the water in one pass: **O(n) time, O(n) space**. The two-pointer version gets the same answer with **O(1) space**.
+(`leftMax` and `rightMax` include bar i itself, so this is never negative.) For each bar, scan left and right to find them.
 
-The trick is to notice which side's maximum is already final:
+1. For each `i`, scan `height[0..i]` for `leftMax`, and `height[i..n − 1]` for `rightMax`.
+2. Add `min(leftMax, rightMax) − height[i]` to the total.
+
+```code
+--- C++
+int trap(vector<int>& height) {
+    int n = height.size(), total = 0;
+    for (int i = 0; i < n; i++) {
+        int leftMax = 0, rightMax = 0;
+        for (int j = 0; j <= i; j++) leftMax = max(leftMax, height[j]);
+        for (int j = i; j < n; j++) rightMax = max(rightMax, height[j]);
+        total += min(leftMax, rightMax) - height[i];
+    }
+    return total;
+}
+--- Java
+static int trap(int[] height) {
+    int n = height.length, total = 0;
+    for (int i = 0; i < n; i++) {
+        int leftMax = 0, rightMax = 0;
+        for (int j = 0; j <= i; j++) leftMax = Math.max(leftMax, height[j]);
+        for (int j = i; j < n; j++)
+            rightMax = Math.max(rightMax, height[j]);
+        total += Math.min(leftMax, rightMax) - height[i];
+    }
+    return total;
+}
+--- Python
+def trap(height: list[int]) -> int:
+    n, total = len(height), 0
+    for i in range(n):
+        left_max = max(height[:i + 1])
+        right_max = max(height[i:])
+        total += min(left_max, right_max) - height[i]
+    return total
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Two scans for each bar. |
+| Space | **O(1)** | A few variables. |
+
+**What slows it down:** `leftMax` for bar i + 1 is just `leftMax` for bar i, maxed with one more bar, yet it's recomputed from scratch.
+
+## 2. Better: precompute leftMax and rightMax arrays
+
+**Idea.** Build both maximums once:
+
+1. `leftMax[i]` = tallest of `height[0..i]`. Left to right: `leftMax[i] = max(leftMax[i − 1], height[i])`.
+2. `rightMax[i]` = tallest of `height[i..n − 1]`. Right to left: `rightMax[i] = max(rightMax[i + 1], height[i])`.
+3. Add `min(leftMax[i], rightMax[i]) − height[i]` for every i.
+
+```code
+--- C++
+int trap(vector<int>& height) {
+    int n = height.size();
+    if (n == 0) return 0;
+    vector<int> leftMax(n), rightMax(n);
+    leftMax[0] = height[0];
+    for (int i = 1; i < n; i++) leftMax[i] = max(leftMax[i - 1], height[i]);
+    rightMax[n - 1] = height[n - 1];
+    for (int i = n - 2; i >= 0; i--)
+        rightMax[i] = max(rightMax[i + 1], height[i]);
+    int total = 0;
+    for (int i = 0; i < n; i++)
+        total += min(leftMax[i], rightMax[i]) - height[i];
+    return total;
+}
+--- Java
+static int trap(int[] height) {
+    int n = height.length;
+    if (n == 0) return 0;
+    int[] leftMax = new int[n], rightMax = new int[n];
+    leftMax[0] = height[0];
+    for (int i = 1; i < n; i++)
+        leftMax[i] = Math.max(leftMax[i - 1], height[i]);
+    rightMax[n - 1] = height[n - 1];
+    for (int i = n - 2; i >= 0; i--)
+        rightMax[i] = Math.max(rightMax[i + 1], height[i]);
+    int total = 0;
+    for (int i = 0; i < n; i++)
+        total += Math.min(leftMax[i], rightMax[i]) - height[i];
+    return total;
+}
+--- Python
+def trap(height: list[int]) -> int:
+    n = len(height)
+    if n == 0:
+        return 0
+    left_max, right_max = [0] * n, [0] * n
+    left_max[0] = height[0]
+    for i in range(1, n):
+        left_max[i] = max(left_max[i - 1], height[i])
+    right_max[n - 1] = height[n - 1]
+    for i in range(n - 2, -1, -1):
+        right_max[i] = max(right_max[i + 1], height[i])
+    return sum(min(left_max[i], right_max[i]) - height[i] for i in range(n))
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | Three passes. |
+| Space | **O(n)** | Two arrays. |
+
+**What slows it down:** nothing in time, but the follow-up asks for **O(1) space**.
+
+## 3. Optimal: two pointers
+
+**Idea.** You don't need both maximums for every bar, only the **smaller** one. Notice which side's maximum is already final:
 
 - If `height[left] < height[right]`, then the right side has a wall at least as tall as `height[left]`. So the water above `left` is decided by **`leftMax` alone**.
 - Process that bar (update `leftMax`, add the water, move `left`), then repeat.
@@ -28,7 +136,7 @@ The trick is to notice which side's maximum is already final:
 > [!IMPORTANT]
 > The pointer moves on the side with the **smaller bar**, and that is exactly the side whose maximum is known to be final. You never need the other side's maximum to compute its water.
 
-## Dry run
+### Dry run
 
 ```trace
 title: height = [2, 0, 3, 0, 2]
@@ -70,8 +178,6 @@ return water;
 3 | | `l == r`: the pointers meet, every bar was processed.
 14 | | Return 4.
 ```
-
-## Code
 
 ```code
 --- C++
@@ -124,12 +230,18 @@ def trap(height: list[int]) -> int:
     return water
 ```
 
-## Complexity
-
-| Approach | Time | Space |
+| Measure | Cost | Why |
 | --- | --- | --- |
-| prefix max + suffix max arrays | O(n) | O(n) |
-| **two pointers** | **O(n)** | **O(1)** |
+| Time | **O(n)** | One pass with two pointers. |
+| Space | **O(1)** | Two pointers and two maximums. |
+
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Scan both sides per bar | O(n²) | O(1) | To state the formula. |
+| leftMax / rightMax arrays | O(n) | O(n) | The clearest way to explain it. |
+| **Two pointers** | **O(n)** | **O(1)** | The expected final answer. |
 
 ## Important points
 

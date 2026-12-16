@@ -7,9 +7,142 @@ Return all **distinct quadruplets** `[a, b, c, d]` from `nums` (four different p
 >
 > **Output:** [[-2, -1, 1, 2], [-2, 0, 0, 2], [-1, 0, 0, 1]]
 
-## How to think about it
+## 1. Brute force: every quadruplet
 
-4Sum is **3Sum with one more loop**:
+**Idea.** Four nested loops over `i < j < k < l`. When the four values add up to `target`, sort them and put them in a set to drop repeats.
+
+```code
+--- C++
+vector<vector<int>> fourSum(vector<int>& nums, int target) {
+    int n = nums.size();
+    set<vector<int>> found;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            for (int k = j + 1; k < n; k++)
+                for (int l = k + 1; l < n; l++) {
+                    long long sum =
+                        (long long)nums[i] + nums[j] + nums[k] + nums[l];
+                    if (sum == target) {
+                        vector<int> q = {nums[i], nums[j], nums[k], nums[l]};
+                        sort(q.begin(), q.end());
+                        found.insert(q);
+                    }
+                }
+    return vector<vector<int>>(found.begin(), found.end());
+}
+--- Java
+static List<List<Integer>> fourSum(int[] nums, int target) {
+    int n = nums.length;
+    Set<List<Integer>> found = new HashSet<>();
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            for (int k = j + 1; k < n; k++)
+                for (int l = k + 1; l < n; l++) {
+                    long sum = (long) nums[i] + nums[j] + nums[k] + nums[l];
+                    if (sum == target) {
+                        List<Integer> q =
+                            Arrays.asList(nums[i], nums[j], nums[k], nums[l]);
+                        Collections.sort(q);
+                        found.add(q);
+                    }
+                }
+    return new ArrayList<>(found);
+}
+--- Python
+def four_sum(nums: list[int], target: int) -> list[list[int]]:
+    n = len(nums)
+    found = set()
+    for i in range(n):
+        for j in range(i + 1, n):
+            for k in range(j + 1, n):
+                for l in range(k + 1, n):
+                    if nums[i] + nums[j] + nums[k] + nums[l] == target:
+                        quad = sorted((nums[i], nums[j], nums[k], nums[l]))
+                        found.add(tuple(quad))
+    return [list(q) for q in found]
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n⁴)** | Every quadruplet. |
+| Space | **O(m)** | The set of m answers. |
+
+> [!WARNING]
+> Four values up to 10⁹ can add up to 4 × 10⁹, more than an `int` holds. Add them as `long long` / `long`.
+
+**What slows it down:** the innermost loop searches for the fourth value one element at a time.
+
+## 2. Better: a hash set for the fourth value
+
+**Idea.** Fix `i` and `j`, then walk `k`. The fourth value must be `target − (nums[i] + nums[j] + nums[k])`, and it must sit **between** `j` and `k`. Keep those values in a hash set.
+
+```code
+--- C++
+vector<vector<int>> fourSum(vector<int>& nums, int target) {
+    int n = nums.size();
+    set<vector<int>> found;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++) {
+            unordered_set<long long> seen;
+            for (int k = j + 1; k < n; k++) {
+                long long fourth =
+                    (long long)target - nums[i] - nums[j] - nums[k];
+                if (seen.count(fourth)) {
+                    vector<int> q = {nums[i], nums[j], nums[k], (int)fourth};
+                    sort(q.begin(), q.end());
+                    found.insert(q);
+                }
+                seen.insert(nums[k]);
+            }
+        }
+    return vector<vector<int>>(found.begin(), found.end());
+}
+--- Java
+static List<List<Integer>> fourSum(int[] nums, int target) {
+    int n = nums.length;
+    Set<List<Integer>> found = new HashSet<>();
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++) {
+            Set<Long> seen = new HashSet<>();
+            for (int k = j + 1; k < n; k++) {
+                long fourth = (long) target - nums[i] - nums[j] - nums[k];
+                if (seen.contains(fourth)) {
+                    List<Integer> q =
+                        Arrays.asList(nums[i], nums[j], nums[k], (int) fourth);
+                    Collections.sort(q);
+                    found.add(q);
+                }
+                seen.add((long) nums[k]);
+            }
+        }
+    return new ArrayList<>(found);
+}
+--- Python
+def four_sum(nums: list[int], target: int) -> list[list[int]]:
+    n = len(nums)
+    found = set()
+    for i in range(n):
+        for j in range(i + 1, n):
+            seen = set()
+            for k in range(j + 1, n):
+                fourth = target - nums[i] - nums[j] - nums[k]
+                if fourth in seen:
+                    quad = sorted((nums[i], nums[j], nums[k], fourth))
+                    found.add(tuple(quad))
+                seen.add(nums[k])
+    return [list(q) for q in found]
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n³)** | Every triple (i, j, k), with O(1) lookups. |
+| Space | **O(n + m)** | The `seen` set, plus the answer set. |
+
+**What slows it down:** the time is fine, but the extra sets cost memory, and de-duplicating with a set is clumsy. Sorting first gives the same time with no extra memory.
+
+## 3. Optimal: sort, fix two, two pointers for the rest
+
+**Idea.** 4Sum is **3Sum with one more loop**:
 
 1. **Sort** the array.
 2. Fix the **first** value with index `i`, and the **second** with index `j > i`. Skip duplicates at both levels, exactly as in 3Sum.
@@ -23,10 +156,7 @@ nums[j] = fixed by the inner loop : skip if j > i + 1 and equal to nums[j − 1]
 nums[l] + nums[r] = target − nums[i] − nums[j] : found by the both-ends scan
 ```
 
-> [!WARNING]
-> The four values can each be up to 10⁹, so their sum can reach 4 × 10⁹: more than an `int` holds. Add them as `long long` / `long`.
-
-## Dry run
+### Dry run
 
 The first value fixed at −2, after sorting to [-2, -1, 0, 0, 1, 2]:
 
@@ -67,8 +197,6 @@ for (int j = i + 1; j < n; j++) {
 1 | -j | Done with −2. The next i (−1) finds [−1, 0, 0, 1].
 ```
 
-## Code
-
 ```code
 --- C++
 vector<vector<int>> fourSum(vector<int>& nums, int target) {
@@ -81,7 +209,8 @@ vector<vector<int>> fourSum(vector<int>& nums, int target) {
             if (j > i + 1 && nums[j] == nums[j - 1]) continue;
             int l = j + 1, r = n - 1;
             while (l < r) {
-                long long sum = (long long)nums[i] + nums[j] + nums[l] + nums[r];
+                long long sum =
+                    (long long)nums[i] + nums[j] + nums[l] + nums[r];
                 if (sum < target) l++;
                 else if (sum > target) r--;
                 else {
@@ -110,7 +239,9 @@ static List<List<Integer>> fourSum(int[] nums, int target) {
                 if (sum < target) l++;
                 else if (sum > target) r--;
                 else {
-                    result.add(Arrays.asList(nums[i], nums[j], nums[l], nums[r]));
+                    List<Integer> quad =
+                        Arrays.asList(nums[i], nums[j], nums[l], nums[r]);
+                    result.add(quad);
                     l++;
                     r--;
                     while (l < r && nums[l] == nums[l - 1]) l++;
@@ -147,12 +278,18 @@ def four_sum(nums: list[int], target: int) -> list[list[int]]:
     return result
 ```
 
-## Complexity
-
 | Measure | Cost | Why |
 | --- | --- | --- |
 | Time | **O(n³)** | n² pairs (i, j), each with an O(n) scan. |
 | Space | **O(1)** extra | Apart from the output and the sort. |
+
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Every quadruplet + set | O(n⁴) | O(m) | To state the idea. |
+| Hash set for the fourth value | O(n³) | O(n) | Shows the lookup trick. |
+| **Sort + two loops + two pointers** | **O(n³)** | **O(1)** | The expected answer. |
 
 ## Important points
 

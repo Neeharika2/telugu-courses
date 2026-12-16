@@ -7,11 +7,64 @@ Return **true** if `nums` has a subarray of **length at least 2** whose sum is a
 >
 > **Output:** true ([2, 4] sums to 6)
 
-## How to think about it
+## 1. Brute force: every subarray of length ≥ 2
 
-**Brute force:** check every subarray of length ≥ 2. O(n²).
+**Idea.** For every start `i`, extend the end `j` one step at a time with a running sum. As soon as a subarray of length 2 or more has `sum % k == 0`, return true.
 
-**Prefix sums with remainders.** A subarray `nums[j + 1..i]` has sum `prefix(i) − prefix(j)`. That's a multiple of k exactly when the two prefixes leave the **same remainder** when divided by k:
+1. For each start `i`, set `sum = nums[i]`.
+2. Move `j` from `i + 1` to the end (so the length is at least 2), adding `nums[j]`.
+3. If `sum % k == 0`, return true. If nothing works, return false.
+
+```code
+--- C++
+bool checkSubarraySum(vector<int>& nums, int k) {
+    int n = nums.size();
+    for (int i = 0; i < n; i++) {
+        long long sum = nums[i];
+        for (int j = i + 1; j < n; j++) {
+            sum += nums[j];
+            if (sum % k == 0) return true;
+        }
+    }
+    return false;
+}
+--- Java
+static boolean checkSubarraySum(int[] nums, int k) {
+    int n = nums.length;
+    for (int i = 0; i < n; i++) {
+        long sum = nums[i];
+        for (int j = i + 1; j < n; j++) {
+            sum += nums[j];
+            if (sum % k == 0) return true;
+        }
+    }
+    return false;
+}
+--- Python
+def check_subarray_sum(nums: list[int], k: int) -> bool:
+    n = len(nums)
+    for i in range(n):
+        total = nums[i]
+        for j in range(i + 1, n):
+            total += nums[j]
+            if total % k == 0:
+                return True
+    return False
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Every (start, end) pair. |
+| Space | **O(1)** | A running sum. |
+
+> [!WARNING]
+> The sum can reach 10⁵ × 10⁹ = 10¹⁴, so use `long long` / `long` for it in C++ and Java.
+
+**What slows it down:** with n up to 10⁵, n² is 10¹⁰ steps. There's no useful middle step, so we go straight to the optimal.
+
+## 2. Optimal: prefix sums modulo k + a first-index map
+
+**Idea.** A subarray `nums[j + 1..i]` has sum `prefix(i) − prefix(j)`. That's a multiple of k exactly when the two prefixes leave the **same remainder** when divided by k:
 
 ```boxes
 title: Why equal remainders work (k = 6)
@@ -27,7 +80,7 @@ So keep the running sum **modulo k**, and a hash map from remainder to the **fir
 3. If `mod` was seen at `first[mod]` and `i − first[mod] >= 2`, return true.
 4. If `mod` is new, record `first[mod] = i`. Keep the **earliest** index: it gives the longest subarray, the best chance to reach length 2.
 
-## Dry run
+### Dry run
 
 ```trace
 title: nums = [23, 2, 4, 6, 7], k = 6
@@ -60,8 +113,6 @@ return false;
 6 | | Remainder 5 was first seen at index 0.
 7 | | 2 − 0 = 2 ≥ 2: nums[1..2] = [2, 4] sums to a multiple of 6. Return true.
 ```
-
-## Code
 
 ```code
 --- C++
@@ -108,12 +159,17 @@ def check_subarray_sum(nums: list[int], k: int) -> bool:
     return False
 ```
 
-## Complexity
-
 | Measure | Cost | Why |
 | --- | --- | --- |
 | Time | **O(n)** | One pass. |
-| Space | **O(min(n, k))** | At most k different remainders. |
+| Space | **O(min(n, k))** | At most k different remainders, and at most n + 1 entries. |
+
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Every subarray | O(n²) | O(1) | To state the idea. |
+| **Prefix mod + first-index map** | **O(n)** | O(min(n, k)) | The expected answer. |
 
 ## Important points
 

@@ -7,18 +7,55 @@
 >
 > **Output:** 5
 
-## How to think about it
+## 1. Brute force: check from left to right
 
-A linear scan is O(n), which the question rules out. Because the array is **sorted**, comparing with the **middle** element tells you which half to throw away:
+**Idea.** Look at each element until you find the target.
 
-1. Keep a range `lo..hi` where the target must be (if it exists). Start with the whole array.
+1. For each index i: if `nums[i] == target`, return i.
+2. If nothing matched, return −1.
+
+**On the example** (target 23): 2, 5, 8, 12, 16, then **23** at index 5. That's 6 comparisons, and for 91 it would be 10.
+
+```code
+--- C++
+int search(vector<int>& nums, int target) {
+    for (int i = 0; i < (int)nums.size(); i++)
+        if (nums[i] == target) return i;
+    return -1;
+}
+--- Java
+static int search(int[] nums, int target) {
+    for (int i = 0; i < nums.length; i++)
+        if (nums[i] == target) return i;
+    return -1;
+}
+--- Python
+def search(nums: list[int], target: int) -> int:
+    for i, x in enumerate(nums):
+        if x == target:
+            return i
+    return -1
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | Every element, in the worst case. |
+| Space | **O(1)** | One index. |
+
+**What slows it down:** each comparison rules out **one** element. The array is sorted, so a well-chosen comparison can rule out **half** of them. The question also asks for O(log n).
+
+## 2. Optimal: throw away half each time
+
+**Idea.** Compare the target with the **middle** element. If the middle is too small, everything to its left is too small as well. If it's too big, so is everything to its right.
+
+1. Keep a range `lo..hi` where the target must be, if it's there at all. Start with the whole array.
 2. Look at the middle: `mid = lo + (hi − lo) / 2`.
 3. Equal → return `mid`.
-4. Middle is **smaller** than the target → the target is to the right: `lo = mid + 1`.
-5. Middle is **bigger** → the target is to the left: `hi = mid − 1`.
+4. Middle **smaller** than the target → go right: `lo = mid + 1`.
+5. Middle **bigger** → go left: `hi = mid − 1`.
 6. If the range becomes empty (`lo > hi`), return −1.
 
-## Dry run
+### Dry run
 
 ```trace
 title: Find 23 in [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
@@ -42,8 +79,6 @@ return -1;
 3 | mid=5@nums | 5 + (6 − 5) / 2 = 5.
 4 | | nums[5] = 23. Found it: return 5. Only 3 comparisons for 10 elements.
 ```
-
-## Code
 
 ```code
 --- C++
@@ -82,21 +117,25 @@ def search(nums: list[int], target: int) -> int:
     return -1
 ```
 
-## Complexity
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(log n)** | The range halves each time: 1 000 000 elements need at most 20 steps. |
+| Space | **O(1)** | Three indexes. |
 
-| Measure | Cost |
-| --- | --- |
-| Time | **O(log n)** |
-| Space | **O(1)** |
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Left to right | O(n) | O(1) | When the array **isn't** sorted. |
+| **Binary search** | **O(log n)** | **O(1)** | The expected answer for a sorted array. |
 
 ## Important points
 
 > [!INTERVIEW]
 > Binary search is a **family**. The next questions you'll meet change only the condition and what you return:
-> - first / last position of a value (LC 34);
-> - the insert position (LC 35): return `lo` at the end;
-> - search in a **rotated** sorted array (LC 33);
-> - "binary search on the answer": smallest speed, capacity, etc. (LC 875, 1011).
+> - the **first and last position** of a value: keep searching after a match
+> - a **rotated** sorted array: first find the half that's sorted
+> - **binary search on the answer**: find the smallest speed or capacity that works
 
 > [!TIP]
 > Library versions: C++ `lower_bound` / `binary_search`, Java `Arrays.binarySearch`, Python `bisect.bisect_left`. Know they exist, but write your own in interviews.

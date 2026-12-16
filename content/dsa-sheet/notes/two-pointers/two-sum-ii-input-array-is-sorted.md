@@ -7,11 +7,111 @@
 >
 > **Output:** [2, 4] (3 + 7 = 10)
 
-## How to think about it
+## 1. Brute force: try every pair
 
-**Two Sum's hash map** works, but uses O(n) space, which this question forbids. The array is **sorted**, and that gives a better tool.
+**Idea.** Check every pair `i < j`. Return the first pair whose sum is `target` (as 1-based positions).
 
-**Both ends.** Look at the smallest value (`l = 0`) and the largest (`r = n − 1`):
+```code
+--- C++
+vector<int> twoSum(vector<int>& numbers, int target) {
+    int n = numbers.size();
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            if (numbers[i] + numbers[j] == target) return {i + 1, j + 1};
+    return {};
+}
+--- Java
+static int[] twoSum(int[] numbers, int target) {
+    int n = numbers.length;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            if (numbers[i] + numbers[j] == target)
+                return new int[] {i + 1, j + 1};
+    return new int[0];
+}
+--- Python
+def two_sum(numbers: list[int], target: int) -> list[int]:
+    n = len(numbers)
+    for i in range(n):
+        for j in range(i + 1, n):
+            if numbers[i] + numbers[j] == target:
+                return [i + 1, j + 1]
+    return []
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Every pair. |
+| Space | **O(1)** | Two indexes. |
+
+**What slows it down:** it never uses the fact that the array is **sorted**.
+
+## 2. Better: binary search for each partner
+
+**Idea.** For each `numbers[i]`, the partner must be `target − numbers[i]`. The array is sorted, so **binary search** for it to the right of `i`.
+
+1. For each `i`, set `need = target − numbers[i]`.
+2. Binary search `need` in `numbers[i + 1..n − 1]`.
+3. Found at `m` → return `[i + 1, m + 1]`.
+
+```code
+--- C++
+vector<int> twoSum(vector<int>& numbers, int target) {
+    int n = numbers.size();
+    for (int i = 0; i < n; i++) {
+        int need = target - numbers[i];
+        int lo = i + 1, hi = n - 1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (numbers[mid] == need) return {i + 1, mid + 1};
+            if (numbers[mid] < need) lo = mid + 1;
+            else hi = mid - 1;
+        }
+    }
+    return {};
+}
+--- Java
+static int[] twoSum(int[] numbers, int target) {
+    int n = numbers.length;
+    for (int i = 0; i < n; i++) {
+        int need = target - numbers[i];
+        int lo = i + 1, hi = n - 1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (numbers[mid] == need) return new int[] {i + 1, mid + 1};
+            if (numbers[mid] < need) lo = mid + 1;
+            else hi = mid - 1;
+        }
+    }
+    return new int[0];
+}
+--- Python
+def two_sum(numbers: list[int], target: int) -> list[int]:
+    n = len(numbers)
+    for i in range(n):
+        need = target - numbers[i]
+        lo, hi = i + 1, n - 1
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            if numbers[mid] == need:
+                return [i + 1, mid + 1]
+            if numbers[mid] < need:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+    return []
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n log n)** | n binary searches. |
+| Space | **O(1)** | A few indexes. |
+
+**What slows it down:** each search starts over from scratch. The two-pointer scan reuses what it learned from the previous step.
+
+## 3. Optimal: two pointers from both ends
+
+**Idea.** Look at the smallest value (`l = 0`) and the largest (`r = n − 1`):
 
 1. If `numbers[l] + numbers[r]` is **too small**, `l` can't be part of the answer: even its biggest possible partner isn't enough. Move `l` right.
 2. If the sum is **too big**, `r` can't be part of the answer: even its smallest possible partner is too much. Move `r` left.
@@ -19,7 +119,7 @@
 
 Each step rules out one number for good, so at most n steps.
 
-## Dry run
+### Dry run
 
 ```trace
 title: numbers = [2, 3, 4, 7, 11, 15], target = 10
@@ -42,8 +142,6 @@ while (l < r) {
 3 | sum=10 | 3 + 7.
 4 | | Found it. Return [1 + 1, 3 + 1] = [2, 4].
 ```
-
-## Code
 
 ```code
 --- C++
@@ -82,12 +180,18 @@ def two_sum(numbers: list[int], target: int) -> list[int]:
     return []
 ```
 
-## Complexity
-
 | Measure | Cost | Why |
 | --- | --- | --- |
 | Time | **O(n)** | Each step moves one pointer inwards. |
 | Space | **O(1)** | Two indexes. |
+
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Every pair | O(n²) | O(1) | To state the idea. |
+| Binary search per element | O(n log n) | O(1) | Shows you used the sorted order. |
+| **Two pointers** | **O(n)** | **O(1)** | The expected answer. |
 
 ## Important points
 

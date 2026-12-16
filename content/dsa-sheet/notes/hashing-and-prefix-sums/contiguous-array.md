@@ -7,11 +7,66 @@
 >
 > **Output:** 4 (the subarray [0, 1, 1, 0] at indexes 0–3)
 
-## How to think about it
+## 1. Brute force: count 0s and 1s in every subarray
 
-**Brute force:** for every start, extend to every end, counting 0s and 1s. O(n²).
+**Idea.** For every start `i`, extend the end `j` one step at a time, counting 0s and 1s as you go. Whenever the counts are equal, the subarray `i..j` is balanced.
 
-**Turn "equal counts" into "sum is 0".** Count every 0 as **−1** and every 1 as **+1**. Then a subarray has as many 0s as 1s exactly when its sum is **0**.
+1. For each start `i`, set `zeros = ones = 0`.
+2. Move `j` from `i` to the end, adding `nums[j]` to the right counter.
+3. If `zeros == ones`, update the best length with `j − i + 1`.
+
+```code
+--- C++
+int findMaxLength(vector<int>& nums) {
+    int n = nums.size(), best = 0;
+    for (int i = 0; i < n; i++) {
+        int zeros = 0, ones = 0;
+        for (int j = i; j < n; j++) {
+            if (nums[j] == 0) zeros++;
+            else ones++;
+            if (zeros == ones) best = max(best, j - i + 1);
+        }
+    }
+    return best;
+}
+--- Java
+static int findMaxLength(int[] nums) {
+    int n = nums.length, best = 0;
+    for (int i = 0; i < n; i++) {
+        int zeros = 0, ones = 0;
+        for (int j = i; j < n; j++) {
+            if (nums[j] == 0) zeros++;
+            else ones++;
+            if (zeros == ones) best = Math.max(best, j - i + 1);
+        }
+    }
+    return best;
+}
+--- Python
+def find_max_length(nums: list[int]) -> int:
+    n, best = len(nums), 0
+    for i in range(n):
+        zeros = ones = 0
+        for j in range(i, n):
+            if nums[j] == 0:
+                zeros += 1
+            else:
+                ones += 1
+            if zeros == ones:
+                best = max(best, j - i + 1)
+    return best
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Every (start, end) pair. |
+| Space | **O(1)** | Two counters. |
+
+**What slows it down:** it checks all n² subarrays. There's no useful middle step here (sorting would destroy the order that subarrays depend on), so the next step is straight to the optimal.
+
+## 2. Optimal: prefix sums of +1 / −1 and a first-index map
+
+**Idea.** Turn "equal counts" into "sum is 0". Count every 0 as **−1** and every 1 as **+1**. Then a subarray has as many 0s as 1s exactly when its sum is **0**.
 
 Now use prefix sums: if the running sum has the **same value** at two indexes `j < i`, everything between them adds up to 0, so `nums[j + 1..i]` is balanced and has length `i − j`.
 
@@ -31,7 +86,7 @@ For the **longest** such subarray, `j` should be as far left as possible: rememb
 3. If `sum` was seen before at `first[sum]`, a balanced subarray of length `i − first[sum]` ends here.
 4. Otherwise record `first[sum] = i`. **Never** overwrite an existing entry.
 
-## Dry run
+### Dry run
 
 ```trace
 title: nums = [0, 1, 1, 0, 1, 1, 1, 0]
@@ -75,8 +130,6 @@ for (int i = 0; i < n; i++) {
 4 | -i | The answer is 4.
 ```
 
-## Code
-
 ```code
 --- C++
 int findMaxLength(vector<int>& nums) {
@@ -115,12 +168,17 @@ def find_max_length(nums: list[int]) -> int:
     return best
 ```
 
-## Complexity
-
 | Measure | Cost | Why |
 | --- | --- | --- |
 | Time | **O(n)** | One pass. |
-| Space | **O(n)** | The sum can take about 2n + 1 values. (An array of size 2n + 1 works instead of a map.) |
+| Space | **O(n)** | Up to 2n + 1 different sums in the map. |
+
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Count every subarray | O(n²) | O(1) | To state the idea. |
+| **±1 prefix sums + first-index map** | **O(n)** | O(n) | The expected answer. |
 
 ## Important points
 

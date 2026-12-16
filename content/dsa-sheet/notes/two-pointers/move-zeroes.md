@@ -7,9 +7,48 @@ Move all `0`s to the **end** of `nums`, keeping the **order of the other element
 >
 > **Output:** [1, 3, 12, 0, 0]
 
-## How to think about it
+## 1. Brute force: copy the non-zeros out, then back
 
-Think of it as "**keep the non-zeros, in order, at the front**". That's the read / write pattern:
+**Idea.** Collect the non-zero values, in order, in a temporary array. Copy them back to the front of `nums`, and fill the rest with zeros.
+
+1. Walk `nums`, appending every non-zero value to `temp`.
+2. Copy `temp` into `nums[0..temp.size − 1]`.
+3. Set every remaining position to 0.
+
+```code
+--- C++
+void moveZeroes(vector<int>& nums) {
+    vector<int> temp;
+    for (int x : nums)
+        if (x != 0) temp.push_back(x);
+    for (int i = 0; i < (int)nums.size(); i++)
+        nums[i] = i < (int)temp.size() ? temp[i] : 0;
+}
+--- Java
+static void moveZeroes(int[] nums) {
+    List<Integer> temp = new ArrayList<>();
+    for (int x : nums)
+        if (x != 0) temp.add(x);
+    for (int i = 0; i < nums.length; i++)
+        nums[i] = i < temp.size() ? temp.get(i) : 0;
+}
+--- Python
+def move_zeroes(nums: list[int]) -> None:
+    temp = [x for x in nums if x != 0]
+    for i in range(len(nums)):
+        nums[i] = temp[i] if i < len(temp) else 0
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | Two passes. |
+| Space | **O(n)** | The temporary array. |
+
+**What slows it down:** the question says "in place", and the temporary array breaks that. There's no useful middle step: the next step removes the copy completely.
+
+## 2. Optimal: read / write pointers with a swap
+
+**Idea.** Think of it as "**keep the non-zeros, in order, at the front**". That's the read / write pattern:
 
 1. `write = 0` is where the next non-zero belongs.
 2. `read` walks every element.
@@ -19,7 +58,7 @@ Think of it as "**keep the non-zeros, in order, at the front**". That's the read
 > [!NOTE]
 > Why does a swap never break the order? Everything between `write` and `read` is a **zero** (all the non-zeros there were already moved). So the swap just trades a zero for the next non-zero.
 
-## Dry run
+### Dry run
 
 ```trace
 title: nums = [0, 1, 0, 3, 12]
@@ -51,8 +90,6 @@ for (int read = 0; read < n; read++) {
 5 | write=3@nums |
 2 | -read | Done: [1, 3, 12, 0, 0].
 ```
-
-## Code
 
 ```code
 --- C++
@@ -86,12 +123,17 @@ def move_zeroes(nums: list[int]) -> None:
             write += 1
 ```
 
-## Complexity
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | One pass. |
+| Space | **O(1)** | Two indexes. |
 
-| Measure | Cost |
-| --- | --- |
-| Time | **O(n)** |
-| Space | **O(1)** |
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Temporary array | O(n) | O(n) | To state the idea; not allowed by "in place". |
+| **Read / write + swap** | **O(n)** | **O(1)** | The expected answer. |
 
 ## Important points
 
@@ -102,9 +144,6 @@ def move_zeroes(nums: list[int]) -> None:
 > This is the same pattern as "move all negatives to the front" or "remove an element". If the question **doesn't** require keeping the order, you can use two pointers from both ends instead, with fewer writes.
 
 ## Common mistakes
-
-> [!MISTAKE]
-> Creating a new array and copying it back. It works, but uses O(n) extra space when the question asks for in place.
 
 > [!MISTAKE]
 > Swapping a zero to the **end** each time you see one (`swap(nums[i], nums[n-1])`). That changes the order of the non-zero elements.

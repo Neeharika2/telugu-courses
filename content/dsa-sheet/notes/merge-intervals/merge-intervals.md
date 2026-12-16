@@ -7,19 +7,95 @@ Given a list of intervals `[start, end]`, **merge all overlapping intervals** an
 >
 > **Output:** [[1, 6], [8, 10], [15, 18]] ([1, 3] and [2, 6] overlap)
 
-## How to think about it
+## 1. Brute force: absorb overlaps one interval at a time
 
-**Brute force:** for every interval, look through all the others for overlaps, merge, and repeat until nothing changes. That's **O(n²)** or worse, and fiddly.
+**Idea.** Keep a list of groups that don't overlap. When a new interval arrives, compare it with **every** group, and absorb the ones it overlaps.
 
-**Sort, then one pass:**
+Two intervals overlap when neither ends before the other starts: `a.start <= b.end` and `b.start <= a.end`.
 
-1. **Sort by start.** Now any interval can only overlap the group just before it.
-2. Keep a result list, `merged`.
-3. For each interval `cur`:
-   - if `merged` is empty, or `cur` starts **after** the last merged interval ends (`cur.start > last.end`), there's a gap: add `cur` as a new group;
-   - otherwise they overlap: **stretch** the last group's end to `max(last.end, cur.end)`.
+1. Take the next interval as `cur`, and an empty list `rest`.
+2. For each group so far: if it overlaps `cur`, stretch `cur` to cover both. If not, put the group into `rest`.
+3. Add `cur` to `rest`. That's the new list of groups.
 
-## Dry run
+**On the example:**
+
+- [8, 10] → groups: [8, 10]
+- [1, 3] overlaps nothing → [8, 10], [1, 3]
+- [15, 18] overlaps nothing → [8, 10], [1, 3], [15, 18]
+- [2, 6] overlaps [1, 3] → absorb it, giving **[1, 6]** → [8, 10], [15, 18], [1, 6]
+
+The groups are right, though not in order. LeetCode accepts any order.
+
+```code
+--- C++
+vector<vector<int>> merge(vector<vector<int>>& intervals) {
+    vector<vector<int>> groups;
+    for (auto cur : intervals) {
+        vector<vector<int>> rest;
+        for (auto& g : groups) {
+            if (g[0] <= cur[1] && cur[0] <= g[1]) {
+                cur[0] = min(cur[0], g[0]);
+                cur[1] = max(cur[1], g[1]);
+            } else {
+                rest.push_back(g);
+            }
+        }
+        rest.push_back(cur);
+        groups = rest;
+    }
+    return groups;
+}
+--- Java
+static int[][] merge(int[][] intervals) {
+    List<int[]> groups = new ArrayList<>();
+    for (int[] interval : intervals) {
+        int[] cur = interval.clone();
+        List<int[]> rest = new ArrayList<>();
+        for (int[] g : groups) {
+            if (g[0] <= cur[1] && cur[0] <= g[1]) {
+                cur[0] = Math.min(cur[0], g[0]);
+                cur[1] = Math.max(cur[1], g[1]);
+            } else {
+                rest.add(g);
+            }
+        }
+        rest.add(cur);
+        groups = rest;
+    }
+    return groups.toArray(new int[0][]);
+}
+--- Python
+def merge(intervals: list[list[int]]) -> list[list[int]]:
+    groups = []
+    for start, end in intervals:
+        rest = []
+        for g in groups:
+            if g[0] <= end and start <= g[1]:
+                start, end = min(start, g[0]), max(end, g[1])
+            else:
+                rest.append(g)
+        rest.append([start, end])
+        groups = rest
+    return groups
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Each interval is compared with every group so far. |
+| Space | **O(n)** | The list of groups. |
+
+**What slows it down:** intervals arrive in any order, so each one might overlap **any** group. If they arrived sorted by start, only the **last** group could matter.
+
+## 2. Optimal: sort by start, then one pass
+
+**Idea.** Sort by start. Every group before the last one has already ended, with a gap after it, so a new interval can only overlap the **last** group.
+
+1. Sort by start, and keep a result list, `merged`.
+2. For each interval `cur`:
+   - if `merged` is empty, or `cur` starts **after** the last group ends (`cur.start > last.end`), there's a gap: add `cur` as a new group
+   - otherwise they overlap: **stretch** the last group's end to `max(last.end, cur.end)`
+
+### Dry run
 
 ```trace
 title: intervals = [[8,10],[1,3],[15,18],[2,6]]
@@ -50,8 +126,6 @@ for (auto& cur : intervals) {
 5 | merged=[[1,6],[8,10],[15,18]] |
 3 | -cur | Done: [[1, 6], [8, 10], [15, 18]].
 ```
-
-## Code
 
 ```code
 --- C++
@@ -93,12 +167,17 @@ def merge(intervals: list[list[int]]) -> list[list[int]]:
     return merged
 ```
 
-## Complexity
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n log n)** | The sort; the merge pass is O(n). |
+| Space | **O(n)** | The result, plus whatever the sort uses. |
 
-| Measure | Cost |
-| --- | --- |
-| Time | **O(n log n)** for the sort; the merge pass is O(n) |
-| Space | **O(n)** for the result (plus whatever the sort uses) |
+## Compare the approaches
+
+| Approach | Time | Space | When to use it |
+| --- | --- | --- | --- |
+| Absorb one at a time | O(n²) | O(n) | To state the overlap rule. |
+| **Sort, then one pass** | **O(n log n)** | **O(n)** | The expected answer. |
 
 ## Important points
 

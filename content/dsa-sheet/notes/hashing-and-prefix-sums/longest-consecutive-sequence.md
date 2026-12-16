@@ -7,11 +7,130 @@ Given an **unsorted** array, return the length of the longest run of **consecuti
 >
 > **Output:** 4 (the run 1, 2, 3, 4)
 
-## How to think about it
+## 1. Brute force: count up from every number
 
-**Sort first:** after sorting, a run is a stretch where each value is one more than the previous. That's O(n log n), which the question rules out.
+**Idea.** For each number `x`, look for `x + 1`, then `x + 2`, and so on, searching the whole array each time. The longest chain found is the answer.
 
-**Use a set, and count each run only once.** Put every value in a hash set, so "is v present?" is O(1). Then, for a value `x`:
+1. For each `x`, set `length = 1`.
+2. While `x + length` is somewhere in the array (a linear search), `length++`.
+3. Keep the biggest length.
+
+```code
+--- C++
+bool linearSearch(vector<int>& nums, int target) {
+    for (int x : nums)
+        if (x == target) return true;
+    return false;
+}
+
+int longestConsecutive(vector<int>& nums) {
+    int best = 0;
+    for (int x : nums) {
+        int length = 1;
+        while (linearSearch(nums, x + length)) length++;
+        best = max(best, length);
+    }
+    return best;
+}
+--- Java
+static boolean linearSearch(int[] nums, int target) {
+    for (int x : nums)
+        if (x == target) return true;
+    return false;
+}
+
+static int longestConsecutive(int[] nums) {
+    int best = 0;
+    for (int x : nums) {
+        int length = 1;
+        while (linearSearch(nums, x + length)) length++;
+        best = Math.max(best, length);
+    }
+    return best;
+}
+--- Python
+def longest_consecutive(nums: list[int]) -> int:
+    best = 0
+    for x in nums:
+        length = 1
+        while (x + length) in nums:   # a linear search through the list
+            length += 1
+        best = max(best, length)
+    return best
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n³)** worst case | n starting numbers × a run up to n long × an O(n) search per step. |
+| Space | **O(1)** | A few counters. |
+
+**What slows it down:** two things. Every search walks the whole array, and the same run is counted again from each of its members.
+
+## 2. Better: sort, then scan
+
+**Idea.** After sorting, a consecutive run sits **side by side**: each value is one more than the one before it.
+
+1. Sort the array.
+2. Walk it with a `length` counter:
+   - same value as before (a duplicate) → skip it; the run neither grows nor breaks;
+   - one more than before → `length++`;
+   - anything else → a new run starts: `length = 1`.
+3. Keep the biggest length.
+
+```code
+--- C++
+int longestConsecutive(vector<int>& nums) {
+    if (nums.empty()) return 0;
+    sort(nums.begin(), nums.end());
+    int best = 1, length = 1;
+    for (int i = 1; i < (int)nums.size(); i++) {
+        if (nums[i] == nums[i - 1]) continue;
+        if (nums[i] == nums[i - 1] + 1) length++;
+        else length = 1;
+        best = max(best, length);
+    }
+    return best;
+}
+--- Java
+static int longestConsecutive(int[] nums) {
+    if (nums.length == 0) return 0;
+    Arrays.sort(nums);
+    int best = 1, length = 1;
+    for (int i = 1; i < nums.length; i++) {
+        if (nums[i] == nums[i - 1]) continue;
+        if (nums[i] == nums[i - 1] + 1) length++;
+        else length = 1;
+        best = Math.max(best, length);
+    }
+    return best;
+}
+--- Python
+def longest_consecutive(nums: list[int]) -> int:
+    if not nums:
+        return 0
+    nums = sorted(nums)
+    best = length = 1
+    for i in range(1, len(nums)):
+        if nums[i] == nums[i - 1]:
+            continue
+        if nums[i] == nums[i - 1] + 1:
+            length += 1
+        else:
+            length = 1
+        best = max(best, length)
+    return best
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n log n)** | The sort; the scan is O(n). |
+| Space | **O(1)** extra | C++ and Java sort in place. |
+
+**What slows it down:** the question asks for **O(n)**, and comparison sorting can't go below O(n log n).
+
+## 3. Optimal: a hash set, counting only from run starts
+
+**Idea.** Put every value in a hash set, so "is v present?" is O(1). Then, for a value `x`:
 
 - if `x − 1` is in the set, `x` is **in the middle** of some run. Skip it: the run will be counted from its start;
 - if `x − 1` is **not** in the set, `x` **starts** a run. Count upwards: x + 1, x + 2, … while they're in the set.
@@ -19,7 +138,7 @@ Given an **unsorted** array, return the length of the longest run of **consecuti
 > [!IMPORTANT]
 > Counting only from starts is what makes this O(n). Every value is stepped over at most **twice**: once in the outer loop, and once while counting up from the start of its own run.
 
-## Dry run
+### Dry run
 
 ```trace
 title: nums = [100, 4, 200, 1, 3, 2]
@@ -58,8 +177,6 @@ for (int x : seen) {
 3 | x=2 | 1 is in the set: skip.
 3 | -x | Done: the answer is 4.
 ```
-
-## Code
 
 ```code
 --- C++
@@ -101,12 +218,18 @@ def longest_consecutive(nums: list[int]) -> int:
     return best
 ```
 
-## Complexity
-
 | Measure | Cost | Why |
 | --- | --- | --- |
-| Time | **O(n)** | Each value is visited once by the outer loop and at most once by a count-up. |
+| Time | **O(n)** | Each value is visited at most twice. |
 | Space | **O(n)** | The set. |
+
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Count up with linear search | O(n³) | O(1) | To state the idea. |
+| Sort + scan | O(n log n) | O(1) | Fine when O(n) isn't required. |
+| **Set + run starts** | **O(n)** | O(n) | The expected answer. |
 
 ## Important points
 
@@ -114,7 +237,7 @@ def longest_consecutive(nums: list[int]) -> int:
 > Duplicates are harmless: the set keeps one copy, and a run counts **distinct** values. [1, 2, 2, 3] has a longest run of 3.
 
 > [!INTERVIEW]
-> Mention the sorting solution first (O(n log n), O(1) extra space if you may sort in place), then the set solution for O(n). That trade-off is the discussion the interviewer wants.
+> The follow-up is often "why is this O(n) when there's a while loop inside a for loop?". Answer with the run-starts argument: each value is stepped over at most twice in total.
 
 ## Common mistakes
 

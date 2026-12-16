@@ -11,9 +11,67 @@ Find the contiguous subarray (at least one element) with the **largest product**
 >
 > **Output:** 24 (the subarray [-2, -4, 3])
 
-## How to think about it
+## 1. Brute force: every start, with a running product
 
-This looks like Maximum Subarray with `*` instead of `+`, but plain Kadane breaks because of **negative numbers**:
+**Idea.** For each start `i`, multiply one more number at a time and keep the largest product seen.
+
+1. For every start `i`: `product = 1`.
+2. For `j` from `i`: `product *= nums[j]`, and keep the largest.
+
+**On the example** (nums = [2, 3, −2, 4]):
+
+- start 0: 2, **6**, −12, −48
+- start 1: 3, −6, −24
+- start 2: −2, −8
+- start 3: 4
+- Answer **6** ([2, 3]).
+
+```code
+--- C++
+int maxProduct(vector<int>& nums) {
+    int n = nums.size(), best = nums[0];
+    for (int i = 0; i < n; i++) {
+        int product = 1;
+        for (int j = i; j < n; j++) {
+            product *= nums[j];
+            best = max(best, product);
+        }
+    }
+    return best;
+}
+--- Java
+static int maxProduct(int[] nums) {
+    int n = nums.length, best = nums[0];
+    for (int i = 0; i < n; i++) {
+        int product = 1;
+        for (int j = i; j < n; j++) {
+            product *= nums[j];
+            best = Math.max(best, product);
+        }
+    }
+    return best;
+}
+--- Python
+def max_product(nums: list[int]) -> int:
+    n, best = len(nums), nums[0]
+    for i in range(n):
+        product = 1
+        for j in range(i, n):
+            product *= nums[j]
+            best = max(best, product)
+    return best
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Every start, every end. |
+| Space | **O(1)** | A running product. |
+
+**What slows it down:** every start multiplies the same numbers again. There's no useful middle step; the fix is Kadane's "ending here" idea, with one twist.
+
+## 2. Optimal: track the largest **and** smallest product ending here
+
+**Idea.** This looks like Maximum Subarray with `*` instead of `+`, but plain Kadane breaks because of **negative numbers**:
 
 > [!IMPORTANT]
 > Multiplying by a negative number **flips** big and small: the **smallest** (most negative) product becomes the **largest**, and the largest becomes the smallest. −10 × −2 = 20.
@@ -30,7 +88,7 @@ So the smallest product ending at the previous index is just as important as the
 
 A **zero** is handled for free: both become 0 × something = 0 or x itself, so the next element starts fresh.
 
-## Dry run
+### Dry run
 
 ```trace
 title: nums = [2, -5, -2, -4, 3]
@@ -70,8 +128,6 @@ for (int i = 1; i < n; i++) {
 7 | best=24 |
 2 | -i -x | The answer is 24.
 ```
-
-## Code
 
 ```code
 --- C++
@@ -114,12 +170,17 @@ def max_product(nums: list[int]) -> int:
     return best
 ```
 
-## Complexity
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | One pass. |
+| Space | **O(1)** | Three numbers. |
 
-| Measure | Cost |
-| --- | --- |
-| Time | **O(n)** |
-| Space | **O(1)** |
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Every start, running product | O(n²) | O(1) | To state the idea. |
+| **Max and min ending here** | **O(n)** | **O(1)** | The expected answer. |
 
 ## Important points
 

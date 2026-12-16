@@ -9,17 +9,81 @@
 >
 > Flip the zeros at indexes 4 and 5: [1, 1, 1, 0, **1, 1, 1, 1, 1, 1**, 0].
 
-## How to think about it
+## Say it a different way
 
-Say it a different way: **find the longest window that contains at most k zeros**. Every zero in it gets flipped, so the whole window becomes 1s.
+"Flip at most k zeros, then find the longest run of 1s" is the same as: **find the longest window that contains at most k zeros.** Every zero inside it gets flipped, so the whole window becomes 1s. Both approaches below look for that window.
 
-That's a variable window with one number to track, `zeros`:
+## 1. Brute force: grow from every start
 
-1. `right` adds `nums[right]`. If it's 0, `zeros++`.
-2. While `zeros > k`, shrink: if `nums[left]` is 0, `zeros--`; then `left++`.
-3. Record `right − left + 1`.
+**Idea.** For every start `i`, grow to the right counting zeros. Once the count passes k, this start is finished.
 
-## Dry run
+1. For every start `i`: `zeros = 0`.
+2. For `j` from `i`: if `nums[j]` is 0, `zeros++`.
+3. If `zeros > k`, stop this start. Otherwise record `j − i + 1`.
+
+**On the example** (nums = [1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0], k = 2):
+
+- start 0: grows through indexes 0–4 (zeros at 3 and 4), then index 5 is a third zero → length **5**
+- start 4: zeros at 4 and 5, then 1s at 6–9, then index 10 is a third zero → length **6** (indexes 4–9)
+- No start does better: answer **6**.
+
+```code
+--- C++
+int longestOnes(vector<int>& nums, int k) {
+    int n = nums.size(), best = 0;
+    for (int i = 0; i < n; i++) {
+        int zeros = 0;
+        for (int j = i; j < n; j++) {
+            if (nums[j] == 0) zeros++;
+            if (zeros > k) break;
+            best = max(best, j - i + 1);
+        }
+    }
+    return best;
+}
+--- Java
+static int longestOnes(int[] nums, int k) {
+    int n = nums.length, best = 0;
+    for (int i = 0; i < n; i++) {
+        int zeros = 0;
+        for (int j = i; j < n; j++) {
+            if (nums[j] == 0) zeros++;
+            if (zeros > k) break;
+            best = Math.max(best, j - i + 1);
+        }
+    }
+    return best;
+}
+--- Python
+def longest_ones(nums: list[int], k: int) -> int:
+    n, best = len(nums), 0
+    for i in range(n):
+        zeros = 0
+        for j in range(i, n):
+            if nums[j] == 0:
+                zeros += 1
+            if zeros > k:
+                break
+            best = max(best, j - i + 1)
+    return best
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Every start can grow up to n steps. |
+| Space | **O(1)** | A zero count. |
+
+**What slows it down:** when start i stops, start i + 1 re-reads almost the same numbers. There's no useful middle step here: the sliding window fixes this directly.
+
+## 2. Optimal: a sliding window with a zero count
+
+**Idea.** Keep one window `[left, right]` and the number of zeros inside it.
+
+1. Move `right`: if `nums[right]` is 0, `zeros++`.
+2. While `zeros > k`, the window has too many zeros: if `nums[left]` is 0, `zeros--`; then `left++`.
+3. Now the window has at most k zeros. Record `right − left + 1`.
+
+### Dry run
 
 ```trace
 title: nums = [1, 0, 0, 1, 1, 0, 1], k = 1
@@ -58,8 +122,6 @@ for (int right = 0; right < n; right++) {
 2 | right=6@nums |
 8 | best=4 | [1, 1, 0, 1]: flip the zero to get four 1s.
 ```
-
-## Code
 
 ```code
 --- C++
@@ -102,12 +164,17 @@ def longest_ones(nums: list[int], k: int) -> int:
     return best
 ```
 
-## Complexity
-
 | Measure | Cost | Why |
 | --- | --- | --- |
-| Time | **O(n)** | Both pointers only move forward. |
-| Space | **O(1)** | One counter. |
+| Time | **O(n)** | `right` moves n times; `left` only moves forward, at most n times. |
+| Space | **O(1)** | Two indexes and a count. |
+
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Grow from every start | O(n²) | O(1) | To state the idea. |
+| **Sliding window** | **O(n)** | **O(1)** | The expected answer. |
 
 ## Important points
 

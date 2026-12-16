@@ -7,11 +7,65 @@ Return an array `answer` where `answer[i]` is the **product of every element exc
 >
 > **Output:** [24, 12, 8, 6]
 
-## How to think about it
+## 1. Brute force: multiply everything else
 
-**With division** it would be easy: total product ÷ nums[i]. But division is not allowed (and breaks when there's a 0).
+**Idea.** For each index `i`, multiply every element except `nums[i]`.
 
-**Split "everything except i" into two parts:**
+1. For each `i`, start a product at 1.
+2. Multiply in every `nums[j]` with `j != i`.
+3. Store it as `answer[i]`.
+
+```code
+--- C++
+vector<int> productExceptSelf(vector<int>& nums) {
+    int n = nums.size();
+    vector<int> answer(n);
+    for (int i = 0; i < n; i++) {
+        int product = 1;
+        for (int j = 0; j < n; j++)
+            if (j != i) product *= nums[j];
+        answer[i] = product;
+    }
+    return answer;
+}
+--- Java
+static int[] productExceptSelf(int[] nums) {
+    int n = nums.length;
+    int[] answer = new int[n];
+    for (int i = 0; i < n; i++) {
+        int product = 1;
+        for (int j = 0; j < n; j++)
+            if (j != i) product *= nums[j];
+        answer[i] = product;
+    }
+    return answer;
+}
+--- Python
+def product_except_self(nums: list[int]) -> list[int]:
+    n = len(nums)
+    answer = []
+    for i in range(n):
+        product = 1
+        for j in range(n):
+            if j != i:
+                product *= nums[j]
+        answer.append(product)
+    return answer
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | n − 1 multiplications for each of the n positions. |
+| Space | **O(1)** extra | Apart from the answer. |
+
+**What slows it down:** neighbouring positions repeat almost the same multiplications. The products **to the left** of i + 1 are the products to the left of i, times one more number.
+
+> [!NOTE]
+> Why not total product ÷ nums[i]? The question forbids division, and it breaks when the array contains a 0.
+
+## 2. Better: prefix and suffix product arrays
+
+**Idea.** Split "everything except i" into two parts:
 
 ```boxes
 title: answer[2] for [1, 2, 3, 4]
@@ -20,14 +74,61 @@ right of index 2 = 4 : everything after
 answer[2] = 2 × 4 = 8
 ```
 
-So `answer[i] = (product of everything to the left of i) × (product of everything to the right of i)`. Both can be built in one pass each:
+So `answer[i] = left[i] × right[i]`, where:
+
+1. `left[i]` = product of everything **before** i. Build it left to right: `left[0] = 1`, `left[i] = left[i − 1] × nums[i − 1]`.
+2. `right[i]` = product of everything **after** i. Build it right to left: `right[n − 1] = 1`, `right[i] = right[i + 1] × nums[i + 1]`.
+3. Multiply them position by position.
+
+```code
+--- C++
+vector<int> productExceptSelf(vector<int>& nums) {
+    int n = nums.size();
+    vector<int> left(n, 1), right(n, 1), answer(n);
+    for (int i = 1; i < n; i++) left[i] = left[i - 1] * nums[i - 1];
+    for (int i = n - 2; i >= 0; i--) right[i] = right[i + 1] * nums[i + 1];
+    for (int i = 0; i < n; i++) answer[i] = left[i] * right[i];
+    return answer;
+}
+--- Java
+static int[] productExceptSelf(int[] nums) {
+    int n = nums.length;
+    int[] left = new int[n], right = new int[n], answer = new int[n];
+    left[0] = 1;
+    right[n - 1] = 1;
+    for (int i = 1; i < n; i++) left[i] = left[i - 1] * nums[i - 1];
+    for (int i = n - 2; i >= 0; i--) right[i] = right[i + 1] * nums[i + 1];
+    for (int i = 0; i < n; i++) answer[i] = left[i] * right[i];
+    return answer;
+}
+--- Python
+def product_except_self(nums: list[int]) -> list[int]:
+    n = len(nums)
+    left, right = [1] * n, [1] * n
+    for i in range(1, n):
+        left[i] = left[i - 1] * nums[i - 1]
+    for i in range(n - 2, -1, -1):
+        right[i] = right[i + 1] * nums[i + 1]
+    return [left[i] * right[i] for i in range(n)]
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | Three passes. |
+| Space | **O(n)** extra | The `left` and `right` arrays. |
+
+**What slows it down:** nothing in time, but the follow-up asks for **O(1) extra space** (the answer array doesn't count).
+
+## 3. Optimal: the answer array holds the left products
+
+**Idea.** Don't store `left` and `right` separately:
 
 1. **Left pass** (left to right): keep `left`, the product of everything before i. Write it into `answer[i]`, then multiply `left` by `nums[i]`.
 2. **Right pass** (right to left): keep `right`, the product of everything after i. Multiply it into `answer[i]`, then multiply `right` by `nums[i]`.
 
-Using the answer array for the left products means no extra arrays are needed.
+The answer array does the job of the `left` array, and `right` is a single running number.
 
-## Dry run
+### Dry run
 
 ```trace
 title: nums = [1, 2, 3, 4]
@@ -73,8 +174,6 @@ for (int i = n - 1; i >= 0; i--) {
 10 | right=24 |
 8 | -i | The answer is [24, 12, 8, 6].
 ```
-
-## Code
 
 ```code
 --- C++
@@ -124,12 +223,18 @@ def product_except_self(nums: list[int]) -> list[int]:
     return answer
 ```
 
-## Complexity
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | Two passes. |
+| Space | **O(1)** extra | Two running products; the answer array doesn't count. |
 
-| Measure | Cost |
-| --- | --- |
-| Time | **O(n)**: two passes |
-| Space | **O(1)** extra (the answer array doesn't count) |
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Multiply everything else | O(n²) | O(1) | To state the idea. |
+| Prefix + suffix arrays | O(n) | O(n) | The clearest way to explain the idea. |
+| **Answer array + running product** | **O(n)** | **O(1)** | The expected final answer. |
 
 ## Important points
 

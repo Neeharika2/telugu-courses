@@ -7,24 +7,110 @@
 >
 > **Output:** 2 (n = 3, so the range is 0 to 3, and 2 is missing)
 
-## How to think about it
+## 1. Brute force: look for each number
 
-| Idea | How | Time | Space |
-| --- | --- | --- | --- |
-| Search for each number | for each v in 0..n, scan nums for v | O(n²) | O(1) |
-| Sort | sort, then find the first index where nums[i] != i | O(n log n) | O(1) |
-| Set | put nums in a set, then check 0..n | O(n) | O(n) |
-| **Sum formula** | expected sum − actual sum | **O(n)** | **O(1)** |
+**Idea.** Go through 0, 1, 2, …, n, and search the array for each one. The number you can't find is the answer.
 
-**The sum formula, step by step:**
+1. For each `v` from 0 to n, scan `nums` for v.
+2. If the scan doesn't find it, return `v`.
 
-1. If nothing were missing, the numbers 0 to n would add up to **n(n + 1) / 2**.
-2. Add up what is actually in `nums`.
-3. The difference is exactly the number that's missing.
+**On the example** ([3, 0, 1]): 0 is there, 1 is there, 2 isn't → return **2**.
 
-For [3, 0, 1]: n = 3, expected = 3 × 4 / 2 = **6**, actual = 3 + 0 + 1 = **4**, missing = 6 − 4 = **2**.
+```code
+--- C++
+int missingNumber(vector<int>& nums) {
+    int n = nums.size();
+    for (int v = 0; v <= n; v++) {
+        bool found = false;
+        for (int x : nums)
+            if (x == v) found = true;
+        if (!found) return v;
+    }
+    return -1;
+}
+--- Java
+static int missingNumber(int[] nums) {
+    int n = nums.length;
+    for (int v = 0; v <= n; v++) {
+        boolean found = false;
+        for (int x : nums)
+            if (x == v) found = true;
+        if (!found) return v;
+    }
+    return -1;
+}
+--- Python
+def missing_number(nums: list[int]) -> int:
+    for v in range(len(nums) + 1):
+        found = False
+        for x in nums:
+            if x == v:
+                found = True
+        if not found:
+            return v
+    return -1
+```
 
-## Dry run
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | A full scan for each of the n + 1 numbers. |
+| Space | **O(1)** | One flag. |
+
+**What slows it down:** "is v in the array?" takes a whole scan each time.
+
+## 2. Better: tick off the numbers you see
+
+**Idea.** Make the question "is v in the array?" instant: one pass to record what's there, one pass to find the gap.
+
+1. Make `seen`, with n + 1 places, all false.
+2. For each `x` in `nums`, set `seen[x] = true`.
+3. Return the first `v` with `seen[v]` still false.
+
+**On the example:** after 3, 0 and 1, `seen` = [true, true, **false**, true]. Index 2 is still false → **2**.
+
+```code
+--- C++
+int missingNumber(vector<int>& nums) {
+    int n = nums.size();
+    vector<bool> seen(n + 1, false);
+    for (int x : nums) seen[x] = true;
+    for (int v = 0; v <= n; v++)
+        if (!seen[v]) return v;
+    return -1;
+}
+--- Java
+static int missingNumber(int[] nums) {
+    int n = nums.length;
+    boolean[] seen = new boolean[n + 1];
+    for (int x : nums) seen[x] = true;
+    for (int v = 0; v <= n; v++)
+        if (!seen[v]) return v;
+    return -1;
+}
+--- Python
+def missing_number(nums: list[int]) -> int:
+    seen = [False] * (len(nums) + 1)
+    for x in nums:
+        seen[x] = True
+    return seen.index(False)
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | Two passes. |
+| Space | **O(n)** | One flag per number. |
+
+**What slows it down:** nothing in time. But it stores n + 1 flags to find a **single** number.
+
+## 3. Optimal: expected sum minus actual sum
+
+**Idea.** You know what the numbers **should** add up to. The amount that's short is the missing number.
+
+1. If nothing were missing, 0 to n would add up to **n(n + 1) / 2**.
+2. Add up what's actually in `nums`.
+3. Return the difference.
+
+### Dry run
 
 ```trace
 title: nums = [3, 0, 1]
@@ -43,8 +129,6 @@ return expected - actual;
 4 | x=1 actual=4 |
 5 | -x | 6 − 4 = 2. The missing number is 2.
 ```
-
-## Code
 
 ```code
 --- C++
@@ -69,7 +153,12 @@ def missing_number(nums: list[int]) -> int:
     return n * (n + 1) // 2 - sum(nums)
 ```
 
-## The XOR version
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | One pass to add the numbers. |
+| Space | **O(1)** | Two sums. |
+
+### The same cost with XOR
 
 XOR every index 0..n **and** every value. Each number that is present appears twice (once as an index or n, once as a value) and cancels. Only the missing one is left.
 
@@ -94,12 +183,15 @@ def missing_number_xor(nums: list[int]) -> int:
     return result
 ```
 
-## Complexity
+For [3, 0, 1]: 3 ^ (0 ^ 3) ^ (1 ^ 0) ^ (2 ^ 1). Both 3s, both 0s and both 1s cancel, and **2** is left.
 
-| Measure | Cost |
-| --- | --- |
-| Time | **O(n)** |
-| Space | **O(1)** |
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Look for each number | O(n²) | O(1) | To state the idea. |
+| Tick off with flags | O(n) | O(n) | Works when **several** numbers are missing. |
+| **Sum formula, or XOR** | **O(n)** | **O(1)** | The expected answer. |
 
 ## Important points
 

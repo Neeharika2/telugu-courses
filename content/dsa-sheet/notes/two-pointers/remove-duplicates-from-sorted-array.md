@@ -7,9 +7,47 @@
 >
 > **Output:** k = 3, and nums starts with [1, 2, 3]
 
-## How to think about it
+## 1. Brute force: put the values in an ordered set
 
-Because the array is **sorted**, equal values sit **next to each other**. So a value is new exactly when it differs from the **last value you kept**.
+**Idea.** A set keeps one copy of each value. An **ordered** set (C++ `set`, Java `TreeSet`) also keeps them sorted, which is the order we need. Put everything in, then copy the set back to the front of `nums`.
+
+1. Insert every value into an ordered set.
+2. Copy the set's values, in order, into `nums[0], nums[1], …`.
+3. Return the set's size.
+
+```code
+--- C++
+int removeDuplicates(vector<int>& nums) {
+    set<int> unique(nums.begin(), nums.end());
+    int k = 0;
+    for (int x : unique) nums[k++] = x;
+    return k;
+}
+--- Java
+static int removeDuplicates(int[] nums) {
+    TreeSet<Integer> unique = new TreeSet<>();
+    for (int x : nums) unique.add(x);
+    int k = 0;
+    for (int x : unique) nums[k++] = x;
+    return k;
+}
+--- Python
+def remove_duplicates(nums: list[int]) -> int:
+    unique = sorted(set(nums))
+    nums[:len(unique)] = unique
+    return len(unique)
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n log n)** | Each insert into an ordered set costs O(log n). |
+| Space | **O(n)** | The set. |
+
+**What slows it down:** it ignores the best clue in the question: the array is **already sorted**, so duplicates are always next to each other. No set is needed.
+
+## 2. Optimal: read / write pointers
+
+**Idea.** Because the array is **sorted**, equal values sit **next to each other**. So a value is new exactly when it differs from the **last value you kept**.
 
 1. The first element is always kept, so start with `write = 1`.
 2. Walk `read` from index 1.
@@ -18,7 +56,7 @@ Because the array is **sorted**, equal values sit **next to each other**. So a v
 5. The same? It's a duplicate: skip it.
 6. Return `write`.
 
-## Dry run
+### Dry run
 
 ```trace
 title: nums = [1, 1, 2, 2, 3]
@@ -47,8 +85,6 @@ return write;
 5 | write=3@nums |
 8 | -read | nums starts with [1, 2, 3]. Return k = 3.
 ```
-
-## Code
 
 ```code
 --- C++
@@ -83,17 +119,19 @@ def remove_duplicates(nums: list[int]) -> int:
     return write
 ```
 
-## Complexity
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | One pass. |
+| Space | **O(1)** | Two indexes. |
 
-| Measure | Cost |
-| --- | --- |
-| Time | **O(n)** |
-| Space | **O(1)** |
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Ordered set | O(n log n) | O(n) | To state the idea; also works on **unsorted** input. |
+| **Read / write** | **O(n)** | **O(1)** | The expected answer for sorted input. |
 
 ## Important points
-
-> [!TIP]
-> The easy way (put everything in a **set**, then copy it back) uses O(n) extra space, and a hash set doesn't keep the values in order. The question says in place, so use two pointers.
 
 > [!INTERVIEW]
 > Follow-up (LC 80): "**allow each value at most twice**". Compare with `nums[write - 2]` instead of `nums[write - 1]`, starting with `write = 2`. The same idea works for "at most k times".

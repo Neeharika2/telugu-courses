@@ -9,20 +9,87 @@ Trees stand in a row; `fruits[i]` is the **type** of fruit on tree i. You have *
 >
 > Start at index 1: pick [2, 3, 2, 2]. Only two types (2 and 3).
 
-## How to think about it
+## Remove the story
 
-Remove the story: **find the longest subarray with at most 2 distinct values.**
+Two baskets, one type each, and you can't skip a tree. So the fruits you pick are a **contiguous** run of trees with **at most 2 different types**. The question is really:
 
-Variable window with a **count map** (type → how many in the window):
+> [!NOTE]
+> **Find the longest subarray with at most 2 distinct values.**
 
-1. `right` adds `fruits[right]` to the map.
-2. While the map has **more than 2 keys**, remove `fruits[left]`: lower its count, and **delete the key when the count reaches 0**. Then `left++`.
-3. Record the length.
+## 1. Brute force: grow from every start
+
+**Idea.** For every starting tree, walk right and keep a set of the types seen. When a **third** type appears, this start is finished.
+
+1. For every start `i`: make an empty set `types`.
+2. For `j` from `i`: add `fruits[j]` to `types`.
+3. If `types` now has 3 types, stop this start. Otherwise record `j − i + 1`.
+
+**On the example** (fruits = [1, 2, 3, 2, 2]):
+
+- start 0: 1, 2, then **3** is a third type → length 2
+- start 1: 2, 3, 2, 2, end of array → length **4**
+- start 2: 3, 2, 2 → length 3 · start 3: 2 · start 4: 1
+- Answer **4**.
+
+```code
+--- C++
+int totalFruit(vector<int>& fruits) {
+    int n = fruits.size(), best = 0;
+    for (int i = 0; i < n; i++) {
+        unordered_set<int> types;
+        for (int j = i; j < n; j++) {
+            types.insert(fruits[j]);
+            if (types.size() > 2) break;
+            best = max(best, j - i + 1);
+        }
+    }
+    return best;
+}
+--- Java
+static int totalFruit(int[] fruits) {
+    int n = fruits.length, best = 0;
+    for (int i = 0; i < n; i++) {
+        Set<Integer> types = new HashSet<>();
+        for (int j = i; j < n; j++) {
+            types.add(fruits[j]);
+            if (types.size() > 2) break;
+            best = Math.max(best, j - i + 1);
+        }
+    }
+    return best;
+}
+--- Python
+def total_fruit(fruits: list[int]) -> int:
+    n, best = len(fruits), 0
+    for i in range(n):
+        types = set()
+        for j in range(i, n):
+            types.add(fruits[j])
+            if len(types) > 2:
+                break
+            best = max(best, j - i + 1)
+    return best
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Every start can walk to the end. |
+| Space | **O(1)** | The set never holds more than 3 types. |
+
+**What slows it down:** each new start forgets everything and walks the same trees again. There's no useful middle step: a sliding window fixes it directly.
+
+## 2. Optimal: a sliding window with a count map
+
+**Idea.** Keep one window `[left, right]` and a map `count` (type → how many of it are in the window). The number of types in the window is just the **map's size**.
+
+1. `right` adds `fruits[right]`: `count[fruits[right]]++`.
+2. While the map has **more than 2 keys**, remove `fruits[left]`: lower its count, **erase the key when the count reaches 0**, then `left++`.
+3. Now the window has at most 2 types. Record `right − left + 1`.
 
 > [!IMPORTANT]
-> The number of distinct types is the **map's size**, so a type whose count drops to 0 must be erased. Otherwise the map keeps counting it as present.
+> A type whose count drops to 0 must be **erased** from the map. Otherwise the map still counts it, its size stays 3, and the window shrinks too far.
 
-## Dry run
+### Dry run
 
 ```trace
 title: fruits = [1, 2, 3, 2, 2]
@@ -58,8 +125,6 @@ for (int right = 0; right < n; right++) {
 4 | count={2:3,_3:1} |
 9 | best=4 | [2, 3, 2, 2].
 ```
-
-## Code
 
 ```code
 --- C++
@@ -109,12 +174,17 @@ def total_fruit(fruits: list[int]) -> int:
     return best
 ```
 
-## Complexity
-
 | Measure | Cost | Why |
 | --- | --- | --- |
-| Time | **O(n)** | Each tree enters and leaves the window once. |
-| Space | **O(1)** | The map never holds more than 3 keys. |
+| Time | **O(n)** | `right` moves n times; `left` only moves forward, at most n times. |
+| Space | **O(1)** | The map holds at most 3 keys. |
+
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Grow from every start | O(n²) | O(1) | To state the idea. |
+| **Window + count map** | **O(n)** | **O(1)** | The expected answer. |
 
 ## Important points
 

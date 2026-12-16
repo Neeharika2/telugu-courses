@@ -7,11 +7,115 @@ Given `nums` and a `target`, return the **indexes** of the two numbers that add 
 >
 > **Output:** [1, 2] (nums[1] + nums[2] = 2 + 4 = 6)
 
-## How to think about it
+## 1. Brute force: try every pair
 
-**Brute force:** try every pair i < j and check `nums[i] + nums[j] == target`. That's **O(n²)**.
+**Idea.** Check every pair of positions `i < j`. The first pair that adds up to `target` is the answer.
 
-**Turn the inner loop into a lookup.** For each element `x`, the partner you need is **`target − x`**. So the question for each element is simply: "**have I already seen `target − x`?**" A hash map answers that in O(1):
+1. Pick `i` from the start.
+2. For every `j` after `i`, check `nums[i] + nums[j] == target`.
+3. If it matches, return `[i, j]`.
+
+```code
+--- C++
+vector<int> twoSum(vector<int>& nums, int target) {
+    int n = nums.size();
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            if (nums[i] + nums[j] == target) return {i, j};
+    return {};
+}
+--- Java
+static int[] twoSum(int[] nums, int target) {
+    int n = nums.length;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            if (nums[i] + nums[j] == target) return new int[] {i, j};
+    return new int[0];
+}
+--- Python
+def two_sum(nums: list[int], target: int) -> list[int]:
+    n = len(nums)
+    for i in range(n):
+        for j in range(i + 1, n):
+            if nums[i] + nums[j] == target:
+                return [i, j]
+    return []
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Every pair is tried. |
+| Space | **O(1)** | Two indexes. |
+
+**What slows it down:** for each `i`, the inner loop **searches** for the partner `target − nums[i]` one element at a time.
+
+## 2. Better: sort, then two pointers
+
+**Idea.** On a **sorted** array, two pointers from both ends find a pair with a given sum in O(n) (see Two Sum II). But sorting moves the values, and we must return the **original** indexes. So sort the **indexes** by their values instead of sorting the values.
+
+1. Make a list of indexes `0..n−1` and sort it by `nums[index]`.
+2. `l` starts at the smallest value, `r` at the largest.
+3. Sum too small → `l++`. Too big → `r--`. Equal → return the two original indexes (smaller first).
+
+```code
+--- C++
+vector<int> twoSum(vector<int>& nums, int target) {
+    int n = nums.size();
+    vector<int> idx(n);
+    for (int i = 0; i < n; i++) idx[i] = i;
+    sort(idx.begin(), idx.end(),
+         [&](int a, int b) { return nums[a] < nums[b]; });
+    int l = 0, r = n - 1;
+    while (l < r) {
+        long long sum = (long long)nums[idx[l]] + nums[idx[r]];
+        if (sum == target) return {min(idx[l], idx[r]), max(idx[l], idx[r])};
+        if (sum < target) l++;
+        else r--;
+    }
+    return {};
+}
+--- Java
+static int[] twoSum(int[] nums, int target) {
+    int n = nums.length;
+    Integer[] idx = new Integer[n];
+    for (int i = 0; i < n; i++) idx[i] = i;
+    Arrays.sort(idx, (a, b) -> Integer.compare(nums[a], nums[b]));
+    int l = 0, r = n - 1;
+    while (l < r) {
+        long sum = (long) nums[idx[l]] + nums[idx[r]];
+        if (sum == target)
+            return new int[] {Math.min(idx[l], idx[r]),
+                              Math.max(idx[l], idx[r])};
+        if (sum < target) l++;
+        else r--;
+    }
+    return new int[0];
+}
+--- Python
+def two_sum(nums: list[int], target: int) -> list[int]:
+    idx = sorted(range(len(nums)), key=lambda i: nums[i])
+    l, r = 0, len(nums) - 1
+    while l < r:
+        total = nums[idx[l]] + nums[idx[r]]
+        if total == target:
+            return sorted([idx[l], idx[r]])
+        if total < target:
+            l += 1
+        else:
+            r -= 1
+    return []
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n log n)** | Sorting the indexes; the two-pointer scan is O(n). |
+| Space | **O(n)** | The list of indexes. |
+
+**What slows it down:** we sort the whole array just to find one pair. A hash map can find the partner without any sorting.
+
+## 3. Optimal: a hash map of seen values
+
+**Idea.** For each element `x`, the partner it needs is **`target − x`**. So the question for each element is simply: "**have I already seen `target − x`?**" A hash map answers that in O(1):
 
 1. Keep a map from **value → index** of the elements already passed.
 2. At index `i`, compute `need = target − nums[i]`.
@@ -21,7 +125,7 @@ Given `nums` and a `target`, return the **indexes** of the two numbers that add 
 > [!IMPORTANT]
 > Check the map **before** adding the current element. Otherwise, for nums = [3, 2, 4] and target = 6, the 3 would find **itself** (3 + 3 = 6), using the same element twice.
 
-## Dry run
+### Dry run
 
 ```trace
 title: nums = [3, 2, 4], target = 6
@@ -46,8 +150,6 @@ for (int i = 0; i < n; i++) {
 3 | need=2 | 6 − 4 = 2.
 4 | | Is 2 in the map? Yes, at index 1. Return [1, 2].
 ```
-
-## Code
 
 ```code
 --- C++
@@ -81,12 +183,18 @@ def two_sum(nums: list[int], target: int) -> list[int]:
     return []
 ```
 
-## Complexity
-
-| Approach | Time | Space |
+| Measure | Cost | Why |
 | --- | --- | --- |
-| two loops | O(n²) | O(1) |
-| **hash map** | **O(n)** | O(n) |
+| Time | **O(n)** | One pass with O(1) average lookups. |
+| Space | **O(n)** | The map can hold every element. |
+
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Every pair | O(n²) | O(1) | To state the idea. |
+| Sort indexes + two pointers | O(n log n) | O(n) | When the array is **already sorted** (then it's O(n) and O(1): Two Sum II). |
+| **Hash map** | **O(n)** | O(n) | The expected answer. |
 
 ## Important points
 

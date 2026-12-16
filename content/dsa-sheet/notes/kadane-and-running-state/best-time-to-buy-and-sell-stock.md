@@ -7,11 +7,112 @@
 >
 > **Output:** 5 (buy at 1 on day 1, sell at 6 on day 4)
 
-## How to think about it
+## 1. Brute force: try every buy day and every later sell day
 
-**Brute force:** try every buy day and every later sell day. **O(n²)**.
+**Idea.** A trade is a pair of days `i < j`: buy on day i, sell on day j. Try them all and keep the biggest profit (or 0).
 
-**Look at it from the selling day.** If you sell on day `i`, the best you can do is to have bought at the **cheapest price before day i**. So walk through the days keeping just two numbers:
+1. `best = 0` (not trading is always allowed).
+2. For every buy day `i`, for every later sell day `j`: `best = max(best, prices[j] − prices[i])`.
+
+**On the example** (prices = [7, 1, 5, 3, 6, 4]):
+
+- buy at 7 (day 0): every later price is lower, no profit
+- buy at 1 (day 1): sell at 5 → 4, at 3 → 2, at **6 → 5**, at 4 → 3
+- buy at 5, 3 or 6: at most 6 − 3 = 3
+- Answer **5**.
+
+```code
+--- C++
+int maxProfit(vector<int>& prices) {
+    int n = prices.size(), best = 0;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            best = max(best, prices[j] - prices[i]);
+    return best;
+}
+--- Java
+static int maxProfit(int[] prices) {
+    int n = prices.length, best = 0;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            best = Math.max(best, prices[j] - prices[i]);
+    return best;
+}
+--- Python
+def max_profit(prices: list[int]) -> int:
+    n, best = len(prices), 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            best = max(best, prices[j] - prices[i])
+    return best
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Every pair of days. |
+| Space | **O(1)** | A best. |
+
+**What slows it down:** for a buy day, only the **highest later price** matters, but we scan all later days to find it, again and again.
+
+## 2. Better: precompute the best selling price after each day
+
+**Idea.** Build `maxFrom[i]` = the highest price on day i **or later**, from right to left. Then buying on day i earns at most `maxFrom[i] − prices[i]`.
+
+1. `maxFrom[n − 1] = prices[n − 1]`.
+2. Right to left: `maxFrom[i] = max(maxFrom[i + 1], prices[i])`.
+3. Answer = the largest `maxFrom[i] − prices[i]` (it's never below 0, since `maxFrom[i] ≥ prices[i]`).
+
+**On the example:**
+
+| Day | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| price | 7 | 1 | 5 | 3 | 6 | 4 |
+| maxFrom | 7 | 6 | 6 | 6 | 6 | 4 |
+| profit | 0 | **5** | 1 | 3 | 0 | 0 |
+
+```code
+--- C++
+int maxProfit(vector<int>& prices) {
+    int n = prices.size();
+    vector<int> maxFrom(n);
+    maxFrom[n - 1] = prices[n - 1];
+    for (int i = n - 2; i >= 0; i--)
+        maxFrom[i] = max(maxFrom[i + 1], prices[i]);
+    int best = 0;
+    for (int i = 0; i < n; i++) best = max(best, maxFrom[i] - prices[i]);
+    return best;
+}
+--- Java
+static int maxProfit(int[] prices) {
+    int n = prices.length;
+    int[] maxFrom = new int[n];
+    maxFrom[n - 1] = prices[n - 1];
+    for (int i = n - 2; i >= 0; i--)
+        maxFrom[i] = Math.max(maxFrom[i + 1], prices[i]);
+    int best = 0;
+    for (int i = 0; i < n; i++) best = Math.max(best, maxFrom[i] - prices[i]);
+    return best;
+}
+--- Python
+def max_profit(prices: list[int]) -> int:
+    n = len(prices)
+    max_from = [0] * n
+    max_from[n - 1] = prices[n - 1]
+    for i in range(n - 2, -1, -1):
+        max_from[i] = max(max_from[i + 1], prices[i])
+    return max(max_from[i] - prices[i] for i in range(n))
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | Two passes. |
+| Space | **O(n)** | The `maxFrom` array. |
+
+**What slows it down:** nothing in time, but it keeps a whole array. Looking at it from the **selling** day instead needs just one number.
+
+## 3. Optimal: one pass, remember the cheapest price so far
+
+**Idea.** If you sell on day `i`, the best you could have done is to buy at the **cheapest price before day i**. So walk through the days keeping just two numbers:
 
 1. `minPrice`: the cheapest price seen so far (the best day to have bought).
 2. `best`: the biggest profit so far.
@@ -20,7 +121,7 @@
 > [!NOTE]
 > Updating `minPrice` first is safe: if today is the new cheapest, today's profit is 0 (buy and sell the same day), which never beats a real profit.
 
-## Dry run
+### Dry run
 
 ```trace
 title: prices = [7, 1, 5, 3, 6, 4]
@@ -54,8 +155,6 @@ return best;
 6 | -i | The answer is 5.
 ```
 
-## Code
-
 ```code
 --- C++
 int maxProfit(vector<int>& prices) {
@@ -84,12 +183,18 @@ def max_profit(prices: list[int]) -> int:
     return best
 ```
 
-## Complexity
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | One pass. |
+| Space | **O(1)** | Two numbers. |
 
-| Measure | Cost |
-| --- | --- |
-| Time | **O(n)** |
-| Space | **O(1)** |
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Every pair of days | O(n²) | O(1) | To state the idea. |
+| Best price after each day | O(n) | O(n) | Shows the "best partner" thinking. |
+| **Cheapest price so far** | **O(n)** | **O(1)** | The expected answer. |
 
 ## Important points
 

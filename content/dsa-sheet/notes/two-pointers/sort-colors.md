@@ -7,11 +7,109 @@
 >
 > **Output:** [0, 0, 1, 1, 2, 2]
 
-## How to think about it
+## 1. Brute force: the library sort
 
-**Two passes (counting):** count the 0s, 1s and 2s, then overwrite the array: that many 0s, then 1s, then 2s. That's O(n), and a fine first answer. The follow-up asks for **one pass**.
+**Idea.** It's a sorting question, so sort.
 
-**One pass: the Dutch national flag.** Three pointers split the array into four regions:
+```code
+--- C++
+void sortColors(vector<int>& nums) {
+    sort(nums.begin(), nums.end());
+}
+--- Java
+static void sortColors(int[] nums) {
+    Arrays.sort(nums);
+}
+--- Python
+def sort_colors(nums: list[int]) -> None:
+    nums.sort()
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n log n)** | A comparison sort. |
+| Space | **O(1)** to O(log n) | Depends on the library. |
+
+**What slows it down:** the question forbids the library sort, and it ignores the big clue: there are only **three** different values.
+
+## 2. Better: count, then overwrite
+
+**Idea.** With only 0, 1 and 2, you don't need to compare anything. Count each value, then write them back in order.
+
+1. Count the 0s, 1s and 2s in one pass.
+2. Overwrite the array: that many 0s, then 1s, then 2s.
+
+```code
+--- C++
+void sortColors(vector<int>& nums) {
+    int count0 = 0, count1 = 0, count2 = 0;
+
+    for (int num : nums) {
+        if (num == 0) count0++;
+        else if (num == 1) count1++;
+        else count2++;
+    }
+
+    int i = 0;
+
+    while (count0--) nums[i++] = 0;
+    while (count1--) nums[i++] = 1;
+    while (count2--) nums[i++] = 2;
+}
+--- Java
+static void sortColors(int[] nums) {
+    int count0 = 0, count1 = 0, count2 = 0;
+
+    for (int num : nums) {
+        if (num == 0) count0++;
+        else if (num == 1) count1++;
+        else count2++;
+    }
+
+    int i = 0;
+
+    while (count0-- > 0) nums[i++] = 0;
+    while (count1-- > 0) nums[i++] = 1;
+    while (count2-- > 0) nums[i++] = 2;
+}
+--- Python
+def sort_colors(nums: list[int]) -> None:
+    count0 = count1 = count2 = 0
+
+    for num in nums:
+        if num == 0:
+            count0 += 1
+        elif num == 1:
+            count1 += 1
+        else:
+            count2 += 1
+
+    i = 0
+
+    for _ in range(count0):
+        nums[i] = 0
+        i += 1
+    for _ in range(count1):
+        nums[i] = 1
+        i += 1
+    for _ in range(count2):
+        nums[i] = 2
+        i += 1
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | Two passes. |
+| Space | **O(1)** | Three counters. |
+
+> [!NOTE]
+> `while (count0--)` checks the count, then lowers it, so the loop body runs exactly `count0` times. Java needs `while (count0-- > 0)`, because it doesn't treat a number as true or false.
+
+**What slows it down:** nothing in big-O, but it reads the array **twice**. The follow-up asks for **one pass**.
+
+## 3. Optimal: the Dutch national flag (one pass)
+
+**Idea.** Three pointers split the array into four regions:
 
 | Region | Holds |
 | --- | --- |
@@ -28,7 +126,7 @@ Look at `nums[mid]` and act:
 
 Stop when `mid > high`: the unknown region is empty.
 
-## Dry run
+### Dry run
 
 ```trace
 title: nums = [2, 0, 2, 1, 1, 0]
@@ -68,8 +166,6 @@ while (mid <= high) {
 8 | mid=4 | mid > high: nothing unknown is left.
 2 | | Done: [0, 0, 1, 1, 2, 2].
 ```
-
-## Code
 
 ```code
 --- C++
@@ -119,12 +215,18 @@ def sort_colors(nums: list[int]) -> None:
             high -= 1
 ```
 
-## Complexity
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | One pass: each step shrinks the unknown region by one. |
+| Space | **O(1)** | Three indexes. |
 
-| Measure | Cost |
-| --- | --- |
-| Time | **O(n)**: every step shrinks the unknown region by one |
-| Space | **O(1)** |
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Library sort | O(n log n) | O(1) | Not allowed here. |
+| Count + overwrite | O(n), two passes | O(1) | A fine first answer. |
+| **Dutch national flag** | **O(n), one pass** | **O(1)** | The expected answer. |
 
 ## Important points
 
@@ -132,7 +234,7 @@ def sort_colors(nums: list[int]) -> None:
 > Why can `mid` move after swapping a 0, but not after swapping a 2? The value that comes from `low` is always a **1** (or the same 0), because everything between low and mid is a 1. The value that comes from `high` is **unknown**, so it must be checked.
 
 > [!INTERVIEW]
-> Mention the counting solution first, then the one-pass flag. The same partition idea powers **quicksort** and "move all negatives before positives".
+> The same three-way partition powers **quicksort** with many equal keys, and "move all negatives before positives".
 
 ## Common mistakes
 

@@ -11,11 +11,49 @@ A phrase is a **palindrome** if, after turning uppercase letters into lowercase 
 >
 > **Output:** false ("raceacar")
 
-## How to think about it
+## 1. Brute force: clean a copy, then compare with its reverse
 
-**Simple way:** build a cleaned copy (only letters and digits, lowercased) and compare it with its reverse. That's O(n) time, but it uses **O(n) extra space** for the copy.
+**Idea.** Do exactly what the definition says: build a new string with only the letters and digits, lowercased, and check that it equals its reverse.
 
-**Two pointers, no copy:**
+1. Walk `s`. Keep each letter or digit, lowercased, in a new string `clean`.
+2. Reverse `clean`.
+3. Return whether the two are equal.
+
+```code
+--- C++
+bool isPalindrome(string s) {
+    string clean;
+    for (char c : s)
+        if (isalnum((unsigned char)c))
+            clean += (char)tolower((unsigned char)c);
+    string reversed(clean.rbegin(), clean.rend());
+    return clean == reversed;
+}
+--- Java
+static boolean isPalindrome(String s) {
+    StringBuilder clean = new StringBuilder();
+    for (char c : s.toCharArray())
+        if (Character.isLetterOrDigit(c))
+            clean.append(Character.toLowerCase(c));
+    String forward = clean.toString();
+    return forward.equals(clean.reverse().toString());
+}
+--- Python
+def is_palindrome(s: str) -> bool:
+    clean = [c.lower() for c in s if c.isalnum()]
+    return clean == clean[::-1]
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | One pass to clean, one to reverse and compare. |
+| Space | **O(n)** | The cleaned copy and its reverse. |
+
+**What slows it down:** the time is already fine, but it builds two extra strings. The interviewer's follow-up is "can you do it **without the copy**?"
+
+## 2. Optimal: two pointers that skip what doesn't count
+
+**Idea.** Compare the string from both ends directly, skipping characters that aren't letters or digits:
 
 1. `l` starts at the first character, `r` at the last.
 2. If `s[l]` isn't a letter or digit, skip it: `l++`. Same for `s[r]`: `r--`.
@@ -23,7 +61,7 @@ A phrase is a **palindrome** if, after turning uppercase letters into lowercase 
 4. Same → move both inwards.
 5. When `l` and `r` meet or cross, every pair matched: it's a palindrome.
 
-## Dry run
+### Dry run
 
 ```trace
 title: s = "Ab,c:bA"
@@ -52,8 +90,6 @@ return true;
 9 | | Every pair matched. Return true.
 ```
 
-## Code
-
 ```code
 --- C++
 bool isPalindrome(string s) {
@@ -61,7 +97,8 @@ bool isPalindrome(string s) {
     while (l < r) {
         if (!isalnum((unsigned char)s[l])) { l++; continue; }
         if (!isalnum((unsigned char)s[r])) { r--; continue; }
-        if (tolower((unsigned char)s[l]) != tolower((unsigned char)s[r])) return false;
+        if (tolower((unsigned char)s[l]) != tolower((unsigned char)s[r]))
+            return false;
         l++;
         r--;
     }
@@ -96,12 +133,17 @@ def is_palindrome(s: str) -> bool:
     return True
 ```
 
-## Complexity
-
 | Measure | Cost | Why |
 | --- | --- | --- |
 | Time | **O(n)** | Every step moves at least one pointer. |
-| Space | **O(1)** | No cleaned copy. |
+| Space | **O(1)** | No copy. |
+
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Clean copy + reverse | O(n) | O(n) | Quick to write; fine as a first answer. |
+| **Two pointers** | **O(n)** | **O(1)** | The expected answer. |
 
 ## Important points
 

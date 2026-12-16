@@ -13,11 +13,46 @@ area = min(height[left], height[right]) * (right - left)
 >
 > The lines at indexes 1 and 8 give `min(8, 7) * (8 − 1) = 7 * 7 = 49`.
 
-## How to think about it
+## 1. Brute force: try every pair of lines
 
-**Brute force:** try every pair of lines. That is **O(n²)** and the interviewer will ask for better.
+**Idea.** Every pair of lines `i < j` makes a container. Its height is the **shorter** line and its width is `j − i`. Try them all.
 
-**Start with the widest container.** Put `left` at 0 and `right` at the last index. Now the width is as large as it can ever be, and the **shorter** line decides the area. Ask: can moving a line ever help?
+```code
+--- C++
+int maxArea(vector<int>& height) {
+    int n = height.size(), best = 0;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            best = max(best, min(height[i], height[j]) * (j - i));
+    return best;
+}
+--- Java
+static int maxArea(int[] height) {
+    int n = height.length, best = 0;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)
+            best = Math.max(best, Math.min(height[i], height[j]) * (j - i));
+    return best;
+}
+--- Python
+def max_area(height: list[int]) -> int:
+    n, best = len(height), 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            best = max(best, min(height[i], height[j]) * (j - i))
+    return best
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Every pair. |
+| Space | **O(1)** | A best-so-far. |
+
+**What slows it down:** with n up to 10⁵, that's 5 × 10⁹ pairs. Most pairs can be ruled out without being tried, and there's no useful middle step before the two-pointer answer.
+
+## 2. Optimal: two pointers, always move the shorter line
+
+**Idea.** Start with the **widest** container: `left` at 0 and `right` at the last index. Now the width is as large as it can ever be, and the **shorter** line decides the area. Ask: can moving a line ever help?
 
 - Move the **taller** line: the height is still capped by the shorter line, and the width shrinks. The area cannot grow.
 - Move the **shorter** line: the height might grow, and the width shrinks a little. This is the only move with a chance.
@@ -27,7 +62,7 @@ So the rule is one line: **compute the area, then move the shorter line inward.*
 > [!IMPORTANT]
 > This is not "try random pairs". Every time you move the shorter line you **discard it forever**, and that is safe: no future pair can use it as the taller side, because the current partner is already taller and is the widest it will ever be.
 
-## Dry run
+### Dry run
 
 ```trace
 title: height = [1, 8, 6, 2, 5, 4, 8, 3, 7]
@@ -71,8 +106,6 @@ return best;
 10 | | Return 49.
 ```
 
-## Code
-
 ```code
 --- C++
 int maxArea(vector<int>& height) {
@@ -110,12 +143,17 @@ def max_area(height: list[int]) -> int:
     return best
 ```
 
-## Complexity
-
 | Measure | Cost | Why |
 | --- | --- | --- |
-| Time | **O(n)** | Each step moves one pointer, and they meet in at most n steps. |
-| Space | **O(1)** | Only three integers. |
+| Time | **O(n)** | Each step moves one pointer inwards. |
+| Space | **O(1)** | Two indexes and a best. |
+
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Every pair | O(n²) | O(1) | To state the idea. |
+| **Two pointers** | **O(n)** | **O(1)** | The expected answer. Be ready to explain why moving the shorter line is safe. |
 
 ## Important points
 

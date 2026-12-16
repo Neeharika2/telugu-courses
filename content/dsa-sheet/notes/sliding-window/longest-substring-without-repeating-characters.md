@@ -9,24 +9,148 @@ Given a string `s`, return the **length of the longest substring** (a contiguous
 >
 > "abc" is the longest substring without a repeat. "abca" would repeat a.
 
-## How to think about it
+## 1. Brute force: grow from every start until a repeat
 
-**Brute force:** try every starting point and extend until a character repeats. That is **O(n²)** (or worse if you check for repeats with a loop).
+**Idea.** For every starting index, keep adding characters to the right while they're all different. A set remembers what's in the substring. The first repeat ends that start.
 
-**Keep a window that is always valid.** Two indexes describe it:
+1. For every start `i`:
+2. Make an empty set. Walk `j` from `i` to the right.
+3. If `s[j]` is already in the set, stop: this start can't grow further.
+4. Otherwise add it, and record the length `j − i + 1`.
 
-- `right` adds one character at a time.
-- `left` is the start of the current valid window.
-- `last[c]` remembers the **most recent index** of each character.
+**On the example** (s = "abcab"):
 
-When `s[right]` is already inside the window, the window cannot contain both copies. Jump `left` to **one position after the old copy**. That is the smallest move that removes the duplicate, so it keeps the longest possible window.
+- start 0: a, b, c, then **a** repeats → length **3** ("abc")
+- start 1: b, c, a, then **b** repeats → length 3 ("bca")
+- start 2: c, a, b, end of string → length 3 ("cab")
+- start 3: a, b → 2 · start 4: b → 1
+- Answer **3**.
+
+```code
+--- C++
+int lengthOfLongestSubstring(string s) {
+    int n = s.size(), best = 0;
+    for (int i = 0; i < n; i++) {
+        unordered_set<char> seen;
+        for (int j = i; j < n; j++) {
+            if (seen.count(s[j])) break;
+            seen.insert(s[j]);
+            best = max(best, j - i + 1);
+        }
+    }
+    return best;
+}
+--- Java
+static int lengthOfLongestSubstring(String s) {
+    int n = s.length(), best = 0;
+    for (int i = 0; i < n; i++) {
+        Set<Character> seen = new HashSet<>();
+        for (int j = i; j < n; j++) {
+            if (seen.contains(s.charAt(j))) break;
+            seen.add(s.charAt(j));
+            best = Math.max(best, j - i + 1);
+        }
+    }
+    return best;
+}
+--- Python
+def length_of_longest_substring(s: str) -> int:
+    best = 0
+    for i in range(len(s)):
+        seen = set()
+        for j in range(i, len(s)):
+            if s[j] in seen:
+                break
+            seen.add(s[j])
+            best = max(best, j - i + 1)
+    return best
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Up to n starts, each growing up to n characters. |
+| Space | **O(min(n, alphabet))** | The set. |
+
+**What slows it down:** after "abc" hits the second a, the next start throws away the set and re-reads "bc", which we already knew were different.
+
+## 2. Better: a sliding window with a set
+
+**Idea.** Keep **one** window `[left, right]` with no repeats, and a set of the characters inside it. Move `right` one step each time:
+
+1. Look at the new character `c = s[right]`.
+2. While `c` is already in the set, the window has a repeat: **remove `s[left]`** from the set and move `left` one step right.
+3. Now `c` is not in the window. Add it.
+4. Record the length `right − left + 1`.
+
+**On the example** (s = "abcab"):
+
+- right = 0, 1, 2: add a, b, c → window "abc", length **3**
+- right = 3 (a): a is in the set → remove s[0] = a, left = 1. Add a → "bca", length 3
+- right = 4 (b): b is in the set → remove s[1] = b, left = 2. Add b → "cab", length 3
+- Answer **3**.
+
+```code
+--- C++
+int lengthOfLongestSubstring(string s) {
+    unordered_set<char> window;
+    int left = 0, best = 0;
+    for (int right = 0; right < (int)s.size(); right++) {
+        while (window.count(s[right])) {
+            window.erase(s[left]);
+            left++;
+        }
+        window.insert(s[right]);
+        best = max(best, right - left + 1);
+    }
+    return best;
+}
+--- Java
+static int lengthOfLongestSubstring(String s) {
+    Set<Character> window = new HashSet<>();
+    int left = 0, best = 0;
+    for (int right = 0; right < s.length(); right++) {
+        while (window.contains(s.charAt(right))) {
+            window.remove(s.charAt(left));
+            left++;
+        }
+        window.add(s.charAt(right));
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}
+--- Python
+def length_of_longest_substring(s: str) -> int:
+    window = set()
+    left = best = 0
+    for right, c in enumerate(s):
+        while c in window:
+            window.remove(s[left])
+            left += 1
+        window.add(c)
+        best = max(best, right - left + 1)
+    return best
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | Each character is added once and removed at most once: at most 2n steps. |
+| Space | **O(min(n, alphabet))** | The set. |
+
+**What slows it down:** nothing in big-O. But on a repeat, `left` creeps forward **one step at a time** until it passes the old copy. If we remembered **where** the old copy was, `left` could jump there in one step.
+
+## 3. Optimal: remember each character's last index, and jump
+
+**Idea.** Replace the set with a map `last[c]` = the **most recent index** where `c` was seen. When `s[right]` was seen **inside** the window, jump `left` straight to one past that old copy.
+
+1. Move `right` one step; let `c = s[right]`.
+2. If `c` was seen before **and** `last[c] ≥ left` (the old copy is inside the window), set `left = last[c] + 1`.
+3. Update `last[c] = right`.
+4. Record `right − left + 1`.
 
 > [!IMPORTANT]
-> The condition is `last[c] >= left`, not just "have I seen `c` before?". A character seen *before* `left` is outside the window and does not break it. Without the `>= left` check, `left` can jump backwards and the window becomes wrong.
+> The condition is `last[c] >= left`, not just "have I seen `c` before?". A character seen **before** `left` is outside the window and does not break it. Without the `>= left` check, `left` can jump **backwards** and the window becomes wrong.
 
-The answer is the largest `right - left + 1` seen.
-
-## Dry run
+### Dry run
 
 ```trace
 title: s = "abcab"
@@ -73,8 +197,6 @@ return best;
 10 | | Return 3.
 ```
 
-## Code
-
 ```code
 --- C++
 int lengthOfLongestSubstring(string s) {
@@ -114,12 +236,18 @@ def length_of_longest_substring(s: str) -> int:
     return best
 ```
 
-## Complexity
-
 | Measure | Cost | Why |
 | --- | --- | --- |
-| Time | **O(n)** | `right` moves n times; `left` only moves forward, at most n times. |
-| Space | **O(min(n, alphabet))** | The map stores each character once. |
+| Time | **O(n)** | One pass; `left` only jumps forward. |
+| Space | **O(min(n, alphabet))** | The map holds each character once. |
+
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Grow from every start | O(n²) | O(alphabet) | To state the idea. |
+| Window + set | O(n), up to 2n steps | O(alphabet) | A great answer; the easiest to get right. |
+| **Window + last index** | **O(n), n steps** | **O(alphabet)** | The usual final answer. |
 
 ## Important points
 

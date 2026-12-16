@@ -7,11 +7,66 @@ Rotate the n × n `matrix` **90 degrees clockwise**, **in place** (don't make a 
 >
 > **Output:** [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
 
-## How to think about it
+## Where does each cell go?
 
-**Where does each cell go?** After a clockwise turn, the **first row becomes the last column**, the second row becomes the second-to-last column, and so on. In indexes: cell `(r, c)` moves to `(c, n − 1 − r)`.
+After a clockwise turn, the **first row becomes the last column**, the second row becomes the second-to-last column, and so on. In indexes:
 
-**With a second matrix** you'd just copy each cell to its new place: O(n²) time, O(n²) space. In place, two simple moves give the same result:
+```boxes
+title: The rotation rule
+cell (r, c) = moves to (c, n − 1 − r) : rule : row r becomes column n − 1 − r
+example = (0, 0) → (0, 2) : top-left : goes to the top-right corner
+```
+
+## 1. Brute force: copy into a second matrix
+
+**Idea.** Make a new n × n matrix, put every cell in its new place with the rule above, then copy it back.
+
+1. For every `r`, `c`: `rotated[c][n − 1 − r] = matrix[r][c]`.
+2. Copy `rotated` back into `matrix`.
+
+**On the example:** row 0 (1, 2, 3) lands in column 2 from top to bottom; row 1 (4, 5, 6) in column 1; row 2 (7, 8, 9) in column 0. Reading the rows of `rotated`: [7, 4, 1], [8, 5, 2], [9, 6, 3].
+
+```code
+--- C++
+void rotate(vector<vector<int>>& matrix) {
+    int n = matrix.size();
+    vector<vector<int>> rotated(n, vector<int>(n));
+    for (int r = 0; r < n; r++)
+        for (int c = 0; c < n; c++)
+            rotated[c][n - 1 - r] = matrix[r][c];
+    matrix = rotated;
+}
+--- Java
+static void rotate(int[][] matrix) {
+    int n = matrix.length;
+    int[][] rotated = new int[n][n];
+    for (int r = 0; r < n; r++)
+        for (int c = 0; c < n; c++)
+            rotated[c][n - 1 - r] = matrix[r][c];
+    for (int r = 0; r < n; r++)
+        for (int c = 0; c < n; c++)
+            matrix[r][c] = rotated[r][c];
+}
+--- Python
+def rotate(matrix: list[list[int]]) -> None:
+    n = len(matrix)
+    rotated = [[0] * n for _ in range(n)]
+    for r in range(n):
+        for c in range(n):
+            rotated[c][n - 1 - r] = matrix[r][c]
+    matrix[:] = rotated
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Every cell is moved once, then copied back. |
+| Space | **O(n²)** | The second matrix. |
+
+**What slows it down:** the question says **in place**, so the second matrix isn't allowed. We need moves that only swap cells within the matrix.
+
+## 2. Optimal: transpose, then reverse each row
+
+**Idea.** Two simple in-place moves make exactly one clockwise turn:
 
 1. **Transpose:** swap `(r, c)` with `(c, r)`. Rows become columns.
 2. **Reverse each row.** That mirrors left and right.
@@ -25,7 +80,7 @@ reverse each row = [7 4 1] [8 5 2] [9 6 3] : rotated
 
 Why it works: the transpose sends (r, c) to (c, r); reversing the row sends column r to column n − 1 − r. Together: (r, c) → (c, n − 1 − r), exactly the rotation.
 
-## Dry run
+### Dry run
 
 ```trace
 title: matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
@@ -44,8 +99,6 @@ for (auto& row : matrix)
 5 | row1=[8,5,2] | Reverse row 1.
 5 | row2=[9,6,3] | Reverse row 2. Rotated.
 ```
-
-## Code
 
 ```code
 --- C++
@@ -83,12 +136,17 @@ def rotate(matrix: list[list[int]]) -> None:
         row.reverse()
 ```
 
-## Complexity
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Every cell is swapped a constant number of times. |
+| Space | **O(1)** | Swaps only. |
 
-| Measure | Cost |
-| --- | --- |
-| Time | **O(n²)**: every cell is touched a constant number of times |
-| Space | **O(1)** |
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Second matrix | O(n²) | O(n²) | To state the rule; not allowed here. |
+| **Transpose + reverse rows** | **O(n²)** | **O(1)** | The expected answer. |
 
 ## Important points
 

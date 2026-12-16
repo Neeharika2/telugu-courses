@@ -7,11 +7,112 @@ Return **how many** subarrays (contiguous, non-empty) of `nums` have a sum **equ
 >
 > **Output:** 2 (the subarrays [1, 2] and [3])
 
-## How to think about it
+## 1. Brute force: add up every subarray
 
-**Brute force:** for every start index, extend the end one step at a time, keeping a running sum. That's **O(n²)**.
+**Idea.** A subarray is fixed by its start `i` and end `j`. Try every pair, add up the elements between them, and count the sums equal to `k`.
 
-**Prefix sums turn "subarray sum" into "difference of two prefix sums".** Let `sum` be the running total up to the current index. A subarray **ending here** has sum k exactly when the total **before it started** was `sum − k`:
+1. For each start `i` and each end `j ≥ i`:
+2. Add `nums[i..j]` with a third loop.
+3. If the sum is `k`, `count++`.
+
+```code
+--- C++
+int subarraySum(vector<int>& nums, int k) {
+    int n = nums.size(), count = 0;
+    for (int i = 0; i < n; i++)
+        for (int j = i; j < n; j++) {
+            int sum = 0;
+            for (int t = i; t <= j; t++) sum += nums[t];
+            if (sum == k) count++;
+        }
+    return count;
+}
+--- Java
+static int subarraySum(int[] nums, int k) {
+    int n = nums.length, count = 0;
+    for (int i = 0; i < n; i++)
+        for (int j = i; j < n; j++) {
+            int sum = 0;
+            for (int t = i; t <= j; t++) sum += nums[t];
+            if (sum == k) count++;
+        }
+    return count;
+}
+--- Python
+def subarray_sum(nums: list[int], k: int) -> int:
+    n, count = len(nums), 0
+    for i in range(n):
+        for j in range(i, n):
+            if sum(nums[i:j + 1]) == k:
+                count += 1
+    return count
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n³)** | n² subarrays, each added up in O(n). |
+| Space | **O(1)** | A running sum. |
+
+**What slows it down:** `nums[i..j]` is added from scratch, even though `nums[i..j − 1]` was added just before it.
+
+## 2. Better: a running sum for each start
+
+**Idea.** For a fixed start `i`, the sum of `nums[i..j]` is the sum of `nums[i..j − 1]` **plus `nums[j]`**. So keep a running sum while `j` moves, and drop the third loop.
+
+1. For each start `i`, set `sum = 0`.
+2. Move `j` from `i` to the end, adding `nums[j]` to `sum`.
+3. Whenever `sum == k`, `count++`.
+
+```code
+--- C++
+int subarraySum(vector<int>& nums, int k) {
+    int n = nums.size(), count = 0;
+    for (int i = 0; i < n; i++) {
+        int sum = 0;
+        for (int j = i; j < n; j++) {
+            sum += nums[j];
+            if (sum == k) count++;
+        }
+    }
+    return count;
+}
+--- Java
+static int subarraySum(int[] nums, int k) {
+    int n = nums.length, count = 0;
+    for (int i = 0; i < n; i++) {
+        int sum = 0;
+        for (int j = i; j < n; j++) {
+            sum += nums[j];
+            if (sum == k) count++;
+        }
+    }
+    return count;
+}
+--- Python
+def subarray_sum(nums: list[int], k: int) -> int:
+    n, count = len(nums), 0
+    for i in range(n):
+        total = 0
+        for j in range(i, n):
+            total += nums[j]
+            if total == k:
+                count += 1
+    return count
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Every (start, end) pair, O(1) each. |
+| Space | **O(1)** | A running sum. |
+
+**What slows it down:** it still visits all n² subarrays. To go faster we must **count** the good subarrays ending at each index without listing them.
+
+> [!NOTE]
+> Why not a sliding window? With **negative** numbers, making the window longer can make the sum smaller, so you can't decide which end to move.
+
+## 3. Optimal: prefix sums + a count map
+
+**Idea.** Let `sum` be the running total up to the current index. A subarray **ending here** has sum k exactly when the total **before it started** was `sum − k`:
 
 ```boxes
 title: A subarray ending at the current index
@@ -27,10 +128,7 @@ So the question at each index becomes: "**how many earlier prefix sums equal `su
 3. Add `count[sum − k]` to the answer (0 if it's not there).
 4. Record the current `sum` in the map: `count[sum]++`.
 
-> [!NOTE]
-> Why sliding windows don't work here: with **negative** numbers, making the window longer can make the sum smaller, so you can't decide which end to move. Prefix sums don't care about signs.
-
-## Dry run
+### Dry run
 
 ```trace
 title: nums = [1, 2, 3], k = 3
@@ -62,8 +160,6 @@ for (int x : nums) {
 4 | -x | The answer is 2.
 ```
 
-## Code
-
 ```code
 --- C++
 int subarraySum(vector<int>& nums, int k) {
@@ -80,7 +176,8 @@ int subarraySum(vector<int>& nums, int k) {
 }
 --- Java
 static int subarraySum(int[] nums, int k) {
-    HashMap<Integer, Integer> count = new HashMap<>();   // prefix sum -> times seen
+    // prefix sum -> times seen
+    HashMap<Integer, Integer> count = new HashMap<>();
     count.put(0, 1);
     int sum = 0, answer = 0;
     for (int x : nums) {
@@ -101,12 +198,18 @@ def subarray_sum(nums: list[int], k: int) -> int:
     return answer
 ```
 
-## Complexity
-
-| Approach | Time | Space |
+| Measure | Cost | Why |
 | --- | --- | --- |
-| all start/end pairs | O(n²) | O(1) |
-| **prefix sums + hash map** | **O(n)** | O(n) |
+| Time | **O(n)** | One pass with O(1) average map operations. |
+| Space | **O(n)** | Up to n + 1 different prefix sums. |
+
+## Compare the approaches
+
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Add up every subarray | O(n³) | O(1) | To state the idea. |
+| Running sum per start | O(n²) | O(1) | A quick correct answer for small n. |
+| **Prefix sums + count map** | **O(n)** | O(n) | The expected answer; works with negative numbers. |
 
 ## Important points
 

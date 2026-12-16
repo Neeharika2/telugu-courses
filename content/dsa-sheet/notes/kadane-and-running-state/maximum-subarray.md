@@ -7,15 +7,113 @@ Find the contiguous subarray (at least one element) with the **largest sum**, an
 >
 > **Output:** 6 (the subarray [4, -1, 2, 1])
 
-## How to think about it
+## 1. Brute force: every subarray, added up from scratch
 
-| Idea | Time |
-| --- | --- |
-| Every start, every end, add up the middle | O(n³) |
-| Every start, extend the end with a running sum | O(n²) |
-| **Kadane's algorithm** | **O(n)** |
+**Idea.** A subarray is a start `i` and an end `j`. Try every pair, add up `nums[i..j]` with a third loop, and keep the largest sum.
 
-**Kadane's algorithm, step by step.** Keep two numbers:
+1. For every start `i`, every end `j ≥ i`:
+2. Add `nums[i] + … + nums[j]`.
+3. Keep the largest.
+
+**On the example** (nums = [−2, 1, −3, 4, −1, 2, 1, −5, 4]): among the 45 subarrays, the biggest sum is [4, −1, 2, 1] = **6**.
+
+```code
+--- C++
+int maxSubArray(vector<int>& nums) {
+    int n = nums.size(), best = nums[0];
+    for (int i = 0; i < n; i++)
+        for (int j = i; j < n; j++) {
+            int sum = 0;
+            for (int k = i; k <= j; k++) sum += nums[k];
+            best = max(best, sum);
+        }
+    return best;
+}
+--- Java
+static int maxSubArray(int[] nums) {
+    int n = nums.length, best = nums[0];
+    for (int i = 0; i < n; i++)
+        for (int j = i; j < n; j++) {
+            int sum = 0;
+            for (int k = i; k <= j; k++) sum += nums[k];
+            best = Math.max(best, sum);
+        }
+    return best;
+}
+--- Python
+def max_sub_array(nums: list[int]) -> int:
+    n, best = len(nums), nums[0]
+    for i in range(n):
+        for j in range(i, n):
+            total = 0
+            for k in range(i, j + 1):
+                total += nums[k]
+            best = max(best, total)
+    return best
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n³)** | n² subarrays, up to n additions each. |
+| Space | **O(1)** | A sum and a best. |
+
+**What slows it down:** the sum of `nums[i..j]` is just the sum of `nums[i..j − 1]` plus `nums[j]`, but it's added up again from `i` every time.
+
+## 2. Better: fix the start, keep a running sum
+
+**Idea.** For each start `i`, move the end `j` to the right and **add one number at a time**. That drops the third loop.
+
+1. For every start `i`: `sum = 0`.
+2. For `j` from `i`: `sum += nums[j]`, and keep the largest `sum`.
+
+**On the example**, start i = 3 (the 4): the running sums are 4, 3, 5, **6**, 1, 5. That 6 is [4, −1, 2, 1], and no other start beats it.
+
+```code
+--- C++
+int maxSubArray(vector<int>& nums) {
+    int n = nums.size(), best = nums[0];
+    for (int i = 0; i < n; i++) {
+        int sum = 0;
+        for (int j = i; j < n; j++) {
+            sum += nums[j];
+            best = max(best, sum);
+        }
+    }
+    return best;
+}
+--- Java
+static int maxSubArray(int[] nums) {
+    int n = nums.length, best = nums[0];
+    for (int i = 0; i < n; i++) {
+        int sum = 0;
+        for (int j = i; j < n; j++) {
+            sum += nums[j];
+            best = Math.max(best, sum);
+        }
+    }
+    return best;
+}
+--- Python
+def max_sub_array(nums: list[int]) -> int:
+    n, best = len(nums), nums[0]
+    for i in range(n):
+        total = 0
+        for j in range(i, n):
+            total += nums[j]
+            best = max(best, total)
+    return best
+```
+
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n²)** | Every start, every end. |
+| Space | **O(1)** | A running sum. |
+
+**What slows it down:** with n = 10⁵ that's 5 × 10⁹ steps. The fix is to think about where a subarray **ends** instead of where it starts.
+
+## 3. Optimal: Kadane's algorithm
+
+**Idea.** Keep two numbers:
 
 - `current`: the best sum of a subarray that **ends at this index**.
 - `best`: the best sum seen **anywhere** so far.
@@ -25,7 +123,7 @@ For each new element `x`:
 1. **Extend or restart:** `current = max(x, current + x)`. If the run so far is negative, it only drags `x` down, so start fresh at `x`.
 2. **Remember the best:** `best = max(best, current)`.
 
-## Dry run
+### Dry run
 
 ```trace
 title: nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]
@@ -65,8 +163,6 @@ return best;
 6 | -i | The answer is 6.
 ```
 
-## Code
-
 ```code
 --- C++
 int maxSubArray(vector<int>& nums) {
@@ -95,7 +191,12 @@ def max_sub_array(nums: list[int]) -> int:
     return best
 ```
 
-## Which subarray is it?
+| Measure | Cost | Why |
+| --- | --- | --- |
+| Time | **O(n)** | One pass. |
+| Space | **O(1)** | Two numbers. |
+
+### Which subarray is it?
 
 To return the subarray itself, remember **where the current run started**, and copy that start whenever `best` improves.
 
@@ -156,12 +257,13 @@ def max_sub_array_with_range(nums: list[int]) -> tuple[int, int, int]:
     return best, best_start, best_end
 ```
 
-## Complexity
+## Compare the approaches
 
-| Measure | Cost |
-| --- | --- |
-| Time | **O(n)** |
-| Space | **O(1)** |
+| Approach | Time | Extra space | When to use it |
+| --- | --- | --- | --- |
+| Every subarray from scratch | O(n³) | O(1) | To state the idea. |
+| Running sum per start | O(n²) | O(1) | A quick first improvement. |
+| **Kadane's algorithm** | **O(n)** | **O(1)** | The expected answer. |
 
 ## Important points
 
