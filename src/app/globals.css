@@ -399,47 +399,43 @@ input[type="number"]::-webkit-inner-spin-button {
 .tk-com { color: #7d8aa3; font-style: italic; }
 .tk-fn { color: #f5f7fb; font-weight: 600; }
 
-/* Trace: code with a moving line marker */
+/* Trace: code with the current line marked. Long lines wrap instead of scrolling. */
 .nv-trace-code {
-  position: relative;
   background: #0f1b2e;
   color: #e6ebf3;
   padding: 0.75rem 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.8rem;
-  overflow-x: auto;
 }
 .nv-trace-line {
-  position: relative;
-  z-index: 1;
   display: flex;
-  height: 1.6rem;
+  min-height: 1.6rem;
   line-height: 1.6rem;
-  white-space: pre;
   padding-right: 1rem;
+  border-left: 3px solid transparent;
   opacity: 0.72;
-  transition: opacity 250ms ease;
+  transition: opacity 250ms ease, background-color 250ms ease, border-color 250ms ease;
 }
-.nv-trace-line.is-active { opacity: 1; }
+.nv-trace-line code {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.nv-trace-line.is-active {
+  opacity: 1;
+  background: rgb(217 100 58 / 0.17);
+  border-left-color: var(--color-marigold);
+}
 .nv-ln {
   flex: none;
-  width: 2.4rem;
+  width: 2.2rem;
   padding-right: 0.8rem;
   text-align: right;
   color: rgb(255 255 255 / 0.28);
   user-select: none;
 }
 .nv-trace-line.is-active .nv-ln { color: var(--color-marigold); font-weight: 700; }
-.nv-line-marker {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0.75rem;
-  height: 1.6rem;
-  background: rgb(217 100 58 / 0.17);
-  border-left: 3px solid var(--color-marigold);
-  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
-}
 
 /* Memory: frames, boxes, arrays */
 .nv-frame {
@@ -840,5 +836,5 @@ input[type="number"]::-webkit-inner-spin-button {
 @media (prefers-reduced-motion: reduce) {
   .nv-pop, .nv-flash, .nv-flash-text, .nv-caption, .nv-enter, .nv-rise,
   .nv-pointer, .nv-dot, .nv-caret, .nv-result.is-on { animation: none !important; }
-  .nv-line-marker { transition: none; }
+  .nv-trace-line { transition: none; }
 }

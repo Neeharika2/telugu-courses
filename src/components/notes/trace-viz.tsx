@@ -334,19 +334,18 @@ export function TraceViz({ source }: { source: string }) {
       <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* Code with the current line marked */}
         <div className="nv-trace-code">
-          <div
-            className="nv-line-marker"
-            style={{
-              transform: `translateY(${Math.max(0, snap.line - 1) * 1.6}rem)`,
-              opacity: snap.line > 0 ? 1 : 0,
-            }}
-          />
-          {trace.code.map((line, index) => (
-            <div key={index} className={cn("nv-trace-line", snap.line === index + 1 && "is-active")}>
-              <span className="nv-ln">{index + 1}</span>
-              <code>{line ? highlight(line, trace.lang) : " "}</code>
-            </div>
-          ))}
+          {trace.code.map((line, index) => {
+            // Long lines wrap, and the wrapped part lines up 2 characters past the line's own indent.
+            const hang = line.length - line.trimStart().length + 2;
+            return (
+              <div key={index} className={cn("nv-trace-line", snap.line === index + 1 && "is-active")}>
+                <span className="nv-ln">{index + 1}</span>
+                <code style={{ marginLeft: `${hang}ch`, textIndent: `-${hang}ch` }}>
+                  {line ? highlight(line, trace.lang) : " "}
+                </code>
+              </div>
+            );
+          })}
         </div>
 
         {/* Memory */}
