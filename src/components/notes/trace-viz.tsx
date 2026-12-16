@@ -291,7 +291,7 @@ function ArrayView({
                 {item.kind === "str" ? `"${item.text}"` : item.kind === "char" ? `'${item.text}'` : item.text}
               </span>
               <span className="mt-0.5 text-[10px] tabular-nums text-ink-faint">{index}</span>
-              <span className="flex h-6 flex-col items-center">
+              <span className="flex min-h-6 flex-col items-center">
                 {here.map((p) => (
                   <span key={p.name} className="nv-pointer">
                     ↑ {p.name}

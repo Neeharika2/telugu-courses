@@ -46,4 +46,4 @@ A pattern's overview (`_topic.md`) is written with its first batch when it's mis
 
 ## Later (not planned yet)
 
-Patterns 9–25. (The last 3 Binary search notes, Aggressive Cows, Allocate Minimum Pages and Median of Two Sorted Arrays, were written on 2026-12-16.)
+Stack: 5 of 10 written on 2026-12-16, plus the overview (left: Online Stock Span, Decode String, Remove K Digits, Largest Rectangle in Histogram, Sliding Window Maximum). Then patterns 11–25. Linked list (all 10) was finished the same day. (The last 3 Binary search notes, Aggressive Cows, Allocate Minimum Pages and Median of Two Sorted Arrays, were written on 2026-12-16.)
