@@ -44,6 +44,7 @@ function createClient(): Sql {
     // lose the answers to pipelined queries, which left pages hanging until
     // Vercel's 300 s limit (seen 2026-12-12: connections stuck "active" on
     // ClientRead). Not in postgres.js 3's types, but the client supports it.
+    // It only means one at a time with the fix in scripts/patch-postgres.mjs.
     ...({ max_pipeline: 1 } as object),
     connect_timeout: 15,
     onnotice: () => {},
