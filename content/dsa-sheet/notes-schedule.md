@@ -46,4 +46,4 @@ A pattern's overview (`_topic.md`) is written with its first batch when it's mis
 
 ## Later (not planned yet)
 
-Binary search (3 left: Aggressive Cows, Allocate Minimum Pages, Median of Two Sorted Arrays), then patterns 9–25.
+Patterns 9–25. (The last 3 Binary search notes, Aggressive Cows, Allocate Minimum Pages and Median of Two Sorted Arrays, were written on 2026-12-16.)
