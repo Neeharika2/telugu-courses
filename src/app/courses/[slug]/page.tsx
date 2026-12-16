@@ -35,7 +35,14 @@ import {
   isEnrolled,
 } from "@/lib/data";
 import { getRewards } from "@/lib/rewards";
-import { getSheet, getSheetProgress, SHEET_COURSE_SLUG, sheetItemHref, type SheetProgressMap } from "@/lib/sheet";
+import {
+  getSheet,
+  getSheetProgress,
+  nextSheetHref,
+  SHEET_COURSE_SLUG,
+  sheetPercent,
+  type SheetProgressMap,
+} from "@/lib/sheet";
 import { cn, formatClock, formatDuration, pluralize } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -87,19 +94,15 @@ export default async function CourseDetailPage({
     (sum, step) => sum + step.topics.reduce((n, topic) => n + topic.problems.length, 0),
     0,
   );
-  // With no video lessons, the join card leads into the sheet instead: to the
-  // first topic, or for a returning learner the next problem they haven't ticked.
-  const sheetOnly = hasSheet && course.lessonCount === 0;
-  const sheetDone = Object.values(sheetProgress).filter((p) => p.done).length;
-  const sheetNext = (() => {
-    const topics = sheet.flatMap((step) => step.topics);
-    if (sheetDone === 0) return topics[0] ? sheetItemHref(topics[0].slug) : null;
-    for (const topic of topics) {
-      const problem = topic.problems.find((p) => !sheetProgress[p.id]?.done);
-      if (problem) return sheetItemHref(topic.slug, problem.slug);
-    }
-    return topics[0] ? sheetItemHref(topics[0].slug) : null;
-  })();
+  const sheetDone = sheet.reduce(
+    (sum, step) =>
+      sum +
+      step.topics.reduce((n, topic) => n + topic.problems.filter((p) => sheetProgress[p.id]?.done).length, 0),
+    0,
+  );
+  // The enroll card measures the DSA course by its sheet, other courses by lessons.
+  const percent = hasSheet ? sheetPercent(sheetDone, sheetProblems) : (progress?.percent ?? 0);
+  const continueHref = hasSheet ? (nextSheetHref(sheet, sheetProgress) ?? "#sheet") : `/learn/${course.slug}`;
   const allLessons = sections.flatMap((section) => section.lessons);
   const firstPreview = allLessons.find((lesson) => lesson.isPreview);
   const notesCount = allLessons.filter((lesson) => lesson.hasNotes).length;
@@ -217,67 +220,40 @@ export default async function CourseDetailPage({
                 <div className="p-6">
                   <p className="text-3xl font-extrabold tracking-tight">{price}</p>
 
-                  {sheetOnly ? (
-                    <div className="mt-5">
-                      {user ? (
-                        <>
-                          <div className="flex items-center justify-between text-xs font-medium text-ink-soft">
-                            <span>Sheet progress</span>
-                            <span>
-                              {sheetDone}/{sheetProblems} problems
-                            </span>
-                          </div>
-                          <Progress
-                            value={sheetProblems ? Math.round((sheetDone / sheetProblems) * 100) : 0}
-                            className="mt-2"
-                          />
-                        </>
-                      ) : null}
-                      {sheetNext ? (
-                        <Link href={sheetNext} className={cn(buttonVariants({ size: "lg" }), "mt-5 w-full")}>
-                          {sheetDone > 0 ? "Continue the sheet" : "Start the sheet"}
-                        </Link>
-                      ) : null}
-                      <a
-                        href="#sheet"
+                  {enrolled ? (
+                    <div className="mt-4">
+                      <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
+                        <Check className="size-4" strokeWidth={3} /> You&apos;re enrolled
+                      </p>
+                      <div className="mt-4 flex items-center justify-between text-xs font-medium text-ink-soft">
+                        <span>Your progress</span>
+                        <span>{hasSheet ? `${sheetDone}/${pluralize(sheetProblems, "problem")}` : `${percent}%`}</span>
+                      </div>
+                      <Progress value={percent} className="mt-2" />
+                      <Link href={continueHref} className={cn(buttonVariants({ size: "lg" }), "mt-5 w-full")}>
+                        {hasSheet && sheetDone === 0 ? "Start the sheet" : "Continue learning"}
+                      </Link>
+                      <Link
+                        href="/dashboard"
                         className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-2.5 w-full")}
                       >
-                        <ListChecks className="size-4" /> See all problems
-                      </a>
-                      {!user ? (
-                        <p className="mt-3 text-center text-xs text-ink-faint">
-                          Notes are free to read.{" "}
-                          <Link
-                            href={`/login?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
-                            className="font-semibold text-brand hover:underline"
-                          >
-                            Sign in
-                          </Link>{" "}
-                          to tick problems off and watch videos.
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : enrolled && progress ? (
-                    <div className="mt-5">
-                      <div className="flex items-center justify-between text-xs font-medium text-ink-soft">
-                        <span>Your progress</span>
-                        <span>{progress.percent}%</span>
-                      </div>
-                      <Progress value={progress.percent} className="mt-2" />
-                      <Link
-                        href={`/learn/${course.slug}`}
-                        className={cn(buttonVariants({ size: "lg" }), "mt-5 w-full")}
-                      >
-                        Continue learning
+                        Go to dashboard
                       </Link>
                     </div>
                   ) : (
                     <form action={enrollAction} className="mt-5">
                       <input type="hidden" name="courseId" value={course.id} />
-                      <SubmitButton size="lg" pendingLabel="Joining…" className="w-full">
-                        Join for free
+                      <SubmitButton size="lg" pendingLabel="Enrolling…" className="w-full">
+                        Enroll for free
                       </SubmitButton>
-                      {firstPreview ? (
+                      {hasSheet ? (
+                        <a
+                          href="#sheet"
+                          className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-2.5 w-full")}
+                        >
+                          <ListChecks className="size-4" /> See all problems
+                        </a>
+                      ) : firstPreview ? (
                         <Link
                           href={`/learn/${course.slug}/${firstPreview.id}`}
                           className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-2.5 w-full")}
@@ -285,17 +261,21 @@ export default async function CourseDetailPage({
                           <PlayCircle className="size-4" /> Watch a free lesson
                         </Link>
                       ) : null}
-                      {!user ? (
-                        <p className="mt-3 text-center text-xs text-ink-faint">
-                          You&apos;ll create a free account first.{" "}
-                          <Link
-                            href={`/login?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
-                            className="font-semibold text-brand hover:underline"
-                          >
-                            Sign in
-                          </Link>
-                        </p>
-                      ) : null}
+                      <p className="mt-3 text-center text-xs text-ink-faint">
+                        {user ? (
+                          "The course and your progress will show on your dashboard."
+                        ) : (
+                          <>
+                            You&apos;ll create a free account first.{" "}
+                            <Link
+                              href={`/login?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
+                              className="font-semibold text-brand hover:underline"
+                            >
+                              Sign in
+                            </Link>
+                          </>
+                        )}
+                      </p>
                     </form>
                   )}
 

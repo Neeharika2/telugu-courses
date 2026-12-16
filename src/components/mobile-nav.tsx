@@ -43,6 +43,15 @@ export function MobileNav({
       {open ? (
         <div className="absolute inset-x-0 top-16 border-b border-line bg-white p-4 shadow-[0_24px_40px_-24px_rgba(16,24,40,0.25)]">
           <nav className="flex flex-col gap-1">
+            {user ? (
+              <Link
+                href="/dashboard"
+                onClick={() => setOpen(false)}
+                className="rounded-lg px-3 py-3 text-sm font-medium text-ink-soft transition hover:bg-paper hover:text-ink"
+              >
+                Dashboard
+              </Link>
+            ) : null}
             {links.map((link) => (
               <Link
                 key={link.href}
@@ -53,25 +62,14 @@ export function MobileNav({
                 {link.label}
               </Link>
             ))}
-            {user ? (
-              <>
-                <Link
-                  href="/dashboard"
-                  onClick={() => setOpen(false)}
-                  className="rounded-lg px-3 py-3 text-sm font-medium text-ink-soft transition hover:bg-paper hover:text-ink"
-                >
-                  My learning
-                </Link>
-                {user.role === "admin" ? (
-                  <Link
-                    href="/admin"
-                    onClick={() => setOpen(false)}
-                    className="rounded-lg px-3 py-3 text-sm font-medium text-ink-soft transition hover:bg-paper hover:text-ink"
-                  >
-                    Admin
-                  </Link>
-                ) : null}
-              </>
+            {user?.role === "admin" ? (
+              <Link
+                href="/admin"
+                onClick={() => setOpen(false)}
+                className="rounded-lg px-3 py-3 text-sm font-medium text-ink-soft transition hover:bg-paper hover:text-ink"
+              >
+                Admin
+              </Link>
             ) : null}
           </nav>
 

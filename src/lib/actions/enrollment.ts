@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { db, newId } from "@/lib/db";
+import { db } from "@/lib/db";
 import type { Course } from "@/lib/db/types";
+import { createFreeEnrollment } from "@/lib/enroll";
+import { SHEET_COURSE_SLUG } from "@/lib/sheet-paths";
 
 /**
  * Free enrolment. While billing is off every published course can be joined
@@ -27,13 +29,11 @@ export async function enrollAction(formData: FormData) {
     redirect("/courses");
   }
 
-  await db()`
-    insert into enrollments (id, user_id, course_id, source)
-    values (${newId("enr")}, ${user.id}, ${courseId}, 'free')
-    on conflict (user_id, course_id) do nothing`;
+  await createFreeEnrollment(user.id, course.id);
 
   revalidatePath("/dashboard");
   revalidatePath(`/courses/${course.slug}`);
   revalidatePath("/admin", "layout");
-  redirect(`/learn/${course.slug}`);
+  // The DSA course is learned on its own page, from the sheet.
+  redirect(course.slug === SHEET_COURSE_SLUG ? `/courses/${course.slug}` : `/learn/${course.slug}`);
 }

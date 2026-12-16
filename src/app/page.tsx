@@ -25,8 +25,8 @@ const steps = [
     body: "Read the full curriculum and watch a free preview lesson. No account needed.",
   },
   {
-    title: "Join for free",
-    body: "Create an account in a minute. The course appears in My learning straight away.",
+    title: "Enroll for free",
+    body: "Create an account in a minute and press Enroll. The course appears on your dashboard straight away.",
   },
   {
     title: "Learn at your pace",

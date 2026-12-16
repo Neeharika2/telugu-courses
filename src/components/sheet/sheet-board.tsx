@@ -94,9 +94,9 @@ export function SheetBoard({
       setStreak(result.streak);
       if (result.earned.length > 0) {
         setUnlocked(result.earned);
-        // The badge shelf and streak card are rendered by the server.
-        router.refresh();
       }
+      // The badge shelf, streak card and enroll card are rendered by the server.
+      if (result.earned.length > 0 || result.enrolled) router.refresh();
     });
   };
 

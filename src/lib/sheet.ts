@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "./db";
-import { SHEET_COURSE_SLUG, topicNumber } from "./sheet-paths";
+import { SHEET_COURSE_SLUG, sheetItemHref, topicNumber } from "./sheet-paths";
 
 /**
  * The DSA sheet: steps (phases) -> topics -> problems. Topics and problems
@@ -130,6 +130,46 @@ export async function getSheetProgress(userId: string): Promise<SheetProgressMap
   return Object.fromEntries(
     rows.map((row) => [row.problemId, { done: row.done, revise: row.revise }]),
   );
+}
+
+/**
+ * Where a learner goes next: the first topic for a newcomer, then the first
+ * problem they haven't ticked.
+ */
+export function nextSheetHref(steps: SheetStep[], progress: SheetProgressMap): string | null {
+  const topics = steps.flatMap((step) => step.topics);
+  if (topics.length === 0) return null;
+  if (Object.values(progress).some((p) => p.done)) {
+    for (const topic of topics) {
+      const problem = topic.problems.find((p) => !progress[p.id]?.done);
+      if (problem) return sheetItemHref(topic.slug, problem.slug);
+    }
+  }
+  return sheetItemHref(topics[0].slug);
+}
+
+/** Rounded down, so 100% always means every problem is done. */
+export function sheetPercent(done: number, total: number) {
+  return total === 0 ? 0 : Math.floor((done / total) * 100);
+}
+
+/** A learner's progress through the whole sheet, for the dashboard. */
+export async function getSheetSummary(userId: string) {
+  const [steps, progress, [last]] = await Promise.all([
+    getSheet(),
+    getSheetProgress(userId),
+    db()<{ at: string | null }[]>`
+      select max(updated_at) as at from sheet_progress where user_id = ${userId}`,
+  ]);
+  const problems = steps.flatMap((step) => step.topics.flatMap((topic) => topic.problems));
+  const done = problems.filter((problem) => progress[problem.id]?.done).length;
+  return {
+    total: problems.length,
+    done,
+    percent: sheetPercent(done, problems.length),
+    nextHref: nextSheetHref(steps, progress),
+    lastUpdated: last?.at ?? null,
+  };
 }
 
 /** Flattened order of the sheet, for previous/next links. */

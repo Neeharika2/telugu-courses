@@ -82,7 +82,7 @@ export default async function AdminEnrollmentsPage() {
                       <form action={removeEnrollmentAction}>
                         <input type="hidden" name="enrollmentId" value={row.id} />
                         <ConfirmButton
-                          message={`Remove ${row.userName} from "${row.courseTitle}"? Their progress in this course is deleted.`}
+                          message={`Remove ${row.userName} from "${row.courseTitle}"? Their video lesson progress in this course is deleted.`}
                           aria-label="Remove enrollment"
                           className="text-ink-faint transition hover:text-danger"
                         >

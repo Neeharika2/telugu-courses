@@ -9,11 +9,11 @@ import { BADGES } from "@/lib/badges";
 import { getUserStats, listUserCourses } from "@/lib/data";
 import { getRewards } from "@/lib/rewards";
 import { SHEET_COURSE_SLUG } from "@/lib/sheet-paths";
-import { cn, formatDuration, formatRelative } from "@/lib/utils";
+import { cn, formatDuration, formatRelative, pluralize } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "My learning" };
+export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
   const user = await requireUser("/dashboard");
@@ -28,17 +28,13 @@ export default async function DashboardPage() {
   );
   const active = byRecent.find((item) => item.percent < 100) ?? byRecent[0];
   const firstName = user.name.split(" ")[0];
-  const lessonHref = (item: (typeof courses)[number]) =>
-    item.nextLessonId
-      ? `/learn/${item.course.slug}/${item.nextLessonId}`
-      : `/learn/${item.course.slug}`;
 
   return (
     <div className="container-page py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p lang="te" className="font-telugu text-sm font-medium text-marigold-ink">నమస్కారం, {firstName}</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">My learning</h1>
+          <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">Dashboard</h1>
         </div>
         <div className="flex gap-2">
           <Link href="/dashboard/settings" className={buttonVariants({ variant: "outline" })}>
@@ -55,7 +51,7 @@ export default async function DashboardPage() {
           <div className="flex flex-col justify-between gap-8 p-7 sm:p-9">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/50">
-                {active.completedLessons === 0 ? "Ready to start" : "Continue where you left off"}
+                {active.completed === 0 ? "Ready to start" : "Continue where you left off"}
               </p>
               <h2 className="mt-3 text-2xl font-extrabold leading-snug tracking-tight sm:text-3xl">
                 {active.course.title}
@@ -67,17 +63,21 @@ export default async function DashboardPage() {
             <div>
               <div className="flex items-center justify-between text-xs font-medium text-white/70">
                 <span>
-                  {active.completedLessons} of {active.totalLessons} lessons done
+                  {active.completed} of {pluralize(active.total, active.unit)} done
                 </span>
                 <span>{active.percent}%</span>
               </div>
               <Progress value={active.percent} className="mt-2 bg-white/15" barClassName="bg-marigold" />
               <Link
-                href={lessonHref(active)}
+                href={active.continueHref}
                 className={cn(buttonVariants({ variant: "accent", size: "lg" }), "mt-6")}
               >
                 <Play className="size-4 fill-current" />
-                {active.completedLessons === 0 ? "Start the first lesson" : "Resume lesson"}
+                {active.completed === 0
+                  ? "Start learning"
+                  : active.unit === "problem"
+                    ? "Go to the next problem"
+                    : "Resume lesson"}
               </Link>
             </div>
           </div>
@@ -90,9 +90,10 @@ export default async function DashboardPage() {
         </section>
       ) : null}
 
-      <dl className="mt-4 grid grid-cols-3 gap-3 sm:mt-6 sm:gap-4">
+      <dl className="mt-4 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 lg:grid-cols-4">
         {[
           { label: "Courses joined", value: `${stats.courses}` },
+          { label: "Problems solved", value: `${rewards.stats.solved}` },
           { label: "Lessons completed", value: `${stats.lessonsCompleted}` },
           { label: "Time learned", value: formatDuration(stats.seconds) },
         ].map((stat) => (
@@ -137,9 +138,9 @@ export default async function DashboardPage() {
 
         {courses.length === 0 ? (
           <div className="mt-4 rounded-card border border-dashed border-line-strong bg-white p-12 text-center">
-            <h3 className="text-xl font-bold">You haven&apos;t joined a course yet</h3>
+            <h3 className="text-xl font-bold">You haven&apos;t enrolled in a course yet</h3>
             <p className="mx-auto mt-2 max-w-sm text-sm text-ink-soft">
-              Every course is free to join. Pick one and it will show up here.
+              Every course is free for now. Open one, press Enroll, and it will show up here.
             </p>
             <Link href="/courses" className={cn(buttonVariants(), "mt-5")}>
               Browse courses <ArrowRight className="size-4" />
@@ -167,11 +168,11 @@ export default async function DashboardPage() {
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs text-ink-faint">
-                    {item.completedLessons} of {item.totalLessons} lessons
+                    {item.completed} of {pluralize(item.total, item.unit)}
                   </p>
                   <div className="mt-auto flex gap-2 pt-5">
-                    <Link href={lessonHref(item)} className={cn(buttonVariants({ size: "sm" }), "flex-1")}>
-                      {item.percent >= 100 ? "Review" : item.completedLessons === 0 ? "Start" : "Continue"}
+                    <Link href={item.continueHref} className={cn(buttonVariants({ size: "sm" }), "flex-1")}>
+                      {item.percent >= 100 ? "Review" : item.completed === 0 ? "Start" : "Continue"}
                     </Link>
                     <Link
                       href={`/courses/${item.course.slug}`}

@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Courses",
   description:
-    "Browse video courses taught in Telugu. Free to enrol.",
+    "Browse video courses taught in Telugu. Free to enroll.",
 };
 
 export default async function CoursesPage({

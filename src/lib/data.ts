@@ -11,6 +11,7 @@ import type {
   Section,
   User,
 } from "./db/types";
+import { getSheetSummary, SHEET_COURSE_SLUG } from "./sheet";
 
 export type CourseSummary = Course & {
   lessonCount: number;
@@ -229,6 +230,10 @@ export function getUserCourseProgress(userId: string, courseId: string) {
   return progressFor(userId, courseId);
 }
 
+/**
+ * The courses a learner joined, with their progress. The DSA course is measured
+ * in sheet problems, every other course in video lessons.
+ */
 export async function listUserCourses(userId: string) {
   const sql = db();
   // A course taken offline (unpublished) disappears from students' lists.
@@ -254,14 +259,30 @@ export async function listUserCourses(userId: string) {
         source: enrollmentSource,
         createdAt: enrolledAt,
       };
+      const sheet = course.slug === SHEET_COURSE_SLUG ? await getSheetSummary(userId) : null;
+      if (sheet && sheet.total > 0) {
+        return {
+          enrollment,
+          course,
+          unit: "problem" as const,
+          total: sheet.total,
+          completed: sheet.done,
+          percent: sheet.percent,
+          continueHref: sheet.nextHref ?? `/courses/${course.slug}`,
+          lastUpdated: sheet.lastUpdated ?? enrollment.createdAt,
+        };
+      }
       const progress = await progressFor(userId, course.id);
       return {
         enrollment,
         course,
-        totalLessons: progress.total,
-        completedLessons: progress.completed,
+        unit: "lesson" as const,
+        total: progress.total,
+        completed: progress.completed,
         percent: progress.percent,
-        nextLessonId: progress.nextLessonId,
+        continueHref: progress.nextLessonId
+          ? `/learn/${course.slug}/${progress.nextLessonId}`
+          : `/courses/${course.slug}`,
         lastUpdated: progress.lastUpdated ?? enrollment.createdAt,
       };
     }),
@@ -466,11 +487,20 @@ export async function listAllEnrollments() {
       coalesce(u.name, 'Deleted user') as user_name,
       coalesce(u.email, '') as user_email,
       coalesce(c.title, 'Deleted course') as course_title,
-      (select count(*)::int from lessons l where l.course_id = e.course_id) as total,
-      (select count(*)::int from progress p
-        where p.user_id = e.user_id and p.course_id = e.course_id and p.completed) as completed,
-      (select max(p.updated_at) from progress p
-        where p.user_id = e.user_id and p.course_id = e.course_id) as last_active
+      case when c.slug = ${SHEET_COURSE_SLUG}
+        then (select count(*)::int from sheet_problems)
+        else (select count(*)::int from lessons l where l.course_id = e.course_id)
+      end as total,
+      case when c.slug = ${SHEET_COURSE_SLUG}
+        then (select count(*)::int from sheet_progress sp where sp.user_id = e.user_id and sp.done)
+        else (select count(*)::int from progress p
+          where p.user_id = e.user_id and p.course_id = e.course_id and p.completed)
+      end as completed,
+      case when c.slug = ${SHEET_COURSE_SLUG}
+        then (select max(sp.updated_at) from sheet_progress sp where sp.user_id = e.user_id)
+        else (select max(p.updated_at) from progress p
+          where p.user_id = e.user_id and p.course_id = e.course_id)
+      end as last_active
     from enrollments e
     left join users u on u.id = e.user_id
     left join courses c on c.id = e.course_id
@@ -478,7 +508,7 @@ export async function listAllEnrollments() {
 
   return rows.map(({ total, completed, ...row }) => ({
     ...row,
-    percent: total === 0 ? 0 : Math.round((completed / total) * 100),
+    percent: total === 0 ? 0 : Math.floor((completed / total) * 100),
   }));
 }
 

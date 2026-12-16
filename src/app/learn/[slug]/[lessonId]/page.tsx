@@ -171,13 +171,13 @@ export default async function LessonPage({
             <div>
               <p className="font-medium">You&apos;re watching a free preview.</p>
               <p className="mt-1 text-sm text-ink-soft">
-                Enrol for free to unlock all {course.lessonCount}{" "}
+                Enroll for free to unlock all {course.lessonCount}{" "}
                 {course.lessonCount === 1 ? "lesson" : "lessons"} and save your progress.
               </p>
             </div>
             <form action={enrollAction}>
               <input type="hidden" name="courseId" value={course.id} />
-              <SubmitButton pendingLabel="Enrolling…">Enrol for free</SubmitButton>
+              <SubmitButton pendingLabel="Enrolling…">Enroll for free</SubmitButton>
             </form>
           </div>
         ) : null}

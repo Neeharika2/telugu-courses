@@ -8,10 +8,10 @@ import { MobileNav } from "./mobile-nav";
 export async function SiteHeader() {
   const user = await getCurrentUser();
   const links = [
+    ...(user ? [{ href: "/dashboard", label: "Dashboard" }] : []),
     { href: "/courses", label: "Courses" },
     { href: "/#how", label: "How it works" },
     { href: "/#faq", label: "FAQ" },
-    ...(user ? [{ href: "/dashboard", label: "My learning" }] : []),
     ...(user?.role === "admin" ? [{ href: "/admin", label: "Admin" }] : []),
   ];
 

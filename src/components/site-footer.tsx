@@ -6,7 +6,7 @@ const columns = [
     title: "Learn",
     links: [
       { href: "/courses", label: "All courses" },
-      { href: "/dashboard", label: "My learning" },
+      { href: "/dashboard", label: "Dashboard" },
       { href: "/signup", label: "Create an account" },
     ],
   },

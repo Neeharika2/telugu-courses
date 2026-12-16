@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { db, newId, transaction } from "@/lib/db";
+import { enrollInSheetCourse } from "@/lib/enroll";
 import { recordStudyDay, syncRewards } from "@/lib/rewards";
 import { sheetItemKind } from "@/lib/sheet";
 import { deleteObject } from "@/lib/storage";
@@ -67,13 +68,17 @@ export async function setSheetProgressAction(input: {
 
   // A day counts towards the streak when a problem moves from not done to
   // done; editing a tick backwards or marking revision does not add a day.
-  if (done === true && !before?.done) await recordStudyDay(user.id);
+  const newlyDone = done === true && !before?.done;
+  if (newlyDone) await recordStudyDay(user.id);
+  const enrolled = newlyDone ? await enrollInSheetCourse(user.id) : false;
   const { rewards, newlyEarned } = await syncRewards(user.id);
 
   return {
     ok: true as const,
     streak: rewards.streak,
     earned: newlyEarned,
+    /** True when this tick also added the course to the learner's dashboard. */
+    enrolled,
   };
 }
 
