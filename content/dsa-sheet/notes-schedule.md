@@ -45,7 +45,12 @@ Each approach has: idea, why it works, full runnable program in C++, Java and Py
 - [x] 190 Kth Smallest Element in a BST (2026-12-17)
 - [x] 191 Construct Binary Tree from Preorder and Inorder (2026-12-17)
 - [x] 192 Binary Tree Maximum Path Sum (2026-12-17)
-- [ ] 193+ Tree BFS and level order, then the patterns after it
+- [x] 193 Minimum Depth of Binary Tree (2026-12-17)
+- [x] 194 Average of Levels in Binary Tree (2026-12-17)
+- [x] 195 Binary Tree Level Order Traversal (2026-12-17)
+- [x] 196 Binary Tree Zigzag Level Order Traversal (2026-12-17)
+- [x] 197 Binary Tree Right Side View (2026-12-17)
+- [ ] 198+ rest of Tree BFS, then the patterns after it
 
 ## Done (first version)
 

@@ -26,6 +26,8 @@ import { inlineText } from "./highlight";
  *   stack name: a, b, c  a pile, bottom first; the last value is the top. Stack
  *                        rows that follow each other stand side by side,
  *                        and so does a vars row after them.
+ *   queue name: a, b, c  a line, front first; the last value is the back. Stands
+ *                        beside trees and stacks, like a vars row.
  *   bars name: 2, 1, 5   a bar chart, one bar per value; a stack or vars row after
  *                        it stands beside it. rect: 2-4x3 draws a rectangle over
  *                        bars 2 to 4 with height 3.
@@ -60,7 +62,7 @@ type Rect = { from: number; to: number; height: number };
 type Row =
   | { kind: "step" | "arrow" | "text"; text: string }
   | {
-      kind: "array" | "set" | "map" | "buckets" | "vars" | "stack" | "bars" | "tree";
+      kind: "array" | "set" | "map" | "buckets" | "vars" | "stack" | "queue" | "bars" | "tree";
       name: string;
       items: string[];
       tones: Map<number, Tone>;
@@ -87,7 +89,7 @@ export function parseDiagram(source: string) {
   let title = "";
   const rows: Row[] = [];
   for (const line of source.replace(/\r/g, "").split("\n")) {
-    const m = line.match(/^\s*(title|step|arrow|text|array|set|map|buckets|vars|stack|bars|tree|list)\b\s*([^:]*):\s*(.*)$/);
+    const m = line.match(/^\s*(title|step|arrow|text|array|set|map|buckets|vars|stack|queue|bars|tree|list)\b\s*([^:]*):\s*(.*)$/);
     if (!m) continue;
     const [, kind, name, rest] = m;
     if (kind === "title") title = rest.trim();
@@ -136,7 +138,7 @@ export function parseDiagram(source: string) {
         continue;
       }
       rows.push({
-        kind: kind as "array" | "set" | "map" | "buckets" | "vars" | "stack" | "bars" | "tree",
+        kind: kind as "array" | "set" | "map" | "buckets" | "vars" | "stack" | "queue" | "bars" | "tree",
         name: name.trim(),
         items: list(values),
         tones,
@@ -583,6 +585,28 @@ function Tree({ row }: { row: StackRow }) {
   );
 }
 
+/** A line of values: they leave on the left and join on the right. */
+function Queue({ row }: { row: StackRow }) {
+  const { name, items, tones } = row;
+  return (
+    <div className="flex min-w-0 max-w-full flex-col gap-1">
+      {name ? <span className="nv-varname">{name}</span> : null}
+      <div className="nv-dg-queue">
+        {items.length === 0 ? <span className="m-auto text-xs text-ink-faint">empty</span> : null}
+        {items.map((item, index) => (
+          <span key={index} className={cn("nv-dg-plate", toneClass(tones.get(index)))}>
+            {item}
+          </span>
+        ))}
+      </div>
+      <span className="nv-pointer flex justify-between gap-3 whitespace-nowrap leading-tight">
+        <span>↑ front</span>
+        <span>back ↑</span>
+      </span>
+    </div>
+  );
+}
+
 /** Piles next to each other, all standing on the same floor. */
 function Stacks({ rows }: { rows: StackRow[] }) {
   return (
@@ -597,6 +621,7 @@ function Stacks({ rows }: { rows: StackRow[] }) {
         if (row.kind === "vars") return <RowView key={pile} row={row} />;
         if (row.kind === "bars") return <Bars key={pile} row={row} />;
         if (row.kind === "tree") return <Tree key={pile} row={row} />;
+        if (row.kind === "queue") return <Queue key={pile} row={row} />;
         const { name, items, tones } = row;
         return (
           <div key={pile} className="flex flex-col items-center gap-1.5">
@@ -626,14 +651,14 @@ export function DiagramViz({ source }: { source: string }) {
   const groups: (Row | StackRow[])[] = [];
   for (const row of rows) {
     const last = groups.at(-1);
-    // Stacks and variables written right after a stack, a bar chart or a tree stand beside
+    // Stacks, queues and variables written right after a stack, a bar chart or a tree stand beside
     // it, and so does a second tree.
     if (
       Array.isArray(last) &&
-      (row.kind === "stack" || row.kind === "vars" || (row.kind === "tree" && last[0].kind === "tree"))
+      (row.kind === "stack" || row.kind === "queue" || row.kind === "vars" || (row.kind === "tree" && last[0].kind === "tree"))
     ) {
       last.push(row);
-    } else groups.push(row.kind === "stack" || row.kind === "bars" || row.kind === "tree" ? [row] : row);
+    } else groups.push(row.kind === "stack" || row.kind === "queue" || row.kind === "bars" || row.kind === "tree" ? [row] : row);
   }
   return (
     <figure className="nv-card not-prose">
