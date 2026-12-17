@@ -11,6 +11,11 @@ A pattern's overview (`_topic.md`) is written with its first batch when it's mis
 
 - [x] Hashing & prefix sums: all 10 (2026-12-15)
 - [x] Two pointers: all 10 (2026-12-16)
+- [x] Stack, monotonic stack & deque: all 10 (2026-12-16)
+- [x] Tree DFS & BST: all 10 + overview (2026-12-16)
+- [x] Tree BFS & level order: first 5 + overview (2026-12-16), final 4 (2026-12-17)
+- [x] Heaps & priority queues: all 10 + overview (2026-12-17)
+- [x] Tries: first 6 + overview (2026-12-17)
 
 ## Plan: next 50 problems
 
@@ -46,4 +51,6 @@ A pattern's overview (`_topic.md`) is written with its first batch when it's mis
 
 ## Later (not planned yet)
 
-Stack: 5 of 10 written on 2026-12-16, plus the overview (left: Online Stock Span, Decode String, Remove K Digits, Largest Rectangle in Histogram, Sliding Window Maximum). Then patterns 11–25. Linked list (all 10) was finished the same day. (The last 3 Binary search notes, Aggressive Cows, Allocate Minimum Pages and Median of Two Sorted Arrays, were written on 2026-12-16.)
+Notes are complete through question 217, Map Sum Pairs. The remaining Tries problems are 218, Maximum XOR of Two Numbers in an Array, and 219, Word Search II. Backtracking starts at 220 with Subsets. Single Number already has a note in Bit manipulation.
+
+The last 3 Binary search notes, Aggressive Cows, Allocate Minimum Pages and Median of Two Sorted Arrays, were written on 2026-12-16.
