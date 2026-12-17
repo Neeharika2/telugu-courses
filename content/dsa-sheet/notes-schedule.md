@@ -50,7 +50,32 @@ Each approach has: idea, why it works, full runnable program in C++, Java and Py
 - [x] 195 Binary Tree Level Order Traversal (2026-12-17)
 - [x] 196 Binary Tree Zigzag Level Order Traversal (2026-12-17)
 - [x] 197 Binary Tree Right Side View (2026-12-17)
-- [ ] 198+ rest of Tree BFS, then the patterns after it
+- [x] 198 Maximum Width of Binary Tree (2026-12-17)
+- [x] 199 All Nodes Distance K in Binary Tree (2026-12-17)
+- [x] 200 Serialize and Deserialize Binary Tree (2026-12-17)
+- [x] 201 Vertical Order Traversal of a Binary Tree (2026-12-17)
+- [x] 202 Last Stone Weight (2026-12-17)
+- [x] 203 Kth Largest Element in a Stream (2026-12-17)
+- [x] 204 Kth Largest Element in an Array (2026-12-17)
+- [x] 205 Top K Frequent Elements (2026-12-17)
+- [x] 206 K Closest Points to Origin (2026-12-17)
+- [x] 207 Task Scheduler (2026-12-17)
+- [x] 208 Find K Pairs with Smallest Sums (2026-12-17)
+- [x] 209 Merge k Sorted Lists (2026-12-17)
+- [x] 210 Find Median from Data Stream (2026-12-17)
+- [x] 211 Smallest Range Covering Elements from K Lists (2026-12-17). Heaps complete.
+- [x] 212 Longest Common Prefix (2026-12-17)
+- [x] 213 Implement Trie (2026-12-17)
+- [x] 214 Design Add and Search Words (2026-12-17)
+- [x] 215 Replace Words (2026-12-17)
+- [x] 216 Search Suggestions System (2026-12-17)
+- [x] 217 Map Sum Pairs (2026-12-17)
+- [x] 218 Maximum XOR of Two Numbers in an Array (2026-12-17)
+- [x] 219 Word Search II (2026-12-17). Tries complete.
+- [x] 220 Subsets & Subsets II (2026-12-17)
+- [x] 221 Permutations (2026-12-17)
+- [x] 222 Permutations II (2026-12-17)
+- [ ] 223+ Combination Sum and the rest of Backtracking, then the patterns after it
 
 ## Done (first version)
 
@@ -96,6 +121,6 @@ Each approach has: idea, why it works, full runnable program in C++, Java and Py
 
 ## Later (not planned yet)
 
-Notes are complete through question 217, Map Sum Pairs. The remaining Tries problems are 218, Maximum XOR of Two Numbers in an Array, and 219, Word Search II. Backtracking starts at 220 with Subsets. Single Number already has a note in Bit manipulation.
+Notes are complete through question 222, Permutations II. Tries is finished. Backtracking goes on at 223 with Combination Sum. Single Number already has a note in Bit manipulation.
 
 The last 3 Binary search notes, Aggressive Cows, Allocate Minimum Pages and Median of Two Sorted Arrays, were written on 2026-12-16.
