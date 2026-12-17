@@ -1,3 +1,5 @@
+import { closesFence, fencedLines, openingFence } from "./notes-fences";
+
 /**
  * Notes pages show quizzes in their own tab. This pulls every ```quiz block
  * out of the Markdown and returns the notes without them. A heading whose
@@ -12,8 +14,7 @@ export function splitQuizzes(markdown: string): { notes: string; quizzes: string
 
   for (const line of lines) {
     if (fence) {
-      const close = line.match(/^\s*(`{3,}|~{3,})\s*$/);
-      if (close && close[1][0] === fence.marker[0] && close[1].length >= fence.marker.length) {
+      if (closesFence(line, fence.marker)) {
         if (fence.quiz) quizzes.push(fence.body.join("\n"));
         else kept.push(line);
         fence = null;
@@ -23,10 +24,10 @@ export function splitQuizzes(markdown: string): { notes: string; quizzes: string
       else kept.push(line);
       continue;
     }
-    const open = line.match(/^\s*(`{3,}|~{3,})\s*([\w-]*)/);
+    const open = openingFence(line);
     if (open) {
-      const quiz = open[2].toLowerCase() === "quiz";
-      fence = { marker: open[1], quiz, body: [] };
+      const quiz = open.language === "quiz";
+      fence = { marker: open.marker, quiz, body: [] };
       if (!quiz) kept.push(line);
       continue;
     }
@@ -47,17 +48,7 @@ export function splitQuizzes(markdown: string): { notes: string; quizzes: string
 /** Removes `##`–`####` headings followed only by blank lines before the next heading of the same or higher level. */
 function dropEmptySections(lines: string[]) {
   const level = (line: string) => line.match(/^(#{2,4})\s+\S/)?.[1].length ?? 0;
-  const inFence: boolean[] = [];
-  let open = false;
-  for (const line of lines) {
-    if (/^\s*(```|~~~)/.test(line)) {
-      inFence.push(true);
-      open = !open;
-      continue;
-    }
-    inFence.push(open);
-  }
-
+  const inFence = fencedLines(lines);
   const out: string[] = [];
   for (let i = 0; i < lines.length; i++) {
     const depth = inFence[i] ? 0 : level(lines[i]);

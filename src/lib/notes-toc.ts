@@ -1,3 +1,5 @@
+import { fencedLines } from "./notes-fences";
+
 /** Heading anchors shared by the notes renderer and the table of contents. */
 
 export function headingId(text: string) {
@@ -16,10 +18,9 @@ export function headingId(text: string) {
 export function splitSections(markdown: string) {
   const toc: { id: string; text: string; start: number }[] = [];
   const lines = markdown.split("\n");
-  let inFence = false;
+  const inFence = fencedLines(lines);
   for (const [start, line] of lines.entries()) {
-    if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
-    if (inFence) continue;
+    if (inFence[start]) continue;
     const m = line.match(/^##\s+(.+?)\s*#*\s*$/);
     if (m) {
       const text = m[1].replace(/[`*_~]/g, "");
