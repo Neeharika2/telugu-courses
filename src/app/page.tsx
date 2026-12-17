@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SheetBoard } from "@/components/sheet/sheet-board";
 import { getCurrentUser } from "@/lib/auth";
 import { getSheet, getSheetProgress, SHEET_COURSE_SLUG } from "@/lib/sheet";
-import { getRewards } from "@/lib/rewards";
+import { getStreak } from "@/lib/rewards";
 import { BILLING_ENABLED, isFreeCourse } from "@/lib/config";
 import { isEnrolled, listCourses } from "@/lib/data";
 import { CourseCard } from "@/components/course-card";
@@ -38,10 +38,10 @@ export default async function HomePage() {
   const [courses, user] = await Promise.all([listCourses(), getCurrentUser()]);
   const dsa = courses.find((c) => c.slug === SHEET_COURSE_SLUG);
   const hasDSA = dsa && (isFreeCourse(dsa.priceInr) || user?.role === "admin" || (user && await isEnrolled(user.id, dsa.id)));
-  const [steps, progress, rewards] = await Promise.all([
+  const [steps, progress, streak] = await Promise.all([
     hasDSA ? getSheet() : [],
     hasDSA && user ? getSheetProgress(user.id) : {},
-    hasDSA && user ? getRewards(user.id) : null,
+    hasDSA && user ? getStreak(user.id) : null,
   ]);
   const others = courses.filter((c) => !steps.length || c.slug !== SHEET_COURSE_SLUG);
   return (
@@ -53,7 +53,7 @@ export default async function HomePage() {
             steps={steps}
             initialProgress={progress}
             signedIn={!!user}
-            initialStreak={rewards?.streak ?? null}
+            initialStreak={streak}
           />
         ) : (
           <h1 className="text-3xl font-bold">Learn tech skills in Telugu</h1>

@@ -75,11 +75,11 @@ export async function setSheetProgressAction(input: {
   const newlyDone = done === true && !before?.done;
   if (newlyDone) await recordStudyDay(user.id);
   const enrolled = newlyDone ? await enrollInSheetCourse(user.id) : false;
-  const { rewards, newlyEarned } = await syncRewards(user.id);
+  const { streak, newlyEarned } = await syncRewards(user.id);
 
   return {
     ok: true as const,
-    streak: rewards.streak,
+    streak,
     earned: newlyEarned,
     /** True when this tick also added the course to the learner's dashboard. */
     enrolled,

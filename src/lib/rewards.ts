@@ -8,7 +8,7 @@ import {
   type Rewards,
 } from "./badges";
 import { db } from "./db";
-import { buildStreak, dayKey, type StreakSummary } from "./streak";
+import { buildStreak, dayKey } from "./streak";
 
 /**
  * Reading and awarding DSA streaks, badges and activity days.
@@ -17,12 +17,6 @@ import { buildStreak, dayKey, type StreakSummary } from "./streak";
  * the learner's current counts, `user_badges` records what has been earned, and
  * badges are never removed when a problem is un-ticked.
  */
-
-export interface RewardsSync {
-  rewards: Rewards;
-  /** Badges inserted by this call, for the "badge unlocked" toast. */
-  newlyEarned: BadgeId[];
-}
 
 /** Counts the badge catalogue needs, in as few queries as possible. */
 async function readStats(userId: string) {
@@ -101,19 +95,25 @@ async function readEarned(userId: string): Promise<EarnedBadge[]> {
     .map((row) => ({ id: row.badgeId as BadgeId, earnedAt: row.earnedAt }));
 }
 
-/** The full rewards state for a learner, awarding anything newly earned. */
-export async function syncRewards(userId: string): Promise<RewardsSync> {
-  const [counts, days] = await Promise.all([readStats(userId), readDays(userId)]);
-  const streak: StreakSummary = buildStreak(days);
-  const stats: BadgeStats = { ...counts, longestStreak: streak.longest };
-  const newlyEarned = await award(userId, stats);
-  const earned = await readEarned(userId);
-  return { rewards: { streak, stats, earned }, newlyEarned };
+export async function getStreak(userId: string) {
+  return buildStreak(await readDays(userId));
 }
 
-/** For pages: the rewards state, ignoring any badge just unlocked. */
+async function readRewardStats(userId: string) {
+  const [counts, streak] = await Promise.all([readStats(userId), getStreak(userId)]);
+  const stats: BadgeStats = { ...counts, longestStreak: streak.longest };
+  return { streak, stats };
+}
+
+/** Award badges only after a learner changes progress. */
+export async function syncRewards(userId: string) {
+  const { streak, stats } = await readRewardStats(userId);
+  return { streak, newlyEarned: await award(userId, stats) };
+}
+
 export async function getRewards(userId: string): Promise<Rewards> {
-  return (await syncRewards(userId)).rewards;
+  const [summary, earned] = await Promise.all([readRewardStats(userId), readEarned(userId)]);
+  return { ...summary, earned };
 }
 
 /**
