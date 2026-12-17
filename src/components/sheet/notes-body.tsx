@@ -37,6 +37,19 @@ export function NotesBody({
 }) {
   const [tab, setTab] = useState(initialTab);
   const [coding, setCoding] = useState(false);
+  const [editorRequested, setEditorRequested] = useState(false);
+  // Desktop has a permanently visible pane. Keep it mounted once opened so
+  // switching tabs or rotating a phone preserves input and run results.
+  useEffect(() => {
+    if (editorRequested) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    function requestEditor() {
+      if (desktop.matches) setEditorRequested(true);
+    }
+    requestEditor();
+    desktop.addEventListener("change", requestEditor);
+    return () => desktop.removeEventListener("change", requestEditor);
+  }, [editorRequested]);
   const [example, setExample] = useState<Example | null>(null);
   const workspace = useRef<HTMLDivElement>(null);
   const tabs: { id: NotesTab; label: string }[] = [{ id: "notes", label: problem ? "Problem" : "Notes" }];
@@ -74,6 +87,7 @@ export function NotesBody({
     history.replaceState(null, "", url);
   }
   function edit(value: Example | null) {
+    setEditorRequested(true);
     setExample(value);
     setCoding(window.matchMedia("(max-width: 1023px)").matches);
     if (workspace.current && workspace.current.getBoundingClientRect().top < 64)
@@ -128,7 +142,10 @@ export function NotesBody({
                   "ml-auto border-b-2 py-4 lg:hidden",
                   coding ? "border-brand text-brand" : "border-transparent",
                 )}
-                onClick={() => setCoding(true)}
+                onClick={() => {
+                  setEditorRequested(true);
+                  setCoding(true);
+                }}
               >
                 Editor
               </button>
@@ -162,13 +179,15 @@ export function NotesBody({
           <div className={coding ? "max-lg:hidden" : ""}>{pager}</div>
         </div>
         <div className={cn("min-w-0 lg:sticky lg:top-20", !coding && "max-lg:hidden")}>
-          <Editor
-            key={example ? example.language + example.code : "draft"}
-            sample={sample}
-            problem={problem}
-            example={example}
-            closeExample={() => edit(null)}
-          />
+          {editorRequested && (
+            <Editor
+              key={example ? example.language + example.code : "draft"}
+              sample={sample}
+              problem={problem}
+              example={example}
+              closeExample={() => edit(null)}
+            />
+          )}
         </div>
       </div>
     </OpenExample.Provider>
