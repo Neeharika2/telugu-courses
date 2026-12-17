@@ -129,11 +129,11 @@ export async function signupAction(formData: FormData) {
   const result = await startChallenge({
     email: input.email,
     purpose: "signup",
-    payload: {
+    makePayload: () => ({
       name: input.name,
       hash: hashPassword(input.password),
       next,
-    },
+    }),
   });
   if (result !== "sent") {
     redirect(`/signup?error=${result}&next=${encodeURIComponent(next)}`);
@@ -199,7 +199,7 @@ export async function forgotPasswordAction(formData: FormData) {
   const result = await startChallenge({
     email,
     purpose: "reset",
-    payload: { exists: exists ? "1" : "0" },
+    makePayload: () => ({ exists: exists ? "1" : "0" }),
     send: exists,
   });
   if (result !== "sent") redirect(`/forgot-password?error=${result}`);

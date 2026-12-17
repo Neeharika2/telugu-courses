@@ -80,7 +80,7 @@ async function sendsLastHour(email: string, purpose: CodePurpose) {
 export async function startChallenge(input: {
   email: string;
   purpose: CodePurpose;
-  payload?: Record<string, string>;
+  makePayload: () => Record<string, string>;
   send?: boolean;
 }): Promise<"sent" | "rate" | "failed"> {
   const { email, purpose } = input;
@@ -92,6 +92,7 @@ export async function startChallenge(input: {
     return "rate";
   }
 
+  const payload = input.makePayload();
   const id = newId("ec");
   const code = newCode();
   await transaction(async (tx) => {
@@ -108,7 +109,7 @@ export async function startChallenge(input: {
     await tx`
       insert into email_codes (id, email, purpose, code_hash, payload, ip, expires_at)
       values (${id}, ${email}, ${purpose}, ${hashCode(id, code)},
-              ${input.payload ? tx.json(input.payload) : null}, ${ip},
+              ${tx.json(payload)}, ${ip},
               now() + make_interval(mins => ${CODE_MINUTES}))`;
   });
 
