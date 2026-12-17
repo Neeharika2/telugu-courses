@@ -91,7 +91,8 @@ Each approach has: idea, why it works, full runnable program in C++, Java and Py
 - [x] 236 Pacific Atlantic Water Flow (2026-12-17)
 - [x] 237 01 Matrix (2026-12-17)
 - [x] 238 Is Graph Bipartite? (2026-12-17)
-- [ ] 239+ rest of Graphs (DFS and BFS), then the patterns after it
+- [x] 239 Word Ladder (2026-12-18)
+- [ ] 240+ Topological sort, then the patterns after it
 
 ## Done (first version)
 
@@ -137,6 +138,6 @@ Each approach has: idea, why it works, full runnable program in C++, Java and Py
 
 ## Later (not planned yet)
 
-Notes are complete through question 237, 01 Matrix. Backtracking is finished. Graphs (DFS and BFS) goes on at 238 with Is Graph Bipartite?. Single Number already has a note in Bit manipulation.
+Notes are complete through question 239, Word Ladder. Backtracking and Graphs (DFS and BFS) are finished. Topological sort goes on at 240 with Course Schedule. Single Number already has a note in Bit manipulation.
 
 The last 3 Binary search notes, Aggressive Cows, Allocate Minimum Pages and Median of Two Sorted Arrays, were written on 2026-12-16.
