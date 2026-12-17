@@ -86,7 +86,7 @@ export default async function ProblemPracticePage({
           />
         }
         notes={notes}
-        tab={tab}
+        itemId={problem.id}
         emptyNotes={
           <p>
             Meanwhile,{" "}

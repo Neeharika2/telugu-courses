@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
@@ -11,12 +12,11 @@ const Editor = dynamic(() => import("@/components/practice/editor"), {
   ssr: false,
   loading: () => <p className="p-4 text-sm">Loading editor…</p>,
 });
-export type NotesTab = "notes" | "quiz";
+type NotesTab = "notes" | "quiz";
 type Section = { id: string; text: string; content: ReactNode };
 
 export function NotesBody({
   sections,
-  initialTab,
   sample,
   quizzes,
   problem,
@@ -26,7 +26,6 @@ export function NotesBody({
   pager,
 }: {
   sections: Section[];
-  initialTab: NotesTab;
   sample: string;
   quizzes: string[];
   problem: boolean;
@@ -35,7 +34,7 @@ export function NotesBody({
   empty: ReactNode;
   pager: ReactNode;
 }) {
-  const [tab, setTab] = useState(initialTab);
+  const tab = useSearchParams().get("tab") === "quiz" && quizzes.length ? "quiz" : "notes";
   const [coding, setCoding] = useState(false);
   const [editorRequested, setEditorRequested] = useState(false);
   // Desktop has a permanently visible pane. Keep it mounted once opened so
@@ -59,7 +58,7 @@ export function NotesBody({
       const url = new URL(location.href);
       const id = url.hash.slice(1);
       const index = sections.findIndex((section) => section.id === id);
-      setTab(url.searchParams.get("tab") === "quiz" && quizzes.length ? "quiz" : "notes");
+      setCoding(false);
       if (index >= 0)
         requestAnimationFrame(() => {
           const target = document.getElementById(id);
@@ -74,10 +73,9 @@ export function NotesBody({
       window.removeEventListener("hashchange", sync);
       window.removeEventListener("popstate", sync);
     };
-  }, [sections, quizzes.length]);
+  }, [sections, tab]);
   function show(next: NotesTab) {
     setCoding(false);
-    setTab(next);
     if (workspace.current && workspace.current.getBoundingClientRect().top < 64)
       workspace.current.scrollIntoView({ behavior: "instant" });
     const url = new URL(location.href);

@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, ChevronRight, FileText } from "lucide-react";
 import { NotesMarkdown } from "@/components/learn/notes-markdown";
 import { splitQuizzes } from "@/lib/notes-quiz";
 import { splitSections, sampleInput } from "@/lib/notes-toc";
-import { NotesBody, type NotesTab } from "./notes-body";
+import { NotesBody } from "./notes-body";
 
 type Crumb = { href: string; label: string };
 type Nav = { href: string; label: string; hint: string } | null;
@@ -23,7 +23,7 @@ export function NotesShell({
   aside,
   prev,
   next,
-  tab,
+  itemId,
 }: {
   problem?: boolean;
   crumbs: Crumb[];
@@ -38,13 +38,11 @@ export function NotesShell({
   aside?: React.ReactNode;
   prev: Nav;
   next: Nav;
-  /** `?tab=` from the URL. */
-  tab?: string | string[];
+  itemId: string;
 }) {
   const { notes, quizzes } = splitQuizzes(source);
   const toc = splitSections(notes);
   const prompt = toc.find(({ text }) => /^(the problem|understand the problem)$/i.test(text)) ?? toc[0];
-  const initialTab: NotesTab = tab === "quiz" && quizzes.length ? "quiz" : "notes";
 
   return (
     <main>
@@ -79,7 +77,7 @@ export function NotesShell({
       </section>
 
       <NotesBody
-        key={title}
+        key={itemId}
         problem={problem}
         sample={problem ? sampleInput(notes) : ""}
         sections={(problem ? [prompt] : toc).map(({ id, text, source }) => ({
@@ -88,7 +86,6 @@ export function NotesShell({
           content: <NotesMarkdown source={source.replace(/^##[ \t]+.*(?:\n|$)/, "")} wide />,
         }))}
         quizzes={quizzes}
-        initialTab={initialTab}
         aside={aside}
         video={video}
         empty={

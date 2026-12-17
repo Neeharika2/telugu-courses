@@ -44,6 +44,7 @@ export default async function ProblemReference({ params }: PageProps<"/courses/[
         </div>
         {notes ? (
           <ReferenceReader
+            key={page.problem.id}
             items={sections.map(({ id, text }) => ({ id, text }))}
             practice={practice}
             sample={sampleInput(notes)}

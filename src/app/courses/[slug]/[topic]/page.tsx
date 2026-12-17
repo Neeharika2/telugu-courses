@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: PageProps<"/courses/[slug]/[t
   return { title: `${page.topic.title} · DSA`, description: page.topic.summary };
 }
 
-export default async function TopicNotesPage({ params, searchParams }: PageProps<"/courses/[slug]/[topic]">) {
-  const [{ slug, topic: topicSlug }, { tab }] = await Promise.all([params, searchParams]);
+export default async function TopicNotesPage({ params }: PageProps<"/courses/[slug]/[topic]">) {
+  const { slug, topic: topicSlug } = await params;
   const user = await getCurrentUser();
   const course = await getSheetCourse(slug, user);
   if (!course) notFound();
@@ -98,7 +98,7 @@ export default async function TopicNotesPage({ params, searchParams }: PageProps
           />
         }
         notes={notes}
-        tab={tab}
+        itemId={topic.id}
         emptyNotes={
           first ? <p>Meanwhile, the practice problems for this topic are ready: start with {first.title}.</p> : null
         }
