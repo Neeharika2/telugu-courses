@@ -7,7 +7,47 @@ A pattern's overview (`_topic.md`) is written with its first batch when it's mis
 
 **Status:** `[ ]` to do · `[x]` done (date). Nothing here is committed, pushed or seeded to the live site without approval.
 
-## Done
+## Detailed rewrite (started 2026-12-17)
+
+Every note is being rewritten for complete beginners, **one question at a time**, starting at the **Linked list** pattern (question 163) and going on in sheet order. Earlier patterns only if asked.
+
+Sections: Understand the problem (examples, special inputs) → What you need to know first → 1. Brute force → 2. Better (if there is one) → 3. Optimal → Compare the approaches → Edge cases → Common mistakes → In an interview → Check yourself.
+Each approach has: idea, why it works, full runnable program in C++, Java and Python, line-by-line table, dry run (```trace + ```diagram + table), time and space with the reasoning.
+
+- [x] 90 Contains Duplicate (2026-12-17)
+- [x] 163 Reverse Linked List (2026-12-17)
+- [x] 164 Middle of the Linked List (2026-12-17)
+- [x] 165 Merge Two Sorted Lists (2026-12-17)
+- [x] 166 Palindrome Linked List (2026-12-17)
+- [x] 167 Linked List Cycle II (2026-12-17)
+- [x] 168 Remove Nth Node From End of List (2026-12-17)
+- [x] 169 Reorder List (2026-12-17)
+- [x] 170 Copy List with Random Pointer (2026-12-17)
+- [x] 171 LRU Cache (2026-12-17)
+- [x] 172 Reverse Nodes in k-Group (2026-12-17). Linked list complete.
+- [x] 173 Valid Parentheses (2026-12-17)
+- [x] 174 Min Stack (2026-12-17)
+- [x] 175 Evaluate Reverse Polish Notation (2026-12-17)
+- [x] 176 Daily Temperatures / Next Greater Element (2026-12-17)
+- [x] 177 Asteroid Collision (2026-12-17)
+- [x] 178 Online Stock Span (2026-12-17)
+- [x] 179 Decode String (2026-12-17)
+- [x] 180 Remove K Digits (2026-12-17)
+- [x] 181 Largest Rectangle in Histogram (2026-12-17)
+- [x] 182 Sliding Window Maximum (2026-12-17): Stack complete
+- [x] 183 Maximum Depth of Binary Tree (2026-12-17): explains trees and recursion slowly; one standard solution
+- [x] 184 Invert Binary Tree (2026-12-17)
+- [x] 185 Same Tree (2026-12-17)
+- [x] 186 Balanced Binary Tree (2026-12-17)
+- [x] 187 Diameter of Binary Tree (2026-12-17)
+- [x] 188 Lowest Common Ancestor of a Binary Tree (2026-12-17)
+- [x] 189 Validate Binary Search Tree (2026-12-17)
+- [x] 190 Kth Smallest Element in a BST (2026-12-17)
+- [x] 191 Construct Binary Tree from Preorder and Inorder (2026-12-17)
+- [x] 192 Binary Tree Maximum Path Sum (2026-12-17)
+- [ ] 193+ Tree BFS and level order, then the patterns after it
+
+## Done (first version)
 
 - [x] Hashing & prefix sums: all 10 (2026-12-15)
 - [x] Two pointers: all 10 (2026-12-16)

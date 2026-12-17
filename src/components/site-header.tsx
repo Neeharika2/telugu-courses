@@ -10,8 +10,13 @@ export async function SiteHeader() {
   const links = [
     ...(user ? [{ href: "/dashboard", label: "Dashboard" }] : []),
     { href: "/courses", label: "Courses" },
-    { href: "/#how", label: "How it works" },
-    { href: "/#faq", label: "FAQ" },
+    // These introduce the site, so only visitors who aren't signed in see them.
+    ...(user
+      ? []
+      : [
+          { href: "/#how", label: "How it works" },
+          { href: "/#faq", label: "FAQ" },
+        ]),
     ...(user?.role === "admin" ? [{ href: "/admin", label: "Admin" }] : []),
   ];
 

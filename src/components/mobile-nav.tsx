@@ -6,8 +6,9 @@ import { useEffect, useState } from "react";
 import { logoutAction } from "@/lib/actions/auth";
 import { initials } from "@/lib/utils";
 
-const links = [
-  { href: "/courses", label: "Courses" },
+const courses = { href: "/courses", label: "Courses" };
+/** These introduce the site, so only visitors who aren't signed in see them. */
+const visitorLinks = [
   { href: "/#how", label: "How it works" },
   { href: "/#faq", label: "FAQ" },
 ];
@@ -52,7 +53,7 @@ export function MobileNav({
                 Dashboard
               </Link>
             ) : null}
-            {links.map((link) => (
+            {[courses, ...(user ? [] : visitorLinks)].map((link) => (
               <Link
                 key={link.href}
                 href={link.href}

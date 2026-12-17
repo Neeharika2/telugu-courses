@@ -1,269 +1,442 @@
-## The problem
+## Understand the problem
 
-Given the root of a binary tree, return `true` if it is a valid **binary search tree (BST)**.
+You get a binary tree. Find out if it's a correct **binary search tree** (BST).
 
-A BST requires, for **every** node:
+A binary search tree is sorted. At every node:
 
-- every value in its **left** subtree is **strictly smaller**,
-- every value in its **right** subtree is **strictly larger**.
+- **all** the values in the left subtree are **smaller** than the node's value,
+- **all** the values in the right subtree are **bigger**.
 
-> [!EXAMPLE]
-> **Input:** root = [2, 1, 3] → **Output:** `true`
->
-> **Input:** root = [5, 1, 4, null, null, 3, 6] → **Output:** `false`
->
-> The root is 5, but 4 is in its right subtree; every value on the right must be greater than 5.
+Equal values aren't allowed here.
 
-## 1. Brute force: check the whole subtree against each node
+**Input:** `root`, the top node of a tree with at least one node.
 
-**Idea.** Follow the definition literally. For each node, scan **every** value in its left subtree and make sure it is smaller; scan every value in its right subtree and make sure it is larger. Then check both children recursively.
+**Output:** `true` if the tree is a correct BST, otherwise `false`.
+
+### Example 1: correct
+
+```diagram
+title: root = [8, 3, 12, 1, 6, 10]
+tree: 8, 3, 12, 1, 6, 10
+text: Left of 8 are 3, 1 and 6, all smaller than 8. Right of 8 are 12 and 10, both bigger. At 3: 1 is smaller, and 6 is bigger. At 12: 10 is smaller. The output is **true**.
+```
+
+### Example 2: the trap
+
+```diagram
+title: root = [8, 3, 12, 1, 9]
+tree: 8, 3, 12, 1, 9 | on: 4, 0
+text: 9 is the right child of 3, and it's bigger than 3. That looks fine. But 9 is also in the **left** subtree of **8**, and 9 isn't smaller than 8. The output is **false**.
+```
+
+This example is the whole difficulty of the problem. Comparing each node only with its two children isn't enough!
+
+### Special inputs to keep in mind
+
+- **Only one node** is a correct BST.
+- **Equal values**, like `[5, 5]`: not allowed, so `false`.
+- **Very big or very small values**, up to the limits of `int`.
+
+## What you need to know first
+
+### A binary tree, in short
+
+A **binary tree** is made of **nodes**. Every node has a value, and up to two **children**: a left one and a right one.
+
+```diagram
+title: Written as a list: [4, 9, 1, null, null, 7]
+tree: 4, 9, 1, null, null, 7
+text: 4 is the **root**, the node at the top. 9 and 7 are **leaves**: they have no children. 1 and 7 together are the **right subtree** of 4.
+```
+
+- The list names the nodes level by level, from left to right. `null` means "there's no child here".
+- In the code, every node has `val`, `left` and `right`. A missing child is `null` (`nullptr` in C++, `None` in Python).
 
 ```code
 --- C++
-bool allLess(TreeNode* node, int limit) {
-    if (!node) return true;
-    if (node->val >= limit) return false;
-    return allLess(node->left, limit) && allLess(node->right, limit);
-}
-
-bool allGreater(TreeNode* node, int limit) {
-    if (!node) return true;
-    if (node->val <= limit) return false;
-    return allGreater(node->left, limit) && allGreater(node->right, limit);
-}
-
-bool isValidBST(TreeNode* root) {
-    if (!root) return true;
-    if (root->left && !allLess(root->left, root->val)) return false;
-    if (root->right && !allGreater(root->right, root->val)) return false;
-    return isValidBST(root->left) && isValidBST(root->right);
-}
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x, TreeNode* l = nullptr, TreeNode* r = nullptr)
+        : val(x), left(l), right(r) {}
+};
 --- Java
-static boolean allLess(TreeNode node, int limit) {
-    if (node == null) return true;
-    if (node.val >= limit) return false;
-    return allLess(node.left, limit) && allLess(node.right, limit);
-}
-
-static boolean allGreater(TreeNode node, int limit) {
-    if (node == null) return true;
-    if (node.val <= limit) return false;
-    return allGreater(node.left, limit) && allGreater(node.right, limit);
-}
-
-static boolean isValidBST(TreeNode root) {
-    if (root == null) return true;
-    if (root.left != null && !allLess(root.left, root.val)) return false;
-    if (root.right != null && !allGreater(root.right, root.val)) return false;
-    return isValidBST(root.left) && isValidBST(root.right);
+class TreeNode {
+    int val;
+    TreeNode left, right;
+    TreeNode(int x) { val = x; }
+    TreeNode(int x, TreeNode l, TreeNode r) { val = x; left = l; right = r; }
 }
 --- Python
-def all_less(node, limit: int) -> bool:
-    if node is None:
-        return True
-    if node.val >= limit:
-        return False
-    return all_less(node.left, limit) and all_less(node.right, limit)
-
-def all_greater(node, limit: int) -> bool:
-    if node is None:
-        return True
-    if node.val <= limit:
-        return False
-    return all_greater(node.left, limit) and all_greater(node.right, limit)
-
-def is_valid_bst(root) -> bool:
-    if root is None:
-        return True
-    if root.left and not all_less(root.left, root.val):
-        return False
-    if root.right and not all_greater(root.right, root.val):
-        return False
-    return is_valid_bst(root.left) and is_valid_bst(root.right)
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
 ```
 
-| Measure | Cost | Why |
-| --- | --- | --- |
-| Time | **O(n²)** | In a chain of n nodes, each node scans the rest of the chain. |
-| Space | **O(h)** | Recursion stack. |
+### Recursion, in short
 
-## 2. Better: an inorder traversal must be strictly increasing
+Every subtree is a small tree itself. So a function can solve a tree by calling **itself** for the left and for the right subtree. That's called **recursion**. It needs a **base case** where it stops: usually an empty tree.
 
-**Idea.** A BST's inorder traversal visits values in sorted order. Flatten the tree with inorder, then check that every value is **greater than** the previous one.
+While a call waits for the answer of another call, the computer keeps it on the **call stack**.
+
+If trees or recursion are new to you, read [Maximum Depth of Binary Tree](/courses/data-structures-and-algorithms/tree-dfs-and-bst/maximum-depth-of-binary-tree) first. It explains both slowly.
+
+### An allowed range
+
+"Bigger than 3 and smaller than 8" describes a **range**: the numbers between 3 and 8. We write it as **(3, 8)**. The two limits themselves don't belong to it.
+
+If there's no limit on one side, we write ∞ ("infinity"): (8, ∞) means everything bigger than 8, and (−∞, 8) means everything smaller than 8.
+
+In the pictures, a semicolon stands between the two limits: (3;8).
+
+## The solution: carry the allowed range down
+
+### The intuition
+
+Go down from the root, and remember what each ancestor demands.
+
+- The root may have **any** value: (−∞, ∞).
+- If you go **left** from a node, all the values there must be smaller than it. So its value becomes the new **upper** limit.
+- If you go **right**, its value becomes the new **lower** limit.
+
+```diagram
+title: The allowed range of every node
+tree: 8, 3, 12, 1, 6, 10 | note: 0=(-∞;∞), 1=(-∞;8), 2=(8;∞), 3=(-∞;3), 4=(3;8), 5=(8;12)
+text: Look at 6. We went left from 8, so it must be less than 8. Then we went right from 3, so it must be more than 3. Together: between 3 and 8.
+```
+
+Now the trap from Example 2 is easy to see:
+
+```diagram
+title: The 9 isn't allowed here
+tree: 8, 3, 12, 1, 9 | on: 4 | path: 0-1, 1-4 | note: 0=(-∞;∞), 1=(-∞;8), 4=(3;8)
+text: The range at this place is (3; 8). 9 is bigger than 3, but not smaller than 8. So the tree isn't a correct BST.
+```
+
+The limit from 8 isn't forgotten, although 8 isn't the direct parent of 9. That's the point of the range.
+
+### The steps
+
+`valid(node, low, high)`:
+
+1. If `node` is null, return true. An empty tree breaks no rule.
+2. If the value isn't between `low` and `high`, return false.
+3. Check the left subtree with the range (`low`, value).
+4. Check the right subtree with the range (value, `high`).
+5. Return true only if both are correct.
+
+Start with the root and the range (−∞, ∞).
+
+### The code
 
 ```code
 --- C++
-void inorder(TreeNode* node, vector<int>& vals) {
-    if (!node) return;
-    inorder(node->left, vals);
-    vals.push_back(node->val);
-    inorder(node->right, vals);
+#include <climits>
+#include <iostream>
+using namespace std;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int x, TreeNode* l = nullptr, TreeNode* r = nullptr)
+        : val(x), left(l), right(r) {}
+};
+
+bool valid(TreeNode* node, long long low, long long high) {
+    if (node == nullptr) return true;                  // nothing breaks a rule
+    if (node->val <= low || node->val >= high) return false;
+    return valid(node->left, low, node->val)           // must be smaller than node
+        && valid(node->right, node->val, high);        // must be bigger than node
 }
 
 bool isValidBST(TreeNode* root) {
-    vector<int> vals;
-    inorder(root, vals);
-    for (int i = 1; i < (int)vals.size(); i++)
-        if (vals[i] <= vals[i - 1]) return false;
-    return true;
+    return valid(root, LLONG_MIN, LLONG_MAX);          // no limits at first
+}
+
+int main() {
+    TreeNode* a = new TreeNode(8,
+        new TreeNode(3, new TreeNode(1), new TreeNode(6)),
+        new TreeNode(12, new TreeNode(10)));
+    TreeNode* b = new TreeNode(8,
+        new TreeNode(3, new TreeNode(1), new TreeNode(9)),
+        new TreeNode(12));
+    cout << boolalpha;                       // print true and false as words
+    cout << isValidBST(a) << "\n";
+    cout << isValidBST(b) << "\n";
+    return 0;
 }
 --- Java
-static void inorder(TreeNode node, List<Integer> vals) {
-    if (node == null) return;
-    inorder(node.left, vals);
-    vals.add(node.val);
-    inorder(node.right, vals);
+class TreeNode {
+    int val;
+    TreeNode left, right;
+    TreeNode(int x) { val = x; }
+    TreeNode(int x, TreeNode l, TreeNode r) { val = x; left = l; right = r; }
 }
 
-static boolean isValidBST(TreeNode root) {
-    List<Integer> vals = new ArrayList<>();
-    inorder(root, vals);
-    for (int i = 1; i < vals.size(); i++)
-        if (vals.get(i) <= vals.get(i - 1)) return false;
-    return true;
+public class Main {
+    static boolean valid(TreeNode node, long low, long high) {
+        if (node == null) return true;                     // nothing breaks a rule
+        if (node.val <= low || node.val >= high) return false;
+        return valid(node.left, low, node.val)             // must be smaller than node
+            && valid(node.right, node.val, high);          // must be bigger than node
+    }
+
+    static boolean isValidBST(TreeNode root) {
+        return valid(root, Long.MIN_VALUE, Long.MAX_VALUE);    // no limits at first
+    }
+
+    public static void main(String[] args) {
+        TreeNode a = new TreeNode(8,
+            new TreeNode(3, new TreeNode(1), new TreeNode(6)),
+            new TreeNode(12, new TreeNode(10), null));
+        TreeNode b = new TreeNode(8,
+            new TreeNode(3, new TreeNode(1), new TreeNode(9)),
+            new TreeNode(12));
+        System.out.println(isValidBST(a));
+        System.out.println(isValidBST(b));
+    }
 }
 --- Python
-def is_valid_bst(root) -> bool:
-    vals = []
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
 
-    def inorder(node):
-        if node is None:
-            return
-        inorder(node.left)
-        vals.append(node.val)
-        inorder(node.right)
 
-    inorder(root)
-    return all(vals[i] < vals[i + 1] for i in range(len(vals) - 1))
+def valid(node, low, high):
+    if node is None:                     # nothing breaks a rule
+        return True
+    if node.val <= low or node.val >= high:
+        return False
+    return (valid(node.left, low, node.val)          # must be smaller than node
+            and valid(node.right, node.val, high))   # must be bigger than node
+
+
+def is_valid_bst(root):
+    return valid(root, float("-inf"), float("inf"))  # no limits at first
+
+
+a = TreeNode(8,
+             TreeNode(3, TreeNode(1), TreeNode(6)),
+             TreeNode(12, TreeNode(10)))
+b = TreeNode(8,
+             TreeNode(3, TreeNode(1), TreeNode(9)),
+             TreeNode(12))
+print(is_valid_bst(a))
+print(is_valid_bst(b))
 ```
 
-| Measure | Cost | Why |
+It prints `true` and `false`. Python writes them as `True` and `False`.
+
+### The code, line by line
+
+| Part of the code | What it does | What breaks without it |
 | --- | --- | --- |
-| Time | **O(n)** | One traversal and one scan. |
-| Space | **O(n)** | The list stores every value. |
+| `return true` for null | an empty subtree is fine | a leaf could never be correct |
+| `val <= low` | too small, or equal | with `<`, equal values would be allowed |
+| `val >= high` | too big, or equal | the 9 in Example 2 wouldn't be noticed |
+| `valid(left, low, val)` | the upper limit becomes this value, the lower one stays | – |
+| `valid(right, val, high)` | the lower limit becomes this value, the upper one stays | if you forget `high`, you forget what the ancestors demand |
+| `&&` | both sides must be correct | one good side would be enough |
 
-## 3. Optimal: pass (low, high) bounds down
+Why `long long` (in Java: `long`)? A node may hold the biggest possible `int`. If `high` were the same number, this node would wrongly be called "too big". The bigger type has room for limits outside of all `int` values. Python can use real infinity.
 
-**Idea.** Each node doesn't only need to compare with its parent; it must stay inside the interval set by **all** its ancestors. Pass a `low` and `high` bound down:
+### Dry run: root = [8, 3, 12, 1, 9]
 
-- the left child gets `(low, node.val)`,
-- the right child gets `(node.val, high)`,
-- the node must satisfy `low < node.val < high`.
+The range of each visited node is written below it.
 
-Use `long` (or nullable bounds) so values equal to `INT_MIN` / `INT_MAX` are not rejected by an artificial sentinel.
+```diagram
+title: The trap is found
+step: 8 may have any value. It's fine. Go left, with the range (−∞, 8).
+tree: 8, 3, 12, 1, 9 | on: 0 | note: 0=(-∞;∞)
+stack calls: 8 | on: 0
+step: 3 is smaller than 8. It's fine. Go left, with the range (−∞, 3).
+tree: 8, 3, 12, 1, 9 | on: 1 | hit: 0 | note: 1=(-∞;8)
+stack calls: 8, 3 | on: 1
+step: 1 is smaller than 3. It's fine. It has no children, so it returns true.
+tree: 8, 3, 12, 1, 9 | on: 3 | hit: 0, 1 | note: 3=(-∞;3)
+stack calls: 8, 3, 1 | on: 2
+step: Back at 3. Go right, with the range (3, 8). But 9 isn't smaller than 8!
+tree: 8, 3, 12, 1, 9 | on: 4 | hit: 0, 1, 3 | note: 4=(3;8)
+stack calls: 8, 3, 9 | on: 2
+text: Return false. The false is passed up to the root. Because of `&&`, the 12 isn't looked at any more.
+```
 
-### Dry run
+Line by line:
 
 ```trace
-title: root = [5, 1, 4, null, null, 3, 6]
+title: root = [8, 3, 12, 1, 9]
 lang: cpp
-frame: valid(5, -INF, INF)
-bool valid(TreeNode* node, long low, long high) {
-    if (!node) return true;
+frame: valid(8)
+bool valid(TreeNode* node, long long low, long long high) {
+    if (node == nullptr) return true;
     if (node->val <= low || node->val >= high) return false;
-    return valid(node->left, low, node->val) &&
-           valid(node->right, node->val, high);
+    return valid(node->left, low, node->val)
+        && valid(node->right, node->val, high);
 }
 ===
-1 | node=5 low=-INF high=INF | Start at the root with no bounds.
-2 | | 5 is not null.
-3 | | 5 is greater than -INF and less than INF.
-4 | call:"valid(1, -INF, 5)" node=1 low=-INF high=5 | The left subtree must be below 5.
-2 | | 1 is not null.
-3 | | -INF < 1 < 5: valid.
-4 | call:"valid(null, -INF, 1)" node=null | 1's left child is null.
-2 | ret | Empty subtree: true.
-5 | call:"valid(null, 1, 5)" node=null | 1's right child is null.
-2 | ret | Empty subtree: true.
-4 | ret | Both children of 1 are valid: return true.
-5 | call:"valid(4, 5, INF)" node=4 low=5 high=INF | The right subtree of 5 must be above 5.
-2 | | 4 is not null.
-3 | | 4 <= 5: it violates the lower bound. Return false.
-3 | ret | Back at the root: the right side returned false.
-4 | | The && short-circuits: the tree is not a valid BST.
+1 | node=8 low=-∞ high=∞ | Start at the root, without limits.
+2 | | It isn't null.
+3 | | 8 is between −∞ and ∞.
+4 | call:"valid(3)" node=3 low=-∞ high=8 | Go left. The upper limit is 8 now.
+2 | | It isn't null.
+3 | | 3 is between −∞ and 8.
+4 | call:"valid(1)" node=1 low=-∞ high=3 | Go left again. The upper limit is 3 now.
+2 | | It isn't null.
+3 | | 1 is between −∞ and 3.
+5 | | Both children are null, so both parts are true. Return true.
+4 | ret left=true | Back at 3: the left side is fine.
+5 | call:"valid(9)" node=9 low=3 high=8 | Go right. The lower limit is 3. The upper limit 8 is still there.
+2 | | It isn't null.
+3 | | 9 ≥ 8: that's not allowed. Return false.
+5 | ret right=false | Back at 3: the right side isn't fine. Return false.
+4 | ret left=false | Back at 8: the left side isn't fine.
+5 | | The right side isn't checked any more. Return false.
 ```
 
-```code
---- C++
-bool valid(TreeNode* node, long low, long high) {
-    if (!node) return true;
-    if (node->val <= low || node->val >= high) return false;
-    return valid(node->left, low, node->val) &&
-           valid(node->right, node->val, high);
-}
+### Dry run of the correct tree: [8, 3, 12, 1, 6, 10]
 
-bool isValidBST(TreeNode* root) {
-    return valid(root, LONG_MIN, LONG_MAX);
-}
---- Java
-static boolean valid(TreeNode node, long low, long high) {
-    if (node == null) return true;
-    if (node.val <= low || node.val >= high) return false;
-    return valid(node.left, low, node.val) &&
-           valid(node.right, node.val, high);
-}
+| Node | Range | Inside? |
+| --- | --- | --- |
+| 8 | (−∞, ∞) | yes |
+| 3 | (−∞, 8) | yes |
+| 1 | (−∞, 3) | yes |
+| 6 | (3, 8) | yes |
+| 12 | (8, ∞) | yes |
+| 10 | (8, 12) | yes |
 
-static boolean isValidBST(TreeNode root) {
-    return valid(root, Long.MIN_VALUE, Long.MAX_VALUE);
-}
---- Python
-def is_valid_bst(root) -> bool:
-    def valid(node, low: float, high: float) -> bool:
-        if node is None:
-            return True
-        if node.val <= low or node.val >= high:
-            return False
-        return valid(node.left, low, node.val) and valid(node.right, node.val, high)
+All the nodes are inside their ranges, so the answer is **true**.
 
-    return valid(root, float("-inf"), float("inf"))
+### Why does it work?
+
+A value must be smaller than **every** ancestor where we went left, and bigger than **every** ancestor where we went right. Each step down makes the range smaller, so `high` is always the smallest of the upper limits, and `low` is the biggest of the lower limits. If a value fits between these two, it fits all the ancestors.
+
+### Time and space
+
+Let n be the number of nodes, and h the height of the tree.
+
+**Time: O(n).** Every node is visited at most once, with two comparisons.
+
+**Space: O(h)** for the waiting calls: O(log n) for a well-filled tree, O(n) for a chain.
+
+## Another way to see it: read the tree in order
+
+Visit a BST like this: first the whole left subtree, then the node, and then the whole right subtree. This is called **inorder**. Then the values come out **sorted**.
+
+```diagram
+title: Reading both trees in order
+array correct tree: 1, 3, 6, 8, 10, 12
+array the trap: 1, 3, 9, 8, 12 | on: 2, 3
+text: In the second one, 8 comes after 9. The values don't rise, so the tree isn't a correct BST.
 ```
 
-## Compare the approaches
+So you can also check this: is each value bigger than the one before it? You only have to remember the last value. It takes O(n) time as well. [Kth Smallest Element in a BST](/courses/data-structures-and-algorithms/tree-dfs-and-bst/kth-smallest-element-in-a-bst) explains this order step by step.
 
-| Approach | Time | Space | When to use it |
-| --- | --- | --- | --- |
-| Check every subtree at every node | O(n²) | O(h) | Follows the definition literally. |
-| Inorder + sorted check | O(n) | O(n) | Simple if extra memory is fine. |
-| **Bounds passed down** | **O(n)** | **O(h)** | The expected answer. |
+## Edge cases
 
-## Important points
+### Equal values
 
-> [!IMPORTANT]
-> The bounds are **strict**: `node->val <= low || node->val >= high` is invalid. Duplicate values are not allowed in a valid BST (LeetCode's definition).
+```diagram
+title: root = [5, 5]
+tree: 5, 5 | on: 1 | note: 1=(-∞;5)
+text: The left child must be **smaller** than 5. 5 isn't. The answer is **false**.
+```
 
-> [!TIP]
-> The inorder approach can be made O(h) space with a single `prev` value during traversal: keep the last visited value and reject if `current <= prev`. That is the same idea as the bounds version, written with an inorder stack.
+### A chain
 
-> [!INTERVIEW]
-> The classic trap is checking only `left.val < node.val && node.val < right.val`. The right-grandchild of 5 in the example (4, then 3) passes the local checks at its parent but violates the root's bound.
+`[1, null, 2, null, 3]` is correct. The ranges are (−∞, ∞), (1, ∞) and (2, ∞).
+
+### The biggest int
+
+`[2147483647]` has only one node, so it's correct. With `INT_MAX` as the first upper limit, the check `val >= high` would wrongly say false.
 
 ## Common mistakes
 
 > [!MISTAKE]
-> Using `int` sentinels `INT_MIN` / `INT_MAX` with `<=` / `>=`. A valid tree containing `INT_MIN` or `INT_MAX` would be rejected. Use `long` bounds (`LONG_MIN` / `LONG_MAX`) or nullable bounds.
+> **Comparing a node only with its children.** In Example 2, every parent and child fit together. But the 9 is on the wrong side of the 8.
 
 > [!MISTAKE]
-> Checking only immediate children. Every value in the left subtree must be smaller than the node, not just the left child.
+> **Forgetting one limit on the way down.** When you go right, the upper limit must stay. Pass `high` on, and not ∞.
 
 > [!MISTAKE]
-> Using a non-strict comparison (`vals[i] < vals[i-1]`), which would accept duplicates. A BST needs strictly increasing inorder values.
+> **Allowing equal values.** Use `<=` and `>=` for "not allowed".
+
+> [!MISTAKE]
+> **Using `int` limits.** Then a node with the biggest or smallest `int` value gives a wrong answer.
+
+## In an interview
+
+### How to recognise it
+
+- A rule must be true for a node and **all of its ancestors**, and not only its parent.
+- So carry the information **down** as a parameter. (In the height problems, the information came **up** as a return value.)
+
+### What to say
+
+1. "It isn't enough to compare a node with its children. All the values in the left subtree must be smaller."
+2. "So I pass down the allowed range. Going left changes the upper limit, going right the lower one."
+3. "I use 64-bit limits, because a node may hold the biggest int."
+4. "Every node is checked once: O(n) time, O(h) space."
+
+### Questions they may ask next
+
+**"Do you know another way?"** Yes: read the tree inorder, and check that the values always rise.
+
+**"What if equal values are allowed on the right side?"** Then change only one comparison: going right, a value may be equal to the lower limit. So use `val < low` instead of `val <= low`.
+
+**"Two nodes of a BST were swapped by mistake. How do you find them?"** Read the tree inorder. The places where the values fall show you the two nodes. That's the problem Recover Binary Search Tree.
+
+### Similar problems
+
+| Problem | What it shares |
+| --- | --- |
+| Kth Smallest Element in a BST | uses the sorted order of a BST |
+| Recover Binary Search Tree | finds the two nodes that break the rule |
+| Search in a Binary Search Tree | uses the rule to find a value quickly |
+| Count Good Nodes in Binary Tree | also carries a limit down from the ancestors |
 
 ## Check yourself
 
 ```quiz
-Is [2, 2, 2] a valid BST under the strict definition?
-- Yes, duplicates are allowed
-+ No, the right child must be strictly greater than the node
-- Only if the duplicates are on the left
-- It depends on the traversal
-> Both the left child 2 is not strictly smaller than 2 and the right child 2 is not strictly greater. So it is invalid.
+You go left from 20, and then right from 7. What is the allowed range?
+- (20, 7)
++ (7, 20)
+- (7, ∞)
+> Left of 20 means smaller than 20. Right of 7 means bigger than 7.
 ```
 
 ```quiz
-Why does the bounds solution pass low and high values down instead of checking only the parent?
-+ Because a node must satisfy all ancestor constraints, not just its own parent
-- Because recursion cannot compare parent and child
-- Because low and high store the subtree size
-- To make the code iterative
-> A node deep in a subtree can be locally correct against its parent yet still be on the wrong side of an ancestor. The bounds carry every ancestor's constraint.
+Is [10, 5, 15, null, null, 6, 20] a correct BST?
+- Yes
++ No
+> 6 is in the right subtree of 10, but it's smaller than 10. Its range is (10, 15).
+```
+
+```quiz
+When you go to the right child, which limit changes?
++ The lower one
+- The upper one
+- Both
+> All the values on the right must be bigger than this node.
+```
+
+```quiz
+What does the function return for an empty subtree?
++ true
+- false
+- The range
+> An empty tree breaks no rule.
+```
+
+```quiz
+In which order do the values come out, if you read a correct BST inorder?
+- From big to small
++ From small to big
+- Level by level
+> Left first (all smaller), then the node, then right (all bigger).
 ```

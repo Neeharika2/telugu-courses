@@ -6,6 +6,7 @@ import { AlertTriangle, Info, Lightbulb, Sparkles, Star, Target } from "lucide-r
 import { headingId } from "@/lib/notes-toc";
 import { BoxesViz } from "@/components/notes/boxes-viz";
 import { CodeBlock, CodeTabs } from "@/components/notes/code-block";
+import { DiagramViz } from "@/components/notes/diagram-viz";
 import { FlowViz } from "@/components/notes/flow-viz";
 import { LoopViz } from "@/components/notes/loop-viz";
 import { QuizBlock } from "@/components/notes/quiz-block";
@@ -93,6 +94,8 @@ function renderFence(lang: string, code: string) {
       return <QuizBlock source={code} />;
     case "boxes":
       return <BoxesViz source={code} />;
+    case "diagram":
+      return <DiagramViz source={code} />;
     case "code":
       return <CodeTabs source={code} />;
     default:
@@ -197,7 +200,7 @@ const components: Components = {
 
 /**
  * Renders notes written in Markdown, with extra blocks for visuals
- * (```trace, ```flow, ```loop, ```boxes, ```quiz, ```code tabs) and callouts.
+ * (```trace, ```flow, ```loop, ```boxes, ```diagram, ```quiz, ```code tabs) and callouts.
  * Raw HTML in the notes is not rendered (react-markdown escapes it), so notes
  * can't inject scripts.
  */

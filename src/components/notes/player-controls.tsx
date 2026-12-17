@@ -26,7 +26,7 @@ export function PlayerControls({
   dark?: boolean;
 }) {
   const button = cn(
-    "grid size-8 place-items-center rounded-lg transition disabled:opacity-30",
+    "grid size-8 shrink-0 place-items-center rounded-lg transition disabled:opacity-30",
     dark ? "text-white/70 hover:bg-white/10 hover:text-white" : "text-ink-soft hover:bg-paper-deep hover:text-ink",
   );
   return (
@@ -38,7 +38,7 @@ export function PlayerControls({
         type="button"
         onClick={onToggle}
         className={cn(
-          "grid size-9 place-items-center rounded-full transition",
+          "grid size-9 shrink-0 place-items-center rounded-full transition",
           dark ? "bg-white text-night hover:bg-white/90" : "bg-brand text-white hover:bg-brand-dark",
         )}
         aria-label={playing ? "Pause" : atEnd ? "Replay" : "Play"}
@@ -54,7 +54,8 @@ export function PlayerControls({
       <button type="button" onClick={onNext} disabled={index >= total - 1} className={button} aria-label="Next step">
         <ChevronRight className="size-4" />
       </button>
-      <div className="ml-2 flex flex-1 items-center gap-1" aria-hidden>
+      {/* With many steps the dots join up to one bar, or they would push out the buttons on phones. */}
+      <div className={cn("ml-2 flex min-w-0 flex-1 items-center", total > 24 ? "gap-0 sm:gap-px" : "gap-1")} aria-hidden>
         {Array.from({ length: total }, (_, i) => (
           <button
             key={i}
@@ -62,7 +63,8 @@ export function PlayerControls({
             tabIndex={-1}
             onClick={() => onSeek(i)}
             className={cn(
-              "h-1.5 flex-1 rounded-full transition-colors duration-300",
+              "h-1.5 min-w-0 flex-1 transition-colors duration-300",
+              total > 24 ? "first:rounded-l-full last:rounded-r-full" : "rounded-full",
               i <= index
                 ? dark ? "bg-marigold" : "bg-brand"
                 : dark ? "bg-white/15" : "bg-line",

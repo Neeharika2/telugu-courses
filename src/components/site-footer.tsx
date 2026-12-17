@@ -11,10 +11,8 @@ const columns = [
     ],
   },
   {
-    title: "About",
+    title: "Help",
     links: [
-      { href: "/#how", label: "How it works" },
-      { href: "/#faq", label: "FAQ" },
       { href: "/contact", label: "Contact" },
     ],
   },
