@@ -39,6 +39,11 @@ import { inlineText } from "./highlight";
  *                        follow each other, and stacks and vars after them, stand
  *                        side by side. Options: path: 0-2, 2-5 colours the edges,
  *                        note: 1=depth 1, 2=depth 2 writes text under a node.
+ *   graph name: A 0 0, B 1 0, C 0.5 1 | edges: 0-1, 1>2, 0-2=5
+ *                        a graph: every node is a label, a column and a row (halves
+ *                        are fine). edges: 0-1 is a line, 1>2 an arrow, =5 writes a
+ *                        weight on it. Takes the same options as a tree, and things
+ *                        stand beside it in the same way.
  *   list name: null <- [1] .. [2] -> [3] -> null
  *                        linked-list nodes, drawn as value | next, with arrows.
  *                        Arrows: -> and <- ; => and <= were just changed;
@@ -59,10 +64,11 @@ import { inlineText } from "./highlight";
 type Tone = "on" | "hit" | "off";
 type Jump = { from: number; to: number; hot: boolean; dashed: boolean };
 type Rect = { from: number; to: number; height: number };
+type Edge = { from: number; to: number; directed: boolean; weight: string };
 type Row =
   | { kind: "step" | "arrow" | "text"; text: string }
   | {
-      kind: "array" | "set" | "map" | "buckets" | "vars" | "stack" | "queue" | "bars" | "tree";
+      kind: "array" | "set" | "map" | "buckets" | "vars" | "stack" | "queue" | "bars" | "tree" | "graph";
       name: string;
       items: string[];
       tones: Map<number, Tone>;
@@ -70,6 +76,7 @@ type Row =
       under: string[] | null;
       rects: Rect[];
       path: string[];
+      edges: Edge[];
       notes: Map<number, string>;
     }
   | {
@@ -89,7 +96,7 @@ export function parseDiagram(source: string) {
   let title = "";
   const rows: Row[] = [];
   for (const line of source.replace(/\r/g, "").split("\n")) {
-    const m = line.match(/^\s*(title|step|arrow|text|array|set|map|buckets|vars|stack|queue|bars|tree|list)\b\s*([^:]*):\s*(.*)$/);
+    const m = line.match(/^\s*(title|step|arrow|text|array|set|map|buckets|vars|stack|queue|bars|tree|graph|list)\b\s*([^:]*):\s*(.*)$/);
     if (!m) continue;
     const [, kind, name, rest] = m;
     if (kind === "title") title = rest.trim();
@@ -103,9 +110,10 @@ export function parseDiagram(source: string) {
       const jumps: Jump[] = [];
       const rects: Rect[] = [];
       let path: string[] = [];
+      const edges: Edge[] = [];
       const notes = new Map<number, string>();
       for (const option of options) {
-        const o = option.match(/^\s*(at|on|hit|off|under|jump|random|rect|path|note):\s*(.*?)\s*$/);
+        const o = option.match(/^\s*(at|on|hit|off|under|jump|random|rect|path|edges|note):\s*(.*?)\s*$/);
         if (!o) continue;
         if (o[1] === "at") {
           for (const pair of o[2].split(/\s+/)) {
@@ -114,6 +122,12 @@ export function parseDiagram(source: string) {
           }
         } else if (o[1] === "under") under = list(o[2]);
         else if (o[1] === "path") path = list(o[2]);
+        else if (o[1] === "edges") {
+          for (const edge of list(o[2])) {
+            const [, from, sign, to, weight] = edge.match(/^(\d+)\s*([->])\s*(\d+)(?:=(.*))?$/) ?? [];
+            if (sign) edges.push({ from: Number(from), to: Number(to), directed: sign === ">", weight: weight ?? "" });
+          }
+        }
         else if (o[1] === "note") {
           for (const note of list(o[2])) {
             const [index, ...text] = note.split("=");
@@ -138,7 +152,7 @@ export function parseDiagram(source: string) {
         continue;
       }
       rows.push({
-        kind: kind as "array" | "set" | "map" | "buckets" | "vars" | "stack" | "queue" | "bars" | "tree",
+        kind: kind as "array" | "set" | "map" | "buckets" | "vars" | "stack" | "queue" | "bars" | "tree" | "graph",
         name: name.trim(),
         items: list(values),
         tones,
@@ -146,6 +160,7 @@ export function parseDiagram(source: string) {
         under,
         rects,
         path,
+        edges,
         notes,
       });
     }
@@ -585,6 +600,96 @@ function Tree({ row }: { row: StackRow }) {
   );
 }
 
+/** A graph: the note says where every node stands, so loops and crossings stay readable. */
+function Graph({ row }: { row: StackRow }) {
+  const { name, items, tones, pointers, path, edges, notes } = row;
+  const spots = items.map((item) => {
+    const words = item.split(/\s+/);
+    const [column, line] = words.slice(-2).map(Number);
+    const text = words.slice(0, -2).join(" ");
+    return { text, half: Math.max(16, text.length * 4 + 7), x: column * 68, y: 30 + line * 60 };
+  });
+  // Wide names need more room on the left.
+  const left = Math.max(32, ...spots.map((spot) => spot.half + 2 - spot.x));
+  for (const spot of spots) spot.x += left;
+  const boxWidth = Math.max(0, ...spots.map((spot) => spot.x + spot.half)) + 16;
+  const boxHeight = Math.max(0, ...spots.map((spot, index) => spot.y + (notes.has(index) ? 34 : 20)));
+  const label = edges
+    .map(({ from, to, directed, weight }) =>
+      `${spots[from]?.text} ${directed ? "points to" : "is connected with"} ${spots[to]?.text}${weight ? ` (${weight})` : ""}`,
+    )
+    .join(", ");
+  return (
+    <div className="flex min-w-0 max-w-full flex-col gap-1">
+      {name ? <span className="nv-varname">{name}</span> : null}
+      <svg
+        role="img"
+        aria-label={`Graph with the nodes ${spots.map((spot) => spot.text).join(", ")}${label ? `: ${label}` : ", without edges"}`}
+        viewBox={`0 0 ${boxWidth} ${boxHeight}`}
+        width={boxWidth}
+        className="nv-dg-tree h-auto max-w-full"
+      >
+        {edges.map(({ from, to, directed, weight }, index) => {
+          const [a, b] = [spots[from], spots[to]];
+          if (!a || !b) return null;
+          const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+          const [dx, dy] = [(b.x - a.x) / length, (b.y - a.y) / length];
+          const hot = [`${from}-${to}`, `${from}>${to}`, ...(directed ? [] : [`${to}-${from}`])].some((edge) => path.includes(edge));
+          const tone = hot ? "nv-dg-edge-hot" : undefined;
+          // An arrow ends at the border of its node, not in the middle.
+          const reach = b.half > 16 ? Math.min(b.half / Math.abs(dx || 1e-9), 16 / Math.abs(dy || 1e-9)) : 16;
+          const tip = { x: b.x - dx * (reach + 2), y: b.y - dy * (reach + 2) };
+          const end = directed ? tip : b;
+          return (
+            <g key={index}>
+              <line x1={a.x} y1={a.y} x2={end.x} y2={end.y} className={tone} />
+              {directed
+                ? [1, -1].map((side) => (
+                    <line
+                      key={side}
+                      x1={tip.x}
+                      y1={tip.y}
+                      x2={tip.x - dx * 8 + dy * 5 * side}
+                      y2={tip.y - dy * 8 - dx * 5 * side}
+                      className={tone}
+                    />
+                  ))
+                : null}
+              {weight ? (
+                <text x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 + 4} className="nv-dg-tree-note">
+                  {weight}
+                </text>
+              ) : null}
+            </g>
+          );
+        })}
+        {spots.map(({ text, half, x, y }, index) => {
+          const here = pointers.filter((p) => p.index === index).map((p) => p.name).join(", ");
+          const tone = tones.get(index);
+          return (
+            <g key={index} className={tone ? `nv-dg-tree-${tone}` : undefined}>
+              <rect x={x - half} y={y - 16} width={half * 2} height={32} rx={16} />
+              <text x={x} y={y + 4.5}>
+                {text}
+              </text>
+              {here ? (
+                <text x={x} y={y - 19} className="nv-dg-tree-ptr">
+                  {here} ↓
+                </text>
+              ) : null}
+              {notes.has(index) ? (
+                <text x={x} y={y + 28} className="nv-dg-tree-note">
+                  {notes.get(index)}
+                </text>
+              ) : null}
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
 /** A line of values: they leave on the left and join on the right. */
 function Queue({ row }: { row: StackRow }) {
   const { name, items, tones } = row;
@@ -614,13 +719,14 @@ function Stacks({ rows }: { rows: StackRow[] }) {
       className={cn(
         "flex flex-wrap gap-x-5 gap-y-4",
         // Trees hang from the top, everything else stands on the floor.
-        rows.every((row) => row.kind === "tree") ? "items-start" : "items-end",
+        rows.every((row) => row.kind === "tree" || row.kind === "graph") ? "items-start" : "items-end",
       )}
     >
       {rows.map((row, pile) => {
         if (row.kind === "vars") return <RowView key={pile} row={row} />;
         if (row.kind === "bars") return <Bars key={pile} row={row} />;
         if (row.kind === "tree") return <Tree key={pile} row={row} />;
+        if (row.kind === "graph") return <Graph key={pile} row={row} />;
         if (row.kind === "queue") return <Queue key={pile} row={row} />;
         const { name, items, tones } = row;
         return (
@@ -655,10 +761,10 @@ export function DiagramViz({ source }: { source: string }) {
     // it, and so does a second tree.
     if (
       Array.isArray(last) &&
-      (row.kind === "stack" || row.kind === "queue" || row.kind === "vars" || (row.kind === "tree" && last[0].kind === "tree"))
+      (row.kind === "stack" || row.kind === "queue" || row.kind === "vars" || ((row.kind === "tree" || row.kind === "graph") && last[0].kind === row.kind))
     ) {
       last.push(row);
-    } else groups.push(row.kind === "stack" || row.kind === "queue" || row.kind === "bars" || row.kind === "tree" ? [row] : row);
+    } else groups.push(row.kind === "stack" || row.kind === "queue" || row.kind === "bars" || row.kind === "tree" || row.kind === "graph" ? [row] : row);
   }
   return (
     <figure className="nv-card not-prose">

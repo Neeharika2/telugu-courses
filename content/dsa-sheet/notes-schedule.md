@@ -75,7 +75,23 @@ Each approach has: idea, why it works, full runnable program in C++, Java and Py
 - [x] 220 Subsets & Subsets II (2026-12-17)
 - [x] 221 Permutations (2026-12-17)
 - [x] 222 Permutations II (2026-12-17)
-- [ ] 223+ Combination Sum and the rest of Backtracking, then the patterns after it
+- [x] 223 Combination Sum & Combination Sum II (2026-12-17)
+- [x] 224 Generate Parentheses (2026-12-17)
+- [x] 225 Letter Combinations of a Phone Number (2026-12-17)
+- [x] 226 Palindrome Partitioning (2026-12-17)
+- [x] 227 Word Search (2026-12-17)
+- [x] 228 N-Queens (2026-12-17)
+- [x] 229 Sudoku Solver (2026-12-17)
+- [x] 230 Flood Fill (2026-12-17)
+- [x] 231 Find if Path Exists in Graph (2026-12-17)
+- [x] 232 Number of Islands (2026-12-17)
+- [x] 233 Max Area of Island (2026-12-17)
+- [x] 234 Rotting Oranges (2026-12-17)
+- [x] 235 Clone Graph (2026-12-17)
+- [x] 236 Pacific Atlantic Water Flow (2026-12-17)
+- [x] 237 01 Matrix (2026-12-17)
+- [x] 238 Is Graph Bipartite? (2026-12-17)
+- [ ] 239+ rest of Graphs (DFS and BFS), then the patterns after it
 
 ## Done (first version)
 
@@ -121,6 +137,6 @@ Each approach has: idea, why it works, full runnable program in C++, Java and Py
 
 ## Later (not planned yet)
 
-Notes are complete through question 222, Permutations II. Tries is finished. Backtracking goes on at 223 with Combination Sum. Single Number already has a note in Bit manipulation.
+Notes are complete through question 237, 01 Matrix. Backtracking is finished. Graphs (DFS and BFS) goes on at 238 with Is Graph Bipartite?. Single Number already has a note in Bit manipulation.
 
 The last 3 Binary search notes, Aggressive Cows, Allocate Minimum Pages and Median of Two Sorted Arrays, were written on 2026-12-16.
