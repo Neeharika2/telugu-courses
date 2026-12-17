@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function ProblemReference({ params }: PageProps<"/courses/[slug]/[topic]/[problem]/notes">) {
   const { slug, topic, problem } = await params;
   const user = await getCurrentUser();
-  const course = await getSheetCourse(slug, user?.role === "admin");
+  const course = await getSheetCourse(slug, user);
   if (!course) notFound();
   const page = await getProblemPage(topic, problem);
   if (!page) notFound();

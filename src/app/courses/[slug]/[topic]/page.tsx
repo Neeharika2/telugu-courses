@@ -9,7 +9,6 @@ import { SheetVideo } from "@/components/sheet/sheet-video";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentUser } from "@/lib/auth";
-import { SHEET_COURSE_SLUG } from "@/lib/sheet-paths";
 import { getSheetCourse, getSheetProgress, getTopicPage, SHEET_HOME, sheetItemHref } from "@/lib/sheet";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps<"/courses/[slug]/[topic]">): Promise<Metadata> {
   const { slug, topic } = await params;
-  const page = slug === SHEET_COURSE_SLUG ? await getTopicPage(topic) : null;
+  const page = (await getSheetCourse(slug, await getCurrentUser())) ? await getTopicPage(topic) : null;
   if (!page) return { title: "Not found" };
   return { title: `${page.topic.title} · DSA`, description: page.topic.summary };
 }
@@ -25,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/courses/[slug]/[t
 export default async function TopicNotesPage({ params, searchParams }: PageProps<"/courses/[slug]/[topic]">) {
   const [{ slug, topic: topicSlug }, { tab }] = await Promise.all([params, searchParams]);
   const user = await getCurrentUser();
-  const course = await getSheetCourse(slug, user?.role === "admin");
+  const course = await getSheetCourse(slug, user);
   if (!course) notFound();
   const page = await getTopicPage(topicSlug);
   if (!page) notFound();

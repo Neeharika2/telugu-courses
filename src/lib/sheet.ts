@@ -1,4 +1,6 @@
 import "server-only";
+import { isFreeCourse } from "./config";
+import type { User } from "./db/types";
 import { db } from "./db";
 import { SHEET_COURSE_SLUG, sheetItemHref, topicNumber } from "./sheet-paths";
 
@@ -267,13 +269,16 @@ export async function sheetVideoKey(id: string): Promise<string | null> {
 
 /**
  * The course that hosts the sheet, when `slug` is that course and the viewer
- * may see it (published, or an admin). Otherwise null: the notes pages 404.
+ * may see it. Paid sheets require enrollment. Admins may also preview drafts.
  */
-export async function getSheetCourse(slug: string, isAdmin: boolean) {
+export async function getSheetCourse(slug: string, user: Pick<User, "id" | "role"> | null) {
   if (slug !== SHEET_COURSE_SLUG) return null;
-  const rows = await db()<{ id: string; title: string; status: string }[]>`
-    select id, title, status from courses where slug = ${slug}`;
-  const course = rows[0];
-  if (!course || (course.status !== "published" && !isAdmin)) return null;
+  const [course] = await db()<{ id: string; title: string; status: string; priceInr: number; enrolled: boolean }[]>`
+    select c.id, c.title, c.status, c.price_inr,
+      exists (select 1 from enrollments e where e.course_id = c.id and e.user_id = ${user?.id ?? null}) as enrolled
+    from courses c where c.slug = ${slug}`;
+  if (!course) return null;
+  if (user?.role === "admin") return course;
+  if (course.status !== "published" || (!isFreeCourse(course.priceInr) && !course.enrolled)) return null;
   return course;
 }

@@ -1,11 +1,11 @@
 import { getCurrentUser } from "@/lib/auth";
-import { sheetVideoKey } from "@/lib/sheet";
+import { getSheetCourse, SHEET_COURSE_SLUG, sheetVideoKey } from "@/lib/sheet";
 import { presignPlayback, storageConfigured } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Plays a DSA sheet video (topic or problem) for any signed-in learner, by
+ * Plays a DSA sheet video (topic or problem) for an authorized learner, by
  * redirecting to a short-lived signed R2 URL.
  */
 export async function GET(
@@ -16,6 +16,7 @@ export async function GET(
   const user = await getCurrentUser();
   if (!user) return new Response("Sign in to watch", { status: 401 });
 
+  if (!(await getSheetCourse(SHEET_COURSE_SLUG, user))) return new Response("Not found", { status: 404 });
   const key = await sheetVideoKey(itemId);
   if (!key) return new Response("Not found", { status: 404 });
   if (!storageConfigured()) {

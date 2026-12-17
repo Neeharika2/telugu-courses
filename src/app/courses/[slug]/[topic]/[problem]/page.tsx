@@ -10,7 +10,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getCurrentUser } from "@/lib/auth";
 import { getRewards } from "@/lib/rewards";
-import { SHEET_COURSE_SLUG, topicNumber } from "@/lib/sheet-paths";
+import { topicNumber } from "@/lib/sheet-paths";
 import { getProblemPage, getSheetCourse, getSheetProgress, SHEET_HOME, sheetItemHref } from "@/lib/sheet";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/courses/[slug]/[topic]/[problem]">): Promise<Metadata> {
   const { slug, topic, problem } = await params;
-  const page = slug === SHEET_COURSE_SLUG ? await getProblemPage(topic, problem) : null;
+  const page = (await getSheetCourse(slug, await getCurrentUser())) ? await getProblemPage(topic, problem) : null;
   if (!page) return { title: "Not found" };
   return {
     title: `${page.problem.title} · DSA`,
@@ -33,7 +33,7 @@ export default async function ProblemPracticePage({
 }: PageProps<"/courses/[slug]/[topic]/[problem]">) {
   const [{ slug, topic: topicSlug, problem: problemSlug }, { tab }] = await Promise.all([params, searchParams]);
   const user = await getCurrentUser();
-  const course = await getSheetCourse(slug, user?.role === "admin");
+  const course = await getSheetCourse(slug, user);
   if (!course) notFound();
   const page = await getProblemPage(topicSlug, problemSlug);
   if (!page) notFound();

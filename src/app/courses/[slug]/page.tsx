@@ -28,7 +28,7 @@ import { Progress } from "@/components/ui/progress";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { enrollAction } from "@/lib/actions/enrollment";
 import { getCurrentUser } from "@/lib/auth";
-import { priceLabel } from "@/lib/config";
+import { isFreeCourse, priceLabel } from "@/lib/config";
 import {
   getCourseBySlug,
   getUserCourseProgress,
@@ -81,9 +81,11 @@ export default async function CourseDetailPage({
   const progress =
     user && enrolled ? await getUserCourseProgress(user.id, course.id) : null;
   const price = priceLabel(course.priceInr);
+  const free = isFreeCourse(course.priceInr);
+  const canJoin = free && course.status === "published";
 
   // The DSA course shows the DSA sheet as its curriculum, above its video lessons.
-  const sheet = course.slug === SHEET_COURSE_SLUG ? await getSheet() : [];
+  const sheet = course.slug === SHEET_COURSE_SLUG && (free || enrolled || isAdmin) ? await getSheet() : [];
   const hasSheet = sheet.length > 0;
   const [sheetProgress, rewards] = await Promise.all([
     hasSheet && user ? getSheetProgress(user.id) : Promise.resolve<SheetProgressMap>({}),
@@ -141,7 +143,7 @@ export default async function CourseDetailPage({
           <SheetBoard steps={sheet} initialProgress={sheetProgress} signedIn={Boolean(user)} initialStreak={rewards?.streak ?? null} />
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <a href="#rewards" className="text-sm font-semibold text-brand">Streaks and badges ↓</a>
-            {!enrolled && <form action={enrollAction}><input type="hidden" name="courseId" value={course.id}/><SubmitButton pendingLabel="Enrolling…">Enroll for free</SubmitButton></form>}
+            {!enrolled && canJoin && <form action={enrollAction}><input type="hidden" name="courseId" value={course.id}/><SubmitButton pendingLabel="Enrolling…">Enroll for free</SubmitButton></form>}
           </div>
           <RewardsPanel rewards={rewards} signedIn={Boolean(user)} signInHref={`/login?next=${encodeURIComponent(`/courses/${course.slug}#rewards`)}`} />
         </div>}
@@ -249,6 +251,15 @@ export default async function CourseDetailPage({
                       >
                         Go to dashboard
                       </Link>
+                    </div>
+                  ) : !canJoin ? (
+                    <div className="mt-5 text-sm text-ink-soft">
+                      <p>Enrollment is currently unavailable.</p>
+                      {firstPreview && (
+                        <Link href={`/learn/${course.slug}/${firstPreview.id}`} className="mt-3 block font-semibold text-brand">
+                          Watch a free preview
+                        </Link>
+                      )}
                     </div>
                   ) : (
                     <form action={enrollAction} className="mt-5">

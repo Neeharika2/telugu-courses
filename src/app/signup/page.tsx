@@ -115,7 +115,7 @@ export default async function SignupPage({
 
       <AuthAside
         title="Start learning in ten minutes."
-        points={["Free to join, every course", "Video lessons with notes", "Pick up where you left off"]}
+        points={["Free learner account", "Video lessons with notes", "Pick up where you left off"]}
       />
     </div>
   );

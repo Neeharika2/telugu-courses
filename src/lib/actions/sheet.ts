@@ -6,7 +6,7 @@ import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { db, newId, transaction } from "@/lib/db";
 import { enrollInSheetCourse } from "@/lib/enroll";
 import { recordStudyDay, syncRewards } from "@/lib/rewards";
-import { sheetItemKind } from "@/lib/sheet";
+import { getSheetCourse, SHEET_COURSE_SLUG, sheetItemKind } from "@/lib/sheet";
 import { deleteObject } from "@/lib/storage";
 import { slugify } from "@/lib/utils";
 import { SHEET_HOME } from "@/lib/sheet-paths";
@@ -48,6 +48,10 @@ export async function setSheetProgressAction(input: {
 }) {
   const user = await getCurrentUser();
   if (!user) return { ok: false as const, reason: "signin" as const };
+
+  if (!(await getSheetCourse(SHEET_COURSE_SLUG, user))) {
+    return { ok: false as const, reason: "missing" as const };
+  }
 
   const done = typeof input.done === "boolean" ? input.done : null;
   const revise = typeof input.revise === "boolean" ? input.revise : null;

@@ -3,7 +3,8 @@ import { SheetBoard } from "@/components/sheet/sheet-board";
 import { getCurrentUser } from "@/lib/auth";
 import { getSheet, getSheetProgress, SHEET_COURSE_SLUG } from "@/lib/sheet";
 import { getRewards } from "@/lib/rewards";
-import { listCourses } from "@/lib/data";
+import { BILLING_ENABLED, isFreeCourse } from "@/lib/config";
+import { isEnrolled, listCourses } from "@/lib/data";
 import { CourseCard } from "@/components/course-card";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic";
 const faqs = [
   {
     q: "Are the courses really free?",
-    a: "Yes. Right now every course is free to join and watch. If paid courses are added later, anything you have already joined stays available to you.",
+    a: BILLING_ENABLED ? "Check each course page for pricing and enrollment availability." : "Yes. Right now every course is free to join and watch. If paid courses are added later, anything you have already joined stays available to you.",
   },
   {
     q: "What language are the lessons in?",
@@ -35,7 +36,8 @@ const faqs = [
 
 export default async function HomePage() {
   const [courses, user] = await Promise.all([listCourses(), getCurrentUser()]);
-  const hasDSA = courses.some((c) => c.slug === SHEET_COURSE_SLUG);
+  const dsa = courses.find((c) => c.slug === SHEET_COURSE_SLUG);
+  const hasDSA = dsa && (isFreeCourse(dsa.priceInr) || user?.role === "admin" || (user && await isEnrolled(user.id, dsa.id)));
   const [steps, progress, rewards] = await Promise.all([
     hasDSA ? getSheet() : [],
     hasDSA && user ? getSheetProgress(user.id) : {},

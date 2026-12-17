@@ -41,7 +41,7 @@ export default async function LoginPage({
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       <AuthAside
         title="Small lessons. Clear notes. Your language."
-        points={["Free to join, every course", "Progress saved across devices", "Learn in Telugu, work in English"]}
+        points={["Free learner account", "Progress saved across devices", "Learn in Telugu, work in English"]}
       />
 
       <main className="flex flex-col px-6 py-8 sm:px-10">

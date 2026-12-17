@@ -9,6 +9,7 @@ import { NotesMarkdown } from "@/components/learn/notes-markdown";
 import { LessonPlayer } from "@/components/lesson-player";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { enrollAction } from "@/lib/actions/enrollment";
+import { isFreeCourse } from "@/lib/config";
 import { getCurrentUser } from "@/lib/auth";
 import {
   getCourseBySlug,
@@ -166,7 +167,11 @@ export default async function LessonPage({
           </p>
         </LessonPlayer>
 
-        {!fullAccess ? (
+        {!fullAccess && !isFreeCourse(course.priceInr) ? (
+          <p className="mx-4 mt-6 text-sm text-ink-soft">
+            This is a free preview. Enrollment is currently unavailable.
+          </p>
+        ) : !fullAccess ? (
           <div className="mx-4 mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brand/20 bg-brand-soft/50 p-5 sm:mx-0">
             <div>
               <p className="font-medium">You&apos;re watching a free preview.</p>

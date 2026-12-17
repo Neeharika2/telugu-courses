@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { CourseCard } from "@/components/course-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { BILLING_ENABLED } from "@/lib/config";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { listCategories, listCourses } from "@/lib/data";
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Courses",
   description:
-    "Browse video courses taught in Telugu. Free to enroll.",
+    "Browse video courses taught in Telugu.",
 };
 
 export default async function CoursesPage({
@@ -42,7 +43,7 @@ export default async function CoursesPage({
                   What will you learn next?
                 </h1>
                 <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-soft">
-                  Every course is free to join while we&apos;re in beta. Read the
+                  {!BILLING_ENABLED && "Every course is free to join while we’re in beta. "}Read the
                   curriculum, watch a preview, and start today.
                 </p>
               </div>
@@ -107,7 +108,7 @@ export default async function CoursesPage({
                 </>
               ) : null}
             </p>
-            <Badge variant="amber">Free to join</Badge>
+            {!BILLING_ENABLED && <Badge variant="amber">Free to join</Badge>}
           </div>
 
           {courses.length === 0 ? (

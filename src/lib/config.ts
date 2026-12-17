@@ -4,8 +4,12 @@
  */
 export const BILLING_ENABLED = process.env.BILLING_ENABLED === "true";
 
+export function isFreeCourse(priceInr: number) {
+  return !BILLING_ENABLED || priceInr === 0;
+}
+
 export function priceLabel(priceInr: number) {
-  if (!BILLING_ENABLED || priceInr <= 0) return "Free";
+  if (isFreeCourse(priceInr)) return "Free";
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
