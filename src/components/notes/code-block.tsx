@@ -1,9 +1,24 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { OpenExample } from "@/components/practice/example";
+import { useContext, useState, useSyncExternalStore } from "react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { highlight } from "./highlight";
+
+function TryCode({ lang, code }: { lang: string; code: string }) {
+  const open = useContext(OpenExample);
+  if (!open || (lang !== "cpp" && lang !== "python" && lang !== "java")) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => open({ language: lang, code })}
+      className="ml-auto rounded px-2 py-1 text-xs font-semibold text-white hover:bg-white/10"
+    >
+      Open in editor
+    </button>
+  );
+}
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -38,9 +53,8 @@ export function CodeBlock({ code, lang }: { code: string; lang: string }) {
   return (
     <div className="nv-codebox not-prose">
       <div className="nv-codebar">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-white/45">
-          {lang || "text"}
-        </span>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-white/45">{lang || "text"}</span>
+        <TryCode lang={lang} code={code} />
         <CopyButton text={code} />
       </div>
       <CodeBody code={code} lang={lang} />
@@ -106,8 +120,7 @@ export function CodeTabs({ source }: { source: string }) {
   );
   const [picked, setPicked] = useState<string | null>(null);
   const active =
-    [saved, picked].find((label) => label && tabs.some((tab) => tab.label === label)) ??
-    tabs[0]?.label;
+    [saved, picked].find((label) => label && tabs.some((tab) => tab.label === label)) ?? tabs[0]?.label;
 
   if (tabs.length === 0) return null;
   const current = tabs.find((tab) => tab.label === active) ?? tabs[0];
@@ -138,6 +151,7 @@ export function CodeTabs({ source }: { source: string }) {
             </button>
           ))}
         </div>
+        <TryCode lang={current.lang} code={current.code} />
         <CopyButton text={current.code} />
       </div>
       <CodeBody code={current.code} lang={current.lang} />

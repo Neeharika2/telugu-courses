@@ -43,10 +43,9 @@ export function ProblemActions({
         return;
       }
       setStreak(result.streak);
-      if (result.earned.length > 0) {
-        setUnlocked(result.earned);
-        router.refresh();
-      }
+      if (result.earned.length > 0) setUnlocked(result.earned);
+      // Keep server-rendered progress/rewards in step with the tick.
+      if (patch.done !== undefined || result.earned.length > 0) router.refresh();
     });
   };
 

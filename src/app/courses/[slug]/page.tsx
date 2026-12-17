@@ -136,6 +136,16 @@ export default async function CourseDetailPage({
       <SiteHeader />
 
       <main>
+        {hasSheet && <div className="container-page pt-5 sm:pt-7">
+          {course.status !== "published" && <p className="mb-3 text-danger">Admin preview · {course.status}</p>}
+          <SheetBoard steps={sheet} initialProgress={sheetProgress} signedIn={Boolean(user)} initialStreak={rewards?.streak ?? null} />
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <a href="#rewards" className="text-sm font-semibold text-brand">Streaks and badges ↓</a>
+            {!enrolled && <form action={enrollAction}><input type="hidden" name="courseId" value={course.id}/><SubmitButton pendingLabel="Enrolling…">Enroll for free</SubmitButton></form>}
+          </div>
+          <RewardsPanel rewards={rewards} signedIn={Boolean(user)} signInHref={`/login?next=${encodeURIComponent(`/courses/${course.slug}#rewards`)}`} />
+        </div>}
+        <CourseInfo collapsible={hasSheet}>
         {/* Banner */}
         <section className="bg-night text-white">
           <div className="container-page grid grid-cols-1 gap-10 pb-14 pt-10 lg:grid-cols-[1fr_380px] lg:pb-20 lg:pt-12">
@@ -312,37 +322,6 @@ export default async function CourseDetailPage({
               </section>
             ) : null}
 
-            {hasSheet ? (
-              <RewardsPanel
-                rewards={rewards}
-                signedIn={Boolean(user)}
-                signInHref={`/login?next=${encodeURIComponent(`/courses/${course.slug}#rewards`)}`}
-              />
-            ) : null}
-
-            {hasSheet ? (
-              <section id="sheet" className="mt-12 scroll-mt-24">
-                <div className="flex flex-wrap items-end justify-between gap-2">
-                  <h2 className="text-2xl font-extrabold tracking-tight">DSA sheet</h2>
-                  <p className="text-sm text-ink-faint">
-                    {pluralize(sheetTopics, "topic")} · {pluralize(sheetProblems, "problem")}
-                  </p>
-                </div>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
-                  Go topic by topic. Every topic and problem has its own notes page with an animated
-                  dry run, code in C++, Java and Python, and a video as it&apos;s added.
-                </p>
-                <div className="mt-5">
-                  <SheetBoard
-                    steps={sheet}
-                    initialProgress={sheetProgress}
-                    signedIn={Boolean(user)}
-                    initialStreak={rewards?.streak ?? null}
-                  />
-                </div>
-              </section>
-            ) : null}
-
             {hasSheet && sections.length === 0 ? null : (
             <section className="mt-12">
               <div className="flex flex-wrap items-end justify-between gap-2">
@@ -486,9 +465,15 @@ export default async function CourseDetailPage({
 
           </div>
         </div>
+        </CourseInfo>
       </main>
 
       <SiteFooter />
     </div>
   );
+}
+
+function CourseInfo({collapsible,children}:{collapsible:boolean;children:React.ReactNode}){
+ if(!collapsible)return children;
+ return <details className="mt-5"><summary className="container-page py-3 text-sm font-bold" id="course-details">About this course and video lessons ▾</summary>{children}</details>
 }

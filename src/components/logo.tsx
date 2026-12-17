@@ -36,7 +36,7 @@ export function Logo({
           inverted ? "text-white" : "text-ink",
         )}
       >
-        Telugu<span className={inverted ? "text-white/60" : "text-ink-faint"}>Courses</span>
+        Telugu<span className={inverted ? "text-white/60" : "text-brand"}>Courses</span>
       </span>
     </Link>
   );

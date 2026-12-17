@@ -46,6 +46,7 @@ export interface SheetTopic {
   hasNotes: boolean;
   hasVideo: boolean;
   videoDurationSec: number;
+  hasQuiz: boolean;
   problems: SheetProblem[];
 }
 
@@ -97,6 +98,7 @@ export async function getSheet(): Promise<SheetStep[]> {
       order by position, title`,
     sql<Omit<SheetTopic, "problems">[]>`
       select id, step_id, slug, title, summary, priority, position,
+        notes ~* '(^|[[:space:]])(\`{3,}|~{3,})[[:blank:]]*quiz[[:space:]]' as has_quiz,
         notes <> '' as has_notes, video_key is not null as has_video,
         video_duration_sec
       from sheet_topics order by position, title`,

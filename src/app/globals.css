@@ -2,7 +2,7 @@
 
 @theme {
   /* Canvas and surfaces: cool, quiet neutrals */
-  --color-paper: #f5f6f8;
+  --color-paper: #fafbfa;
   --color-paper-deep: #eceef2;
   --color-ink: #101828;
   --color-ink-soft: #475467;
@@ -10,10 +10,10 @@
   --color-ink-faint: #5f6878;
   --color-line: #e4e7ec;
   --color-line-strong: #d0d5dd;
-  /* Deep navy: actions, links, progress */
-  --color-brand: #1b3a6b;
-  --color-brand-dark: #10264a;
-  --color-brand-soft: #e8eef8;
+  /* Deep green: actions, links, progress */
+  --color-brand: #126449;
+  --color-brand-dark: #09432f;
+  --color-brand-soft: #e8f4ee;
   /* Terracotta: a small warm accent ("marigold" kept as the token name) */
   --color-marigold: #d9643a;
   --color-marigold-soft: #fcebe4;
@@ -22,7 +22,7 @@
   --color-danger: #b42318;
   --color-danger-soft: #fde8e6;
 
-  --radius-card: 1rem;
+  --radius-card: .6rem;
 }
 
 @theme inline {
@@ -48,14 +48,12 @@ body {
 
 .container-page {
   width: 100%;
-  max-width: 80rem;
-  margin-inline: auto;
-  padding-inline: 1.25rem;
+  padding-inline: .625rem;
 }
 
 @media (min-width: 640px) {
   .container-page {
-    padding-inline: 2rem;
+    padding-inline: 1rem;
   }
 }
 
@@ -254,7 +252,7 @@ input[type="number"]::-webkit-inner-spin-button {
   vertical-align: top;
   overflow-wrap: normal;
 }
-.notes-prose td code { white-space: nowrap; }
+.notes-prose td code { white-space: normal; overflow-wrap: anywhere; }
 .notes-prose th {
   border-bottom-color: var(--color-line-strong);
   background: transparent;
@@ -1024,3 +1022,12 @@ input[type="number"]::-webkit-inner-spin-button {
   .nv-pointer, .nv-dot, .nv-caret, .nv-result.is-on { animation: none !important; }
   .nv-trace-line { transition: none; }
 }
+
+.study-step .notes-prose { line-height: 1.6; }
+.study-step .notes-prose > * + * { margin-top: .8rem; }
+
+.study-step .nv-codebar { flex-wrap: wrap; }
+.study-step .notes-prose { overflow-wrap: anywhere; }
+.study-step .nv-trace-code { min-width: 0; }
+
+.study-step .nv-codebox { max-width: 100%; }

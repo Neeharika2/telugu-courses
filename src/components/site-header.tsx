@@ -11,12 +11,7 @@ export async function SiteHeader() {
     ...(user ? [{ href: "/dashboard", label: "Dashboard" }] : []),
     { href: "/courses", label: "Courses" },
     // These introduce the site, so only visitors who aren't signed in see them.
-    ...(user
-      ? []
-      : [
-          { href: "/#how", label: "How it works" },
-          { href: "/#faq", label: "FAQ" },
-        ]),
+    ...(user ? [] : [{ href: "/#faq", label: "FAQ" }]),
     ...(user?.role === "admin" ? [{ href: "/admin", label: "Admin" }] : []),
   ];
 

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Check, FileText } from "lucide-react";
-import { LanguageNote } from "@/components/sheet/language-note";
+import { Check } from "lucide-react";
+import { ProblemNotesLink } from "@/components/sheet/problem-notes-link";
 import { NotesShell } from "@/components/sheet/notes-shell";
 import { PriorityChip } from "@/components/sheet/priority-chip";
 import { SheetVideo } from "@/components/sheet/sheet-video";
@@ -11,7 +11,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getCurrentUser } from "@/lib/auth";
 import { SHEET_COURSE_SLUG } from "@/lib/sheet-paths";
 import { getSheetCourse, getSheetProgress, getTopicPage, SHEET_HOME, sheetItemHref } from "@/lib/sheet";
-import { cn, formatDate } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +29,7 @@ export default async function TopicNotesPage({ params, searchParams }: PageProps
   if (!course) notFound();
   const page = await getTopicPage(topicSlug);
   if (!page) notFound();
-  const { topic, step, notes, notesUpdatedAt, topicNumber, prev, next } = page;
+  const { topic, step, notes, topicNumber, prev, next } = page;
   const progress = user ? await getSheetProgress(user.id) : {};
   const href = sheetItemHref(topic.slug);
   const first = topic.problems[0];
@@ -39,7 +39,7 @@ export default async function TopicNotesPage({ params, searchParams }: PageProps
       <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-faint">Problems in this topic</p>
       <ol className="space-y-1">
         {topic.problems.map((problem, index) => (
-          <li key={problem.id}>
+          <li key={problem.id} className="flex items-center justify-between gap-2">
             <Link
               href={sheetItemHref(topic.slug, problem.slug)}
               className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-[13px] leading-snug text-ink-soft transition hover:bg-white hover:text-ink"
@@ -54,6 +54,7 @@ export default async function TopicNotesPage({ params, searchParams }: PageProps
               </span>
               {problem.title}
             </Link>
+            {problem.hasNotes && <ProblemNotesLink href={sheetItemHref(topic.slug, problem.slug)} title={problem.title}/>}
           </li>
         ))}
       </ol>
@@ -66,8 +67,8 @@ export default async function TopicNotesPage({ params, searchParams }: PageProps
       <NotesShell
         crumbs={[
           { href: "/courses", label: "Courses" },
-          { href: SHEET_HOME, label: course.title },
-          { href: `${SHEET_HOME}#sheet`, label: step.title },
+          { href: `${SHEET_HOME}?topic=${topic.slug}`, label: course.title },
+          { href: `${SHEET_HOME}?topic=${topic.slug}#sheet`, label: step.title },
         ]}
         eyebrow={
           <span className="inline-flex items-center gap-2">
@@ -77,23 +78,13 @@ export default async function TopicNotesPage({ params, searchParams }: PageProps
           </span>
         }
         title={topic.title}
-        meta={
-          <div className="space-y-3">
-            <p className="max-w-2xl text-base leading-relaxed text-ink-soft">{topic.summary}</p>
-            <p className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-faint">
-              <span className="inline-flex items-center gap-1.5"><FileText aria-hidden className="size-3.5" />{topic.problems.length} practice problems</span>
-              <LanguageNote hasVideo={topic.hasVideo} />
-              {notesUpdatedAt ? <span>Updated {formatDate(notesUpdatedAt)}</span> : null}
-            </p>
-          </div>
-        }
         actions={
           first ? (
             <Link
               href={sheetItemHref(topic.slug, first.slug)}
               className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-dark"
             >
-              Start the problems
+              Start practice
             </Link>
           ) : null
         }
@@ -122,9 +113,6 @@ export default async function TopicNotesPage({ params, searchParams }: PageProps
               : null
         }
       />
-      <div className="container-page pb-10 lg:hidden">
-        <div className="rounded-card border border-line bg-white p-4">{problemList}</div>
-      </div>
       <SiteFooter />
     </div>
   );

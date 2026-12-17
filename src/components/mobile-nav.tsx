@@ -8,16 +8,9 @@ import { initials } from "@/lib/utils";
 
 const courses = { href: "/courses", label: "Courses" };
 /** These introduce the site, so only visitors who aren't signed in see them. */
-const visitorLinks = [
-  { href: "/#how", label: "How it works" },
-  { href: "/#faq", label: "FAQ" },
-];
+const visitorLinks = [{ href: "/#faq", label: "FAQ" }];
 
-export function MobileNav({
-  user,
-}: {
-  user: { name: string; role: "student" | "admin" } | null;
-}) {
+export function MobileNav({ user }: { user: { name: string; role: "student" | "admin" } | null }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -84,10 +77,7 @@ export function MobileNav({
                   <span className="text-sm">{user.name}</span>
                 </div>
                 <form action={logoutAction}>
-                  <button
-                    type="submit"
-                    className="text-sm text-ink-faint"
-                  >
+                  <button type="submit" className="text-sm text-ink-faint">
                     Sign out
                   </button>
                 </form>

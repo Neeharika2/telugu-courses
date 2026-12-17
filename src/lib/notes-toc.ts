@@ -13,17 +13,30 @@ export function headingId(text: string) {
 }
 
 /** The `## ` headings of a Markdown document, ignoring code blocks. */
-export function extractToc(markdown: string) {
-  const toc: { id: string; text: string }[] = [];
+export function splitSections(markdown: string) {
+  const toc: { id: string; text: string; start: number }[] = [];
+  const lines = markdown.split("\n");
   let inFence = false;
-  for (const line of markdown.split("\n")) {
+  for (const [start, line] of lines.entries()) {
     if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
     if (inFence) continue;
     const m = line.match(/^##\s+(.+?)\s*#*\s*$/);
     if (m) {
       const text = m[1].replace(/[`*_~]/g, "");
-      toc.push({ id: headingId(text), text });
+      const base = headingId(text);
+      let id = base;
+      for (let suffix = 2; toc.some((item) => item.id === id); suffix++) id = base + "-" + suffix;
+      toc.push({ id, text, start });
     }
   }
-  return toc;
+  if (!toc.length || toc[0].start > 0) toc.unshift({ id: "intro", text: "Overview", start: 0 });
+  return toc.map(({ id, text, start }, index) => ({
+    id,
+    text,
+    source: lines.slice(start, toc[index + 1]?.start).join("\n"),
+  }));
+}
+
+export function sampleInput(notes: string) {
+  return notes.match(/^> \*\*Input:\*\* *(.+)$/m)?.[1]?.replaceAll("`", "").trim() ?? "";
 }

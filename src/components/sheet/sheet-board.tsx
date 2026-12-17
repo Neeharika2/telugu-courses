@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   BookOpen,
   Check,
-  ChevronDown,
+  ArrowRight,
+  BookOpenCheck,
   ExternalLink,
-  FileText,
   PlayCircle,
   Search,
   Star,
@@ -21,8 +21,10 @@ import { setSheetProgressAction } from "@/lib/actions/sheet";
 import { SHEET_HOME, sheetItemHref, topicNumber } from "@/lib/sheet-paths";
 import { cn } from "@/lib/utils";
 import { DifficultyChip, PriorityChip } from "./priority-chip";
-import { ProgressRing } from "./progress-ring";
+
+import { ProblemNotesLink } from "./problem-notes-link";
 import { RewardToast } from "./reward-toast";
+import { StudyArt } from "./study-art";
 import { StreakPill } from "./streak-pill";
 
 type Filter = "all" | 3 | 2 | 1 | "revise";
@@ -31,7 +33,7 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" },
   { id: 3, label: "Must do" },
   { id: 2, label: "Important" },
-  { id: 1, label: "Practice" },
+  { id: 1, label: "Optional" },
   { id: "revise", label: "Marked for revision" },
 ];
 
@@ -50,10 +52,27 @@ export function SheetBoard({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [hideDone, setHideDone] = useState(false);
-  const [openSteps, setOpenSteps] = useState<Set<string>>(() => new Set(steps.slice(0, 1).map((s) => s.id)));
-  const [openTopics, setOpenTopics] = useState<Set<string>>(
-    () => new Set(steps[0]?.topics.slice(0, 1).map((t) => t.id) ?? []),
+  const topics = useMemo(
+    () =>
+      steps.flatMap((step) =>
+        step.topics.map((topic) => ({
+          ...topic,
+          number: topicNumber(step.position, topic.position, step.topics.length),
+          group: step.title,
+        })),
+      ),
+    [steps],
   );
+  const [searchTopic, setSearchTopic] = useState<string>();
+  const selected =
+    useSearchParams().get("topic") ??
+    topics.find((t) => t.problems.some((p) => !initialProgress[p.id]?.done))?.slug;
+  function setSelected(slug: string) {
+    if (query.trim()) setSearchTopic(slug);
+    const url = new URL(location.href);
+    url.searchParams.set("topic", slug);
+    history.replaceState(null, "", url);
+  }
   const [signInHint, setSignInHint] = useState(false);
   const [streak, setStreak] = useState(initialStreak);
   const [unlocked, setUnlocked] = useState<BadgeId[]>([]);
@@ -62,15 +81,16 @@ export function SheetBoard({
 
   const allProblems = useMemo(() => steps.flatMap((s) => s.topics.flatMap((t) => t.problems)), [steps]);
   const doneCount = allProblems.filter((p) => progress[p.id]?.done).length;
-  const byPriority = ([3, 2, 1] as const).map((priority) => {
-    const list = allProblems.filter((p) => p.priority === priority);
-    return { priority, total: list.length, done: list.filter((p) => progress[p.id]?.done).length };
-  });
-
   const searching = query.trim().length > 0 || filter !== "all" || hideDone;
-  const matches = (problem: (typeof allProblems)[number]) => {
+  const matches = (name: string, problem: (typeof allProblems)[number]) => {
     const q = query.trim().toLowerCase();
-    if (q && !`${problem.title} ${problem.practises} ${problem.source} ${problem.difficulty}`.toLowerCase().includes(q)) return false;
+    if (
+      q &&
+      !`${name} ${problem.title} ${problem.practises} ${problem.source} ${problem.difficulty}`
+        .toLowerCase()
+        .includes(q)
+    )
+      return false;
     if (filter === "revise" && !progress[problem.id]?.revise) return false;
     if (typeof filter === "number" && problem.priority !== filter) return false;
     if (hideDone && progress[problem.id]?.done) return false;
@@ -96,339 +116,287 @@ export function SheetBoard({
         setUnlocked(result.earned);
       }
       // The badge shelf, streak card and enroll card are rendered by the server.
-      if (result.earned.length > 0 || result.enrolled) router.refresh();
+      // Refresh on every done tick (not only a new badge) so a new streak day shows.
+      if (patch.done !== undefined || result.earned.length > 0 || result.enrolled) router.refresh();
     });
   };
 
-  const toggle = (set: Set<string>, id: string) => {
-    const next = new Set(set);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    return next;
+  const results = topics
+    .map((t) => ({
+      ...t,
+      visible: searching ? t.problems.filter((p) => matches(t.title + " " + t.group, p)) : t.problems,
+    }))
+    .filter((t) => !searching || t.visible.length);
+  const term = query.trim().toLowerCase();
+  if (term) {
+    const rank = (title: string) =>
+      title.toLowerCase() === term ? 0 : title.toLowerCase().includes(term) ? 1 : 2;
+    const topicRank = (topic: (typeof results)[number]) =>
+      Math.min(rank(topic.title), ...topic.visible.map((p) => rank(p.title)));
+    results.sort((a, b) => topicRank(a) - topicRank(b));
+    for (const t of results) t.visible.sort((a, b) => rank(a.title) - rank(b.title));
+  }
+  const current = results.find((t) => t.slug === (term ? searchTopic : selected)) ?? results[0];
+  const following = current && results[results.indexOf(current) + 1];
+  const resume = topics.find((t) => t.problems.some((p) => !progress[p.id]?.done)) ?? topics[0];
+  const next = resume?.problems.find((p) => !progress[p.id]?.done);
+  const percent = Math.floor((100 * doneCount) / (allProblems.length || 1));
+  const clear = () => {
+    setQuery("");
+    setFilter("all");
+    setHideDone(false);
   };
-
-  const allOpen = openSteps.size === steps.length && steps.every((s) => s.topics.every((t) => openTopics.has(t.id)));
-
   return (
-    <div className="flex flex-col gap-6">
-      {/* Progress summary */}
-      <section className="rounded-card border border-line bg-white p-5 sm:p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <div id="sheet" className="scroll-mt-20 space-y-3 sm:space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <StudyArt kind="practice" />
           <div>
-            <p className="text-sm font-bold text-ink">Your progress</p>
-            <p className="text-xs text-ink-soft">
-              {signedIn ? "Saved to your account" : "Sign in to save ticks"}
+            <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">DSA practice</h1>
+            <p className="mt-1 text-sm text-ink-soft">
+              {topics.length} topics · {allProblems.length} problems
             </p>
           </div>
-          {signedIn && streak ? <StreakPill streak={streak} /> : null}
         </div>
-        <div className="grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
-          <div className="flex items-center gap-4">
-            <ProgressRing value={doneCount} total={allProblems.length} label="done" />
+        <div className="flex flex-wrap items-center gap-4 max-sm:w-full max-sm:justify-between">
+          {streak && <StreakPill streak={streak} />}
+          <div className="min-w-32 text-xs text-ink-soft">
+            <span className="font-bold text-ink">
+              {doneCount} / {allProblems.length}
+            </span>{" "}
+            solved
+            <div className="mt-2 h-1 overflow-hidden rounded bg-line">
+              <div className="h-full bg-brand" style={{ width: percent + "%" }} />
+            </div>
           </div>
-          <div className="grid grid-cols-3 gap-3">
-            {byPriority.map((item) => (
-              <div key={item.priority} className="rounded-xl border border-line bg-paper/60 p-3">
-                <PriorityChip priority={item.priority} />
-                <p className="mt-2 text-xl font-extrabold tracking-tight text-ink">
-                  {item.done}
-                  <span className="text-sm font-semibold text-ink-faint">/{item.total}</span>
-                </p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-deep">
-                  <div
-                    className={cn("h-full rounded-full transition-[width] duration-500", item.priority === 3 ? "bg-marigold" : item.priority === 2 ? "bg-brand" : "bg-ink-faint")}
-                    style={{ width: `${item.total ? (item.done / item.total) * 100 : 0}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {signInHint && !signedIn ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/20 bg-brand-soft px-4 py-3 text-sm text-brand">
-          <span>Sign in (it&apos;s free) to tick problems and keep your progress.</span>
-          <span className="flex items-center gap-2">
-            <Link href={`/login?next=${encodeURIComponent(SHEET_HOME)}`} className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">
-              Sign in
-            </Link>
-            <button type="button" onClick={() => setSignInHint(false)} aria-label="Dismiss" className="text-brand/60 hover:text-brand">
-              <X className="size-4" />
-            </button>
-          </span>
-        </div>
-      ) : null}
-
-      {/* Toolbar */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <label className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-faint" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search problems…"
-            className="h-11 w-full rounded-xl border border-line-strong/80 bg-white pl-10 pr-3 text-sm text-ink placeholder:text-ink-faint focus:border-brand/50 focus:outline-none focus:ring-4 focus:ring-brand/10"
-          />
-        </label>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {FILTERS.map((item) => (
-            <button
-              key={String(item.id)}
-              type="button"
-              onClick={() => setFilter(item.id)}
-              className={cn(
-                "h-9 rounded-lg px-3 text-xs font-semibold transition",
-                filter === item.id ? "bg-ink text-white" : "bg-white text-ink-soft ring-1 ring-line hover:text-ink",
-              )}
+          {resume && (
+            <Link
+              href={sheetItemHref(resume.slug, doneCount ? next?.slug : null)}
+              className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark"
             >
-              {item.label}
-            </button>
-          ))}
-          <label className="ml-1 inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-white px-3 text-xs font-semibold text-ink-soft ring-1 ring-line">
-            <input type="checkbox" checked={hideDone} onChange={(event) => setHideDone(event.target.checked)} className="accent-brand" />
-            Hide done
-          </label>
-          <button
-            type="button"
-            onClick={() => {
-              if (allOpen) {
-                setOpenSteps(new Set());
-                setOpenTopics(new Set());
-              } else {
-                setOpenSteps(new Set(steps.map((s) => s.id)));
-                setOpenTopics(new Set(steps.flatMap((s) => s.topics.map((t) => t.id))));
-              }
-            }}
-            className="h-9 rounded-lg px-3 text-xs font-semibold text-brand hover:bg-brand-soft"
-          >
-            {allOpen ? "Collapse all" : "Expand all"}
-          </button>
+              {doneCount ? (next ? "Continue" : "Review course") : "Start learning"}
+              <ArrowRight size={16} />
+            </Link>
+          )}
         </div>
       </div>
-
-      {/* Steps */}
-      {steps.map((step, stepIndex) => {
-        const stepProblems = step.topics.flatMap((t) => t.problems);
-        const stepDone = stepProblems.filter((p) => progress[p.id]?.done).length;
-        const stepOpen = searching || openSteps.has(step.id);
-        const visibleTopics = step.topics.filter((t) => !searching || t.problems.some(matches));
-        // A pattern phase has one topic: its problems show straight under the phase.
-        const single = step.topics.length === 1;
-        if (searching && visibleTopics.length === 0) return null;
-        return (
-          <section key={step.id} className="overflow-hidden rounded-card border border-line bg-white">
-            <button
-              type="button"
-              onClick={() => setOpenSteps((set) => toggle(set, step.id))}
-              className="flex w-full items-center gap-4 p-5 text-left transition hover:bg-paper/50 sm:p-6"
-              aria-expanded={stepOpen}
+      <div className="grid items-start gap-3 lg:gap-5 lg:grid-cols-[310px_1fr]">
+        <aside className="min-w-0 rounded-lg border border-line bg-white p-3">
+          <h2 className="hidden items-center justify-between px-2 pb-4 pt-1 text-base font-bold tracking-tight lg:flex">
+            Topics{" "}
+            <span className="rounded-md bg-paper-deep px-2 py-1 text-xs font-bold text-ink-soft">
+              {results.length}
+            </span>
+          </h2>
+          <div className="relative">
+            <Search size={16} className="absolute left-3 top-3 text-ink-faint" />
+            <input
+              type="search"
+              aria-label="Search topics and problems"
+              placeholder="Search topics or problems"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setSearchTopic(undefined);
+              }}
+              className="h-10 w-full rounded-lg border border-line bg-paper pl-9 pr-2 text-[13px] focus:outline-brand"
+            />
+          </div>
+          {current && (
+            <select
+              aria-label="Choose topic"
+              value={current.slug}
+              onChange={(e) => setSelected(e.target.value)}
+              className="mt-2 h-10 w-full rounded-md bg-brand-soft px-2 text-sm font-bold text-brand lg:hidden"
             >
-              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-night text-base font-extrabold text-white">
-                {String(step.position || stepIndex + 1).padStart(2, "0")}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                  <span className="text-lg font-extrabold tracking-tight text-ink sm:text-xl">{step.title}</span>
-                  {single ? <PriorityChip priority={step.topics[0].priority} /> : null}
-                </span>
-                {step.subtitle ? <span className="mt-0.5 block text-sm text-ink-soft">{step.subtitle}</span> : null}
-                <span className="mt-2.5 flex items-center gap-3">
-                  <span className="h-1.5 max-w-64 flex-1 overflow-hidden rounded-full bg-paper-deep">
-                    <span
-                      className="block h-full rounded-full bg-marigold transition-[width] duration-500"
-                      style={{ width: `${stepProblems.length ? (stepDone / stepProblems.length) * 100 : 0}%` }}
-                    />
+              {results.map((t) => (
+                <option key={t.id} value={t.slug}>
+                  {t.number} · {t.title} ({t.visible.length})
+                </option>
+              ))}
+            </select>
+          )}
+          <div className="mt-3 hidden max-h-[min(57dvh,29rem)] overflow-y-auto [scrollbar-width:thin] lg:block">
+            {results.map((t) => {
+              return (
+                <button
+                  key={t.id}
+                  aria-pressed={current.id === t.id}
+                  onClick={() => setSelected(t.slug)}
+                  className={cn(
+                    "flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-left text-[13px] font-semibold",
+                    current.id === t.id ? "bg-brand-soft text-brand" : "text-ink-soft hover:bg-paper",
+                  )}
+                >
+                  <span className="w-7 shrink-0 font-mono text-xs text-ink-faint">{t.number}</span>
+                  <span className="flex-1">{t.title}</span>
+                  <span className="text-xs tabular-nums">
+                    {searching
+                      ? t.visible.length
+                      : `${t.problems.filter((p) => progress[p.id]?.done).length}/${t.problems.length}`}
                   </span>
-                  <span className="text-xs font-semibold tabular-nums text-ink-soft">
-                    {stepDone}/{stepProblems.length}
-                    {single ? " problems" : ` · ${step.topics.length} topics`}
-                  </span>
-                </span>
-              </span>
-              <ChevronDown className={cn("size-5 shrink-0 text-ink-faint transition-transform", stepOpen && "rotate-180")} />
-            </button>
-
-            {stepOpen ? (
-              <div className="border-t border-line">
-                {visibleTopics.map((topic) => {
-                  const topicDone = topic.problems.filter((p) => progress[p.id]?.done).length;
-                  const topicOpen = single || searching || openTopics.has(topic.id);
-                  const problems = searching ? topic.problems.filter(matches) : topic.problems;
-                  const complete = topic.problems.length > 0 && topicDone === topic.problems.length;
-                  return (
-                    <div key={topic.id} className={cn("border-b border-line last:border-b-0", single && "pt-4")}>
-                      {single ? null : (
-                        <div className="flex items-center gap-3 px-4 py-3.5 sm:px-6">
-                          <button
-                            type="button"
-                            onClick={() => setOpenTopics((set) => toggle(set, topic.id))}
-                            className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                            aria-expanded={topicOpen}
-                          >
-                            <span
-                              className={cn(
-                                "grid h-7 min-w-11 shrink-0 place-items-center rounded-lg px-1.5 font-mono text-xs font-bold",
-                                complete ? "bg-emerald-50 text-emerald-700" : "bg-paper-deep text-ink-soft",
-                              )}
-                            >
-                              {complete ? <Check className="size-3.5" /> : topicNumber(step.position, topic.position, step.topics.length)}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <span className="font-semibold text-ink">{topic.title}</span>
-                                <PriorityChip priority={topic.priority} />
-                              </span>
-                            </span>
-                            <span className="hidden text-xs font-semibold tabular-nums text-ink-faint sm:block">
-                              {topicDone}/{topic.problems.length}
-                            </span>
-                            <ChevronDown className={cn("size-4 shrink-0 text-ink-faint transition-transform", topicOpen && "rotate-180")} />
-                          </button>
-                        </div>
-                      )}
-
-                      {topicOpen ? (
-                        <div className="px-3 pb-4 sm:px-6">
-                          <div className="mb-3 flex flex-col gap-3 rounded-xl bg-paper/70 p-3.5 sm:flex-row sm:items-center">
-                            <p className="flex-1 text-sm leading-relaxed text-ink-soft">
-                              {single ? "New to this pattern? Read the idea first, then solve the problems in order." : topic.summary}
-                            </p>
-                            <Link
-                              href={sheetItemHref(topic.slug)}
-                              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-dark sm:self-auto"
-                            >
-                              <BookOpen className="size-3.5" />
-                              Learn the concept
-                              {topic.hasVideo ? <PlayCircle className="size-3.5 opacity-80" /> : null}
-                            </Link>
-                          </div>
-
-                          <div className="overflow-hidden rounded-xl border border-line">
-                            <div className="hidden grid-cols-[2.75rem_minmax(0,1fr)_6.5rem_5rem_4.5rem_4.5rem_3rem] items-center gap-2 border-b border-line bg-paper/70 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-ink-faint md:grid">
-                              <span>Done</span>
-                              <span>Problem</span>
-                              <span>Level</span>
-                              <span>Notes</span>
-                              <span>Video</span>
-                              <span>Practice</span>
-                              <span className="text-center">Revise</span>
-                            </div>
-                            {problems.map((problem) => {
-                              const state = progress[problem.id];
-                              const href = sheetItemHref(topic.slug, problem.slug);
-                              return (
-                                <div
-                                  key={problem.id}
-                                  className={cn(
-                                    "grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-2 gap-y-2 border-b border-line px-3 py-3 transition-colors last:border-b-0 md:grid-cols-[2.75rem_minmax(0,1fr)_6.5rem_5rem_4.5rem_4.5rem_3rem]",
-                                    state?.done && "bg-emerald-50/40",
-                                  )}
-                                >
-                                  <span>
-                                    <button
-                                      type="button"
-                                      onClick={() => update(problem.id, { done: !state?.done })}
-                                      aria-label={state?.done ? "Mark as not done" : "Mark as done"}
-                                      aria-pressed={Boolean(state?.done)}
-                                      className={cn(
-                                        "grid size-6 place-items-center rounded-md border-2 transition",
-                                        state?.done
-                                          ? "border-emerald-600 bg-emerald-600 text-white"
-                                          : "border-line-strong bg-white text-transparent hover:border-brand",
-                                      )}
-                                    >
-                                      <Check className="size-3.5" strokeWidth={3} />
-                                    </button>
-                                  </span>
-                                  <span className="min-w-0">
-                                    <Link href={href} className={cn("text-sm font-semibold leading-snug text-ink hover:text-brand", state?.done && "text-ink-soft")}>
-                                      {problem.title}
-                                    </Link>
-                                    <span className="mt-0.5 block truncate text-xs text-ink-faint">
-                                      {problem.practises}
-                                      {problem.source ? ` · ${problem.source}` : ""}
-                                    </span>
-                                  </span>
-
-                                  {/* Actions: a row on mobile, columns on desktop */}
-                                  <span className="col-span-2 -mt-1 flex flex-wrap items-center gap-1.5 pl-[3.25rem] md:contents md:mt-0 md:pl-0">
-                                    <span className="flex items-center gap-1.5 md:flex-col md:items-start md:gap-1">
-                                      <DifficultyChip difficulty={problem.difficulty} />
-                                      <PriorityChip priority={problem.priority} />
-                                    </span>
-                                    <span>
-                                      <Link
-                                        href={href}
-                                        className={cn(
-                                          "inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold transition",
-                                          problem.hasNotes ? "bg-brand-soft text-brand hover:bg-[#dce5f3]" : "text-ink-faint",
-                                        )}
-                                      >
-                                        <FileText className="size-3.5" />
-                                        Notes
-                                      </Link>
-                                    </span>
-                                    <span>
-                                      {problem.hasVideo ? (
-                                        <Link href={`${href}#video`} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-marigold-ink transition hover:bg-marigold-soft">
-                                          <PlayCircle className="size-3.5" />
-                                          Watch
-                                        </Link>
-                                      ) : (
-                                        <span className="px-2 text-xs text-ink-faint" title="Video coming soon">Soon</span>
-                                      )}
-                                    </span>
-                                    <span>
-                                      {problem.practiceUrl ? (
-                                        <a
-                                          href={problem.practiceUrl}
-                                          target="_blank"
-                                          rel="noopener noreferrer nofollow"
-                                          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-ink-soft transition hover:bg-paper-deep hover:text-ink"
-                                        >
-                                          Solve <ExternalLink className="size-3" />
-                                        </a>
-                                      ) : (
-                                        <span className="hidden px-2 text-xs text-ink-faint md:inline">—</span>
-                                      )}
-                                    </span>
-                                    <span className="md:text-center">
-                                      <button
-                                        type="button"
-                                        onClick={() => update(problem.id, { revise: !state?.revise })}
-                                        aria-label={state?.revise ? "Remove from revision" : "Mark for revision"}
-                                        aria-pressed={Boolean(state?.revise)}
-                                        className={cn(
-                                          "inline-grid size-7 place-items-center rounded-md transition",
-                                          state?.revise ? "text-marigold" : "text-line-strong hover:text-marigold",
-                                        )}
-                                      >
-                                        <Star className="size-4" fill={state?.revise ? "currentColor" : "none"} />
-                                      </button>
-                                    </span>
-                                  </span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                })}
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+        <section className="min-w-0 overflow-hidden rounded-lg border border-line bg-white">
+          {current && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-3 sm:px-6 sm:py-4">
+              <div className="hidden lg:block">
+                <p className="mb-1 text-xs font-semibold text-ink-faint">
+                  {current.number} {current.group !== current.title && " · " + current.group}
+                </p>
+                <h2 className="text-xl font-bold tracking-tight">{current.title}</h2>
               </div>
-            ) : null}
-          </section>
-        );
-      })}
-
-      {searching && steps.every((s) => s.topics.every((t) => !t.problems.some(matches))) ? (
-        <p className="rounded-card border border-dashed border-line-strong bg-white p-8 text-center text-sm text-ink-soft">
-          No problems match. Try another word or filter.
-        </p>
-      ) : null}
-
+              <div className="flex gap-2 text-[13px] font-semibold max-lg:w-full [&>a]:max-lg:flex-1 [&>a]:justify-center">
+                <Link
+                  className="flex items-center gap-2 rounded-md bg-brand-soft px-3 py-2.5 text-brand hover:bg-[#d3ebdf]"
+                  href={sheetItemHref(current.slug)}
+                >
+                  <BookOpen size={16} />
+                  Concept
+                </Link>
+                {current.hasQuiz && (
+                  <Link
+                    className="flex items-center gap-2 rounded-lg border border-line px-3 py-2.5 hover:bg-paper"
+                    href={sheetItemHref(current.slug) + "?tab=quiz"}
+                  >
+                    <BookOpenCheck size={16} />
+                    Quiz
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 text-xs font-semibold text-ink-soft sm:px-6">
+            <h3 className="mr-auto text-sm font-bold text-ink max-sm:sr-only">
+              Problems {current && <span className="ml-1 text-ink-faint">({current.visible.length})</span>}
+            </h3>
+            <select
+              aria-label="Filter by priority"
+              className="rounded-lg border border-line px-2 py-2 max-sm:mr-auto"
+              value={filter}
+              onChange={(e) => setFilter((Number(e.target.value) || e.target.value) as Filter)}
+            >
+              {FILTERS.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.id === "all" ? "All priorities" : f.label}
+                </option>
+              ))}
+            </select>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={hideDone}
+                onChange={(e) => setHideDone(e.target.checked)}
+                className="size-4 accent-brand"
+              />
+              Hide solved
+            </label>
+          </div>
+          {signInHint && (
+            <div role="status" className="flex justify-between bg-brand-soft p-3 text-sm font-bold text-brand">
+              <Link href={`/login?next=${SHEET_HOME}`}>Sign in to track progress and save problems</Link>
+              <button aria-label="Dismiss" onClick={() => setSignInHint(false)}>
+                <X size={18} />
+              </button>
+            </div>
+          )}
+          {!current && (
+            <p className="p-6 text-sm">
+              No matching problems.{" "}
+              <button onClick={clear} className="font-bold text-brand">
+                Clear search and filters
+              </button>
+            </p>
+          )}
+          {current?.visible.map((p) => {
+            const state = progress[p.id],
+              href = sheetItemHref(current.slug, p.slug);
+            return (
+              <div
+                key={p.id}
+                className="group relative grid grid-cols-[20px_minmax(0,1fr)_28px] items-center gap-x-3 gap-y-1 border-b border-line px-4 py-3 last:border-none hover:bg-paper/70 sm:px-6 md:grid-cols-[24px_1fr_auto_auto_auto]"
+              >
+                <button
+                  aria-label={`${state?.done ? "Undo completion" : "Mark done"} · ${p.title}`}
+                  aria-pressed={!!state?.done}
+                  onClick={() => update(p.id, { done: !state?.done })}
+                  className={cn(
+                    "relative z-10 grid size-5 place-items-center rounded-md border-[1.5px]",
+                    state?.done
+                      ? "border-emerald-600 bg-emerald-600 text-white"
+                      : "border-line-strong text-transparent hover:border-brand",
+                  )}
+                >
+                  <Check size={14} />
+                </button>
+                <div>
+                  <Link
+                    href={href}
+                    className="block text-sm font-semibold group-hover:text-brand after:absolute after:inset-0"
+                  >
+                    {p.title}
+                  </Link>
+                  <p className="mt-1 text-xs text-ink-faint">{p.practises}</p>
+                </div>
+                <div className="col-start-2 row-start-2 flex flex-wrap items-center gap-1 pr-14 md:col-auto md:row-auto md:pr-0 [&>span]:bg-transparent [&>span]:text-ink-soft">
+                  <DifficultyChip difficulty={p.difficulty} />
+                  {p.priority === 1 ? (
+                    <span className="px-1.5 text-[11px] font-semibold">Optional</span>
+                  ) : (
+                    <PriorityChip priority={p.priority} />
+                  )}
+                  {p.hasNotes && <ProblemNotesLink href={href} title={p.title} />}
+                </div>
+                <div className="col-start-2 col-end-4 row-start-2 flex items-center justify-self-end [&>a]:relative [&>a]:z-10 gap-1.5 md:col-auto md:row-auto">
+                  {p.hasVideo && (
+                    <Link href={href + "#video"} aria-label="Watch video">
+                      <PlayCircle size={18} />
+                    </Link>
+                  )}
+                  <ArrowRight aria-hidden size={16} className="text-ink-faint group-hover:text-brand" />
+                  {p.practiceUrl && (
+                    <a
+                      href={p.practiceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Solve on ${p.source || "practice site"}`}
+                      title="Open practice site"
+                    >
+                      <ExternalLink size={16} />
+                    </a>
+                  )}
+                </div>
+                <button
+                  className={cn(
+                    "relative z-10 col-start-3 row-start-1 p-1 md:col-auto md:row-auto",
+                    state?.revise ? "text-amber-500" : "text-slate-400 hover:text-amber-500",
+                  )}
+                  aria-label={`${state?.revise ? "Remove from revision" : "Mark for revision"} · ${p.title}`}
+                  aria-pressed={!!state?.revise}
+                  onClick={() => update(p.id, { revise: !state?.revise })}
+                >
+                  <Star size={18} fill={state?.revise ? "currentColor" : "none"} />
+                </button>
+              </div>
+            );
+          })}
+          {following && (
+            <button
+              className="flex w-full items-center justify-end gap-2 bg-paper px-5 py-3 text-right text-sm font-semibold text-brand hover:underline"
+              onClick={() => {
+                setSelected(following.slug);
+                document.getElementById("sheet")?.scrollIntoView({ behavior: "instant" });
+              }}
+            >
+              Next topic · {following.title}
+              <ArrowRight className="shrink-0" size={16} />
+            </button>
+          )}
+        </section>
+      </div>
       <RewardToast badges={unlocked} streak={streak} onClose={() => setUnlocked([])} />
     </div>
   );

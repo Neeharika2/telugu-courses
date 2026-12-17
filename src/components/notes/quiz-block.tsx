@@ -31,7 +31,7 @@ export function parseQuiz(source: string) {
   return { question: question.join(" "), options, why: why.join(" ") };
 }
 
-export function QuizBlock({ source }: { source: string }) {
+export function QuizBlock({ source, onAnswer }: { source: string; onAnswer?: (right: boolean) => void }) {
   const quiz = parseQuiz(source);
   const [picked, setPicked] = useState<number | null>(null);
   const answered = picked !== null;
@@ -45,19 +45,16 @@ export function QuizBlock({ source }: { source: string }) {
       </p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {quiz.options.map((option, index) => {
-          const state = !answered
-            ? "idle"
-            : option.right
-              ? "right"
-              : index === picked
-                ? "wrong"
-                : "dim";
+          const state = !answered ? "idle" : option.right ? "right" : index === picked ? "wrong" : "dim";
           return (
             <button
               key={index}
               type="button"
               disabled={answered}
-              onClick={() => setPicked(index)}
+              onClick={() => {
+                setPicked(index);
+                onAnswer?.(option.right);
+              }}
               className={cn(
                 "nv-option",
                 state === "right" && "is-right",
@@ -74,16 +71,23 @@ export function QuizBlock({ source }: { source: string }) {
         })}
       </div>
       {answered ? (
-        <div className={cn("nv-caption mt-3 rounded-lg px-3 py-2.5 text-sm leading-relaxed", correct ? "bg-emerald-50 text-emerald-900" : "bg-marigold-soft text-marigold-ink")}>
+        <div
+          className={cn(
+            "nv-caption mt-3 rounded-lg px-3 py-2.5 text-sm leading-relaxed",
+            correct ? "bg-emerald-50 text-emerald-900" : "bg-marigold-soft text-marigold-ink",
+          )}
+        >
           <b>{correct ? "Correct. " : "Not quite. "}</b>
           {inlineText(quiz.why)}
-          <button
-            type="button"
-            onClick={() => setPicked(null)}
-            className="ml-2 text-xs font-semibold underline underline-offset-2 opacity-70 hover:opacity-100"
-          >
-            Try again
-          </button>
+          {!onAnswer && (
+            <button
+              type="button"
+              onClick={() => setPicked(null)}
+              className="ml-2 text-xs font-semibold underline underline-offset-2 opacity-70 hover:opacity-100"
+            >
+              Try again
+            </button>
+          )}
         </div>
       ) : null}
     </div>

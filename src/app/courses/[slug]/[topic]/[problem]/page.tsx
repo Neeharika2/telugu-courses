@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { BookOpen } from "lucide-react";
-import { LanguageNote } from "@/components/sheet/language-note";
+import { ProblemNotesLink } from "@/components/sheet/problem-notes-link";
 import { NotesShell } from "@/components/sheet/notes-shell";
 import { DifficultyChip, PriorityChip } from "@/components/sheet/priority-chip";
 import { ProblemActions } from "@/components/sheet/problem-actions";
@@ -13,7 +12,6 @@ import { getCurrentUser } from "@/lib/auth";
 import { getRewards } from "@/lib/rewards";
 import { SHEET_COURSE_SLUG, topicNumber } from "@/lib/sheet-paths";
 import { getProblemPage, getSheetCourse, getSheetProgress, SHEET_HOME, sheetItemHref } from "@/lib/sheet";
-import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +27,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProblemNotesPage({
+export default async function ProblemPracticePage({
   params,
   searchParams,
 }: PageProps<"/courses/[slug]/[topic]/[problem]">) {
@@ -39,7 +37,8 @@ export default async function ProblemNotesPage({
   if (!course) notFound();
   const page = await getProblemPage(topicSlug, problemSlug);
   if (!page) notFound();
-  const { problem, topic, step, notes, notesUpdatedAt, prev, next } = page;
+  const { problem, topic, step, notes, prev, next } = page;
+  if (tab === "solution") redirect(sheetItemHref(topic.slug,problem.slug) + "/notes");
   const [progress, rewards] = user
     ? await Promise.all([getSheetProgress(user.id), getRewards(user.id)])
     : [{} as Awaited<ReturnType<typeof getSheetProgress>>, null];
@@ -49,9 +48,9 @@ export default async function ProblemNotesPage({
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <NotesShell
+      <NotesShell problem
         crumbs={[
-          { href: SHEET_HOME, label: course.title },
+          { href: `${SHEET_HOME}?topic=${topic.slug}`, label: course.title },
           { href: sheetItemHref(topic.slug), label: topic.title },
         ]}
         eyebrow={
@@ -61,21 +60,11 @@ export default async function ProblemNotesPage({
             </span>
             <DifficultyChip difficulty={problem.difficulty} />
             <PriorityChip priority={problem.priority} />
+            {problem.hasNotes && <ProblemNotesLink href={href} title={problem.title} />}
             {problem.source ? <span className="text-xs font-semibold text-ink-faint">{problem.source}</span> : null}
           </span>
         }
         title={problem.title}
-        meta={
-          <div className="space-y-2">
-            <p className="text-sm text-ink-soft">
-              Practises: <b className="font-semibold text-ink">{problem.practises}</b>
-            </p>
-            <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-ink-faint">
-              <LanguageNote hasVideo={problem.hasVideo} />
-              {notesUpdatedAt ? <span>Updated {formatDate(notesUpdatedAt)}</span> : null}
-            </p>
-          </div>
-        }
         actions={
           <ProblemActions
             problemId={problem.id}
@@ -121,17 +110,6 @@ export default async function ProblemNotesPage({
             </Link>
             .
           </p>
-        }
-        aside={
-          <Link
-            href={sheetItemHref(topic.slug)}
-            className="flex items-start gap-2.5 rounded-xl border border-line bg-white p-3 text-[13px] text-ink-soft transition hover:border-brand/30 hover:text-ink"
-          >
-            <BookOpen className="mt-0.5 size-4 shrink-0 text-brand" />
-            <span>
-              Stuck? Revisit the concept: <b className="font-semibold text-ink">{topic.title}</b>
-            </span>
-          </Link>
         }
         prev={
           prev
